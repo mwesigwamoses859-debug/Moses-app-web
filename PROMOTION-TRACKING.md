@@ -68,3 +68,35 @@ Use the existing GA4 property (G-KG6CEP3WVG) and the Total users metric by event
 | `ai_website_quote_handoff` | Visitors who prepared the project brief for WhatsApp or email after following the quote button. |
 
 For received website enquiries, count distinct senders whose inbound email has the subject “Website quote from MosesTech AI” or whose WhatsApp/project brief includes “Enquiry source: mosestech_ai”. Record those in the existing private enquiries and bookings tracker with source `mosestech_ai`. Deduplicate people who use both channels and exclude test messages. Report any channel with unavailable records as unverified. The site can measure a draft opening, while receipt is visible in the inbox. Browser-based counts exclude privacy opt-outs and can count a person on two devices twice.
+
+## Tour Operators Campaign (December 2026 — Organic Only)
+
+Landing page: `https://mosestechfixsolution.com/website-design-for-tour-operators-uganda`
+NGO / Organisation example anchor: `https://mosestechfixsolution.com/website-development#pid-uganda-ngo`
+
+### Organic Channels & Actions
+
+1. **Google Search and Maps (Google Business Profile)**
+   - Make **Website Development** prominent in services/products on the MosesTechFix Business Profile.
+   - Upload screenshots of completed websites (`assets/projects/augur-travel-homepage.jpg` and `assets/projects/pid-uganda-homepage.jpg`).
+   - Invite past website customers to leave an honest review via `https://mosestechfixsolution.com/leave-review`.
+
+2. **WhatsApp Status and LinkedIn**
+   - Share the 18-second Augur Travel demo (`assets/videos/augur-travel-website-demo.mp4`) with this caption:
+     > Do travellers keep asking you to resend the same safari itinerary? Here’s how I built a website where they can read it and request a quote.
+     >
+     > UGX 400,000 package (includes first-year domain & hosting):
+     > https://mosestechfixsolution.com/website-design-for-tour-operators-uganda?utm_source=whatsapp&utm_medium=organic_social&utm_campaign=tour_operators_202612
+   - For LinkedIn, use `utm_source=linkedin` in the link above.
+
+3. **Personal Outreach (First 5 Tour Operators)**
+   - Pick 5 Ugandan tour operators whose public pages show packages but have no easy way to enquire.
+   - Mention one real package by name and share how the same trip could appear on a website, linking to `https://mosestechfixsolution.com/website-design-for-tour-operators-uganda?utm_source=direct_outreach&utm_medium=dm&utm_campaign=tour_operators_202612`.
+
+### First-Month Tracker (Private Log)
+
+Judge the first month by **website-project enquiries**, **quotes sent**, and **jobs won**. Record where each enquiry came from (`Google`, `WhatsApp`, `LinkedIn`, or `Direct Outreach`):
+
+| Date | Tour Company / Organisation | Source Channel | Package Mentioned | Enquiry Received? | Quote Sent? (UGX) | Job Won? | Cash Received (UGX) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| | | | | | | | |

@@ -51,7 +51,7 @@
     const chosenService = url.searchParams.get("service");
     if (Object.hasOwn(serviceNames, chosenService)) return serviceNames[chosenService];
     if (/\/school-management-systems(?:\.html)?$/.test(url.pathname)) return "school_management";
-    if (/\/website-development(?:\.html)?$/.test(url.pathname)) return "website_development";
+    if (/\/(?:website-development|website-design-for-tour-operators-uganda)(?:\.html)?$/.test(url.pathname)) return "website_development";
     if (/\/computer-repair(?:\.html)?$/.test(url.pathname)) return "computer_support";
     if (/\/computer-training(?:\.html)?$/.test(url.pathname)) return "training";
     return "general";

@@ -168,3 +168,24 @@ test('players are created only after selection, use privacy-enhanced embeds and 
   handler({ target: { closest: () => button } });
   assert.equal(frames.length, 1);
 });
+
+test('tour operator landing page includes required copy, Augur demo, UGX 400,000 package, and WhatsApp quote CTA', () => {
+  const tourPage = source('website-design-for-tour-operators-uganda.html');
+  assert.match(tourPage, /<h1>Website Design for Tour Operators in Uganda<\/h1>/);
+  assert.match(tourPage, /Give travellers one place to see your safari packages and ask for a quote on WhatsApp\./);
+  assert.match(tourPage, /assets\/videos\/augur-travel-website-demo\.mp4/);
+  assert.match(tourPage, /UGX 400,000/);
+  assert.match(tourPage, /Booking Features That Cost Extra/);
+  assert.match(tourPage, /Get a quote for my tour company/);
+  const waMatch = tourPage.match(/href="(https:\/\/wa\.me\/256708262179\?text=[^"]+)"/);
+  assert.ok(waMatch, 'Expected pre-filled WhatsApp quote link');
+  assert.equal(
+    new URL(waMatch[1]).searchParams.get('text'),
+    'Hi Moses, I run ___ Tours in ___. I’d like a website for my safari packages.'
+  );
+
+  const webDevPage = source('website-development.html');
+  assert.match(webDevPage, /website-design-for-tour-operators-uganda\.html/);
+  assert.match(webDevPage, /id="pid-uganda-ngo"/);
+  assert.match(source('assets/analytics.js'), /website-design-for-tour-operators-uganda/);
+});
