@@ -18,7 +18,24 @@
     const referrer = new URL(document.referrer);
     pageReferrer = referrer.origin + referrer.pathname;
   } catch { /* A direct visit has no referrer. */ }
+  // Attribute this campaign with known labels only. Keep free-text URL parameters private.
+  const campaignFields = {};
+  const campaignParams = new URL(window.location.href).searchParams;
+  const campaignSources = new Map([
+    ["linkedin", "organic_social"], ["whatsapp", "status"],
+    ["outreach", "email"], ["google", "business_profile"]
+  ]);
+  const source = campaignParams.get("utm_source");
+  if (/^\/website-design-for-tour-operators-in-uganda(?:\.html)?\/?$/.test(window.location.pathname) &&
+      campaignParams.get("utm_campaign") === "tour_operator_websites" &&
+      campaignSources.has(source) && campaignSources.get(source) === campaignParams.get("utm_medium")) {
+    campaignFields.campaign_name = "tour_operator_websites";
+    campaignFields.campaign_source = source;
+    campaignFields.campaign_medium = campaignSources.get(source);
+  }
+
   window.gtag("config", measurementId, {
+    ...campaignFields,
     send_page_view: true,
     page_location: pageLocation,
     page_referrer: pageReferrer,
