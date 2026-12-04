@@ -15,5 +15,5 @@
 .website-brief__form .button{display:inline-flex;justify-content:center;align-items:center;min-height:3rem;white-space:normal;text-align:center;width:100%;cursor:pointer;border:0;background:#65d6b5;color:#061a22;font-weight:700}
 .website-brief__form p{margin:0;font-size:.85rem;font-weight:400}
 .website-brief__form a{color:#a5f3d2;text-decoration:underline}
-.website-proof-image{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;object-position:top}
+.website-proof-image{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;object-position:top}
 @media(max-width:760px){.website-brief__layout{grid-template-columns:minmax(0,1fr)}.website-brief__form{grid-template-columns:minmax(0,1fr)}}

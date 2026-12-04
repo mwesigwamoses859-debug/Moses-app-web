@@ -129,3 +129,20 @@
     justify-content: center !important;
   }
 }
+
+/* Compact homepage website demonstration cards */
+.featured-videos .video-grid { gap: 20px; }
+.featured-videos .video-slot { aspect-ratio: 16/9; }
+.featured-videos .video-copy { padding: 16px 18px; }
+.featured-videos .video-copy .eyebrow { margin-bottom: 6px; }
+.featured-videos .video-copy h3 { font-size: 18px; line-height: 1.3; margin-bottom: 8px; }
+.featured-videos .video-copy > p:not(.eyebrow) { line-height: 1.55; margin-bottom: 14px; }
+.featured-videos .video-section-footer { margin-top: 24px; }
+@media (max-width: 800px) {
+  .featured-videos .video-slot { min-height: 170px; }
+  .featured-videos .video-copy h3 { font-size: 18px; }
+}
+@media (max-width: 600px) {
+  .featured-videos .video-slot { aspect-ratio: 16/9; min-height: 0; }
+  .featured-videos .video-copy { padding: 16px; }
+}
