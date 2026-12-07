@@ -76,9 +76,9 @@
 
           <aside class="card notice">
             <span class="icon gold"><i data-lucide="info" aria-hidden="true"></i></span>
-            <h2>What happens next?</h2><p>Moses will use the contact details you provide to discuss your request. Please wait for the form’s confirmation before closing it.</p>
+            <h2>What happens next?</h2><p>WhatsApp opens with your draft message. Review it and choose Send when you are ready.</p>
             <ul class="check-list">
-              <li><i data-lucide="check" aria-hidden="true"></i> Your submitted enquiry is saved and Moses receives an email notification</li>
+              <li><i data-lucide="check" aria-hidden="true"></i> Your enquiry goes to Moses only after you send it in WhatsApp</li>
               <li><i data-lucide="check" aria-hidden="true"></i> MosesTechFix reviews the request and replies with next steps</li>
               <li><i data-lucide="check" aria-hidden="true"></i> Any price or payment is confirmed before work starts</li>
               <li><i data-lucide="check" aria-hidden="true"></i> There is no payment required to send an enquiry</li>
@@ -108,24 +108,20 @@
   <script>
     if (window.lucide) window.lucide.createIcons();
 
-    const services = new Set(["Website project", "Computer repair or support", "Training course", "IT procurement support", "TIN or passport assistance", "Other service"]);
-    const selected = new URL(window.location.href).searchParams.get("service");
-    if (services.has(selected)) {
-      const formUrl = new URL("https://docs.google.com/forms/d/e/1FAIpQLSceQlVzRBaEIvquLp1NJgo23J-yFVtRCwlYT8UwQrGLLj37CA/viewform");
-      formUrl.searchParams.set("entry.403452146", selected);
-      document.getElementById("enquiry-form-link").href = formUrl.href;
-      formUrl.searchParams.set("embedded", "true");
-      document.getElementById("enquiry-frame").src = formUrl.href;
-      document.getElementById("service-whatsapp").href = "https://wa.me/256708262179?text=" + encodeURIComponent("Hi Moses, I would like to ask about: " + selected + ". Please guide me on the next step.");
-      if (selected === "Website project") {
-        document.querySelector(".page-hero h1").textContent = "Request a website quote";
-        document.querySelector(".page-hero .lead").textContent = "Tell us about your business, the website you need and your preferred launch date. Business website packages are UGX 400,000, including first-year hosting and domain registration.";
-        document.title = "Request a Website Quote | MosesTechFix";
-        document.querySelector("#request-form h2").textContent = "Website project enquiry";
-        document.getElementById("service-whatsapp").href = "website-development.html#website-quote";
-        document.getElementById("service-whatsapp").textContent = "Prepare a website project brief";
+    const requestedService = new URL(window.location.href).searchParams.get("service");
+    const quickService = document.getElementById("quick-service");
+    const serviceAliases = new Map([
+      ["Website project", "Website development"],
+      ["Computer repair or support", "Computer repair or IT support"],
+      ["Training course", "Computer or digital skills training"],
+      ["TIN or passport assistance", "Passport application or appointment help"],
+      ["Passport help", "Passport application or appointment help"]
+    ]);
+    if (quickService && requestedService) {
+      const optionLabel = serviceAliases.get(requestedService) || requestedService;
+      if ([...quickService.options].some(option => option.text === optionLabel)) {
+        quickService.value = optionLabel;
       }
-
     }
   </script>
   <script defer src="assets/analytics.js?v=20261117"></script>
