@@ -3,25 +3,26 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Request MosesTechFix support for computer repair, IT procurement, training, TIN and passport registration assistance, or website projects.">
+  <meta name="description" content="Send a WhatsApp enquiry for a business website, computer repair, digital training or passport application assistance from MosesTechFix in Uganda.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://mosestechfixsolution.com/service-request">
-  <title>Service request form - MosesTechFix Solutions</title>
+  <title>Request IT Help or a Website Quote | MosesTechFix</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/pages.css">
   <link rel="stylesheet" href="assets/ai-pet.css?v=20261022c">
   <link rel="stylesheet" href="assets/tech-theme.css?v=20261022c">
-  <link rel="stylesheet" href="assets/site-chrome.css?v=20261022c">
+  <link rel="stylesheet" href="assets/site-chrome.css?v=20261207">
   <script defer src="assets/home.js?v=20261022c"></script>
+  <script defer src="assets/quick-enquiry.js?v=20261207"></script>
   <link rel="icon" href="assets/mosestechfix-logo.jpg">
-  <meta property="og:title" content="Service request form - MosesTechFix Solutions">
-  <meta property="og:description" content="Request MosesTechFix support for computer repair, IT procurement, training, TIN and passport registration assistance, or website projects.">
+  <meta property="og:title" content="Request IT Help or a Website Quote | MosesTechFix">
+  <meta property="og:description" content="Send a WhatsApp enquiry for a business website, computer repair, digital training or passport application assistance from MosesTechFix in Uganda.">
   <meta property="og:url" content="https://mosestechfixsolution.com/service-request">
   <meta property="og:type" content="website">
   <meta name="theme-color" content="#06101c">
-  <link rel="stylesheet" href="assets/enquiries.css?v=20261028">
+  <link rel="stylesheet" href="assets/enquiries.css?v=20261207">
 </head>
 <body class="inner-page">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -56,13 +57,21 @@
     <section id="request-form">
       <div class="container">
         <div class="grid-2">
-          <article class="card">
+          <article class="card quick-enquiry-card">
             <span class="icon"><i data-lucide="clipboard-check" aria-hidden="true"></i></span>
-            <h2>Service request form</h2>
-            <p>Use this for computer repair, procurement support, training, TIN and passport help, or website projects.</p>
-            <p class="form-note">This form sends your enquiry directly to MosesTechFix using Google Forms. WhatsApp is optional. Read our <a href="privacy-policy.html">privacy information</a>.</p>
-            <p><a class="button ghost" id="enquiry-form-link" href="https://docs.google.com/forms/d/e/1FAIpQLSceQlVzRBaEIvquLp1NJgo23J-yFVtRCwlYT8UwQrGLLj37CA/viewform" target="_blank" rel="noopener noreferrer" data-track-form="enquiry" data-track-location="request_form">Open the enquiry form in a new tab ↗</a></p>
-            <iframe class="enquiry-frame" id="enquiry-frame" src="https://docs.google.com/forms/d/e/1FAIpQLSceQlVzRBaEIvquLp1NJgo23J-yFVtRCwlYT8UwQrGLLj37CA/viewform?embedded=true" title="Send your enquiry to MosesTechFix" width="640" height="1320" loading="eager" referrerpolicy="strict-origin-when-cross-origin">Open the enquiry form using the link above.</iframe>
+            <h2>Quick WhatsApp enquiry</h2>
+            <p>Tell us what you need. WhatsApp opens with a message for you to review and send.</p>
+            <form class="quick-enquiry-form" id="quick-whatsapp-enquiry">
+              <div class="quick-enquiry-grid">
+                <div class="quick-enquiry-field"><label for="quick-name">Your name</label><input id="quick-name" name="name" type="text" autocomplete="name" maxlength="80" required></div>
+                <div class="quick-enquiry-field"><label for="quick-service">What do you need help with?</label><select id="quick-service" name="service" required><option value="">Choose a service</option><option>Website development</option><option>Computer repair or IT support</option><option>Computer or digital skills training</option><option>Passport application or appointment help</option><option>Another service</option></select></div>
+              </div>
+              <div class="quick-enquiry-field"><label for="quick-area">Your area <span>(optional)</span></label><input id="quick-area" name="area" type="text" autocomplete="address-level2" maxlength="80" placeholder="For example, Nansana or Kampala"></div>
+              <div class="quick-enquiry-field"><label for="quick-details">Briefly describe what you need</label><textarea id="quick-details" name="details" rows="4" maxlength="600" required placeholder="A few details will help Moses understand your request."></textarea></div>
+              <button class="button primary" type="submit">Continue to WhatsApp</button>
+            </form>
+            <p class="form-note" id="quick-enquiry-privacy">You will review the message before sending it. Do not enter National ID or passport numbers or send document photos here. For a full enquiry record, <a href="https://docs.google.com/forms/d/e/1FAIpQLSceQlVzRBaEIvquLp1NJgo23J-yFVtRCwlYT8UwQrGLLj37CA/viewform" target="_blank" rel="noopener noreferrer">open the full online form</a>.</p>
+            <noscript><p class="form-note">JavaScript is off. <a href="https://wa.me/256708262179" target="_blank" rel="noopener noreferrer">Message MosesTechFix on WhatsApp</a>.</p></noscript>
           </article>
 
           <aside class="card notice">
