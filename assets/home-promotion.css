@@ -136,7 +136,7 @@
 .featured-videos .video-card > .website-proof-image {
   display: block;
   width: 100%;
-  aspect-ratio: 16/9;
+  height: 190px;
   object-fit: cover;
   object-position: top center;
 }
@@ -147,10 +147,11 @@
 .featured-videos .video-section-footer { margin-top: 20px; }
 @media (max-width: 800px) {
   .featured-videos .video-slot { min-height: 150px; }
-  .featured-videos .video-card > .website-proof-image { min-height: 0; }
+  .featured-videos .video-card > .website-proof-image { height: 150px; }
   .featured-videos .video-copy h3 { font-size: 17px; }
 }
 @media (max-width: 600px) {
   .featured-videos .video-slot { aspect-ratio: 16/9; min-height: 0; }
+  .featured-videos .video-card > .website-proof-image { height: 190px; }
   .featured-videos .video-copy { padding: 14px; }
 }
