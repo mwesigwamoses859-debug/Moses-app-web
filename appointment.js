@@ -57,27 +57,83 @@ else if(has(/broken|repair|slow|crash|won't start/))i=4;
 const codes=['','school','web',has(/windows/)?'windows':has(/repair|installation/)?'tech':'office','repair','web','web','','cv','retail','equipment','','',has(/web|site/)?'sitecare':has(/school|ngo|professional|organisation/)?'pro':has(/shop|clinic|business/)?'business':'basic'];
 return {code:codes[i],intl:intl||i===5,answer:i<0?'Try a service name such as website, school system or laptop repair.':training[i][1]};
 }
-$('ask').onsubmit=e=>{
+let questions=[],generation=0,topic;
+function showTurn(from,text){
+ const line=document.createElement('p');
+ line.textContent=from+' · '+text;
+ $('history').append(line);
+ if($('history').children.length>8)$('history').firstChild.remove();
+ $('history').scrollTop=$('history').scrollHeight;
+}
+function clearGuide(){
+ generation++;questions=[];topic=null;
+ $('history').replaceChildren();
+ $('answer').hidden=true;$('pickService').hidden=true;$('askBtn').disabled=false;$('question').value='';
+}
+$('clearGuide').onclick=clearGuide;
+$('aiMode').onchange=clearGuide;
+$('ask').onsubmit=async e=>{
  e.preventDefault();
- const result=answerFor(val('question'));
- $('answer').hidden=false;
- $('answer').textContent=result.answer;
- const a=$('pickService');
- a.hidden=!result.code;
- if(!result.code)return;
- const option=Array.from($('svc').options).find(o=>o.value===result.code);
- a.textContent='Plan a request · '+option.text;
- a.onclick=()=>{hideForm();$('svc').value=result.code;if(result.intl)$('market').selectedIndex=1;update();$('svc').focus()};
+ const q=val('question').trim();
+ if(!q)return;
+ const result=answerFor(q);
+ const sensitive=/@|(?:\d[ ()+-]*){8}|https?:|www\.|\b(?:pin|otp|password|passcode|momo|merchant|transaction|invoice|payment|paid|pay|bank|mtf-)\b/i;
+ const a=$('pickService'),out=$('answer');
+ out.hidden=false;
+ if(sensitive.test(q)){
+  a.hidden=true;out.textContent='Keep personal and payment details out of chat. For a payment check use the MoMo section below. Never share PINs or codes.';return;
+ }
+ const follow=/^(and |what about |how much|how long|does (it|that)|is (it|that)|can (it|that)|what is included|what else)/i.test(q);
+ const pick=topic&&follow&&!/website|school|repair|monthly|training|laptop|maintenance/i.test(q)?{...topic,intl:topic.intl||result.intl}:result;
+ if(pick.code)topic=pick;
+ a.hidden=!pick.code;
+ if(pick.code){
+  const option=Array.from($('svc').options).find(o=>o.value===pick.code);
+  a.textContent='Plan a request · '+option.text;
+  a.onclick=()=>{hideForm();$('svc').value=pick.code;if(pick.intl)$('market').selectedIndex=1;update();$('svc').focus()};
+ }
+ if(!$('aiMode').checked){out.textContent=pick.answer;return}
+ const turn=++generation;
+ questions=[...questions,q].slice(-4);
+ showTurn('You',q);$('question').value='';$('askBtn').disabled=true;
+ out.textContent='Checking your question…';
+ let reply;
+ try{
+  const res=await fetch('/api/assistant',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({questions}),signal:AbortSignal.timeout(17000)});
+  if(res.ok)reply=(await res.json()).answer;
+ }catch{}
+ if(turn!==generation)return;
+ $('askBtn').disabled=false;
+ showTurn(reply?'AI':'Service guide',reply||pick.answer);
+ out.textContent=reply?'Check the estimate above and confirm details with Moses.':'AI unavailable for this question. Showing the local service guide.';
 };
 const endpoint='https://docs.google.com/forms/d/e/1FAIpQLSceQlVzRBaEIvquLp1NJgo23J-yFVtRCwlYT8UwQrGLLj37CA/viewform';
+function formWithReference(summary){
+ const url=new URL(endpoint);
+ url.searchParams.set('usp','pp_url');
+ url.searchParams.set('entry.403452146','__other_option__');
+ url.searchParams.set('entry.403452146.other_option_response',summary);
+ return url;
+}
+$('checkMoMo').onsubmit=e=>{
+ e.preventDefault();
+ const code=val('invoiceRef').trim().toUpperCase();
+ if(!/^MTF-[A-F0-9]{10}$/.test(code)){$('payHint').textContent='Use your agreed MTF reference, or contact Moses if your invoice has a different number.';return}
+ const pay=formWithReference('Payment check '+code);
+ $('payFormLink').href=pay.href;
+ $('payFormLink').hidden=false;
+ $('payHint').textContent='Check '+code+'. Keep Other selected and enter just your transaction ID in the final answer. Submission requests a manual check, never approval.';
+};
+$('invoiceRef').oninput=()=>{$('payFormLink').hidden=true;$('payHint').textContent=''};
 function hideForm(){
  $('onlinePanel').hidden=true;
  $('embed').replaceChildren();
 }
 $('online').onclick=()=>{
  if(!update()){hideForm();return}
- const k=val('svc'),d=val('day'),u=new URL(endpoint);
- const desc=[ref,txt('svc'),txt('market'),$('market').selectedIndex===1?region:'',k==='web'?txt('features'):'',txt('mode'),d?d+' '+(val('slot')||'flexible')+' EAT':'Date flexible','Details - '].filter(Boolean).join(' · ');
+ const k=val('svc'),d=val('day');
+ const desc=[ref,txt('svc'),txt('market'),$('market').selectedIndex===1?region:'',k==='web'?txt('features'):'',txt('mode'),d?d+' '+(val('slot')||'flexible')+' EAT':'Date flexible'].filter(Boolean).join(' · ');
+ const u=formWithReference(desc);
  $('openFull').href=u.href;
  u.searchParams.set('embedded','true');
  const frame=document.createElement('iframe');
@@ -85,15 +141,8 @@ $('online').onclick=()=>{
  frame.referrerPolicy='no-referrer';
  frame.src=u.href;
  $('embed').replaceChildren(frame);
- $('summaryCopy').value=desc;
- $('copyDetails').textContent='Copy request and reference';
- $('refHint').textContent='Save '+ref+'. Paste the request below into “What do you need?” and add your details. Choose Other if your service is missing. Wait for the form confirmation after pressing Submit.';
+ $('refHint').textContent='Save '+ref+'. Your service and reference are filled in under Other. Leave that option selected. Enter your contact and requirements, then press Submit and wait for confirmation.';
  $('onlinePanel').hidden=false;
  $('onlineTitle').focus();
 };
-$('copyDetails').onclick=async()=>{
- try{await navigator.clipboard.writeText($('summaryCopy').value);$('copyDetails').textContent='Copied · paste in the form below'}
- catch{$('summaryCopy').focus();$('summaryCopy').select();$('copyDetails').textContent='Select Copy on your device'}
-};
-
 })();
