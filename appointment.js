@@ -83,14 +83,14 @@ $('ask').onsubmit=async e=>{
  if(sensitive.test(q)){
   a.hidden=true;out.textContent='Keep personal and payment details out of chat. For a payment check use the MoMo section below. Never share PINs or codes.';return;
  }
- const follow=/^(and |what about |how much|how long|does (it|that)|is (it|that)|can (it|that)|what is included|what else)/i.test(q);
- const pick=topic&&follow&&!/website|school|repair|monthly|training|laptop|maintenance/i.test(q)?{...topic,intl:topic.intl||result.intl}:result;
+ const follow=/\b(it|that|those|this|these|also|price|costs?|included|include|hosting|support|demo|time|duration|charge|charges|renewals?|how much|how long|what else|what about|what if|in uganda|outside uganda|international)\b|^and /i.test(q);
+ const pick=topic&&follow&&!/website|school|repair|monthly|training|laptop|maintenance|course|computer|\bcv\b|retail|supermarket|windows|excel|supply|equipment/i.test(q)?{...topic,intl:/\bin uganda\b/i.test(q)?false:topic.intl||result.intl}:result;
  if(pick.code)topic=pick;
  a.hidden=!pick.code;
  if(pick.code){
   const option=Array.from($('svc').options).find(o=>o.value===pick.code);
   a.textContent='Plan a request · '+option.text;
-  a.onclick=()=>{hideForm();$('svc').value=pick.code;if(pick.intl)$('market').selectedIndex=1;update();$('svc').focus()};
+  a.onclick=()=>{hideForm();$('svc').value=pick.code;if(pick.intl)$('market').selectedIndex=1;else if(/\bin uganda\b/i.test(q))$('market').selectedIndex=0;update();$('svc').focus()};
  }
  if(!$('aiMode').checked){out.textContent=pick.answer;return}
  const turn=++generation;
