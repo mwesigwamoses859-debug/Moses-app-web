@@ -11,9 +11,12 @@ export async function onRequest({request:r,env}){
 let headers={'content-type':'application/json','cache-control':'private,no-store','X-Content-Type-Options':'nosniff'}
 const reply=(data,status=200)=>new Response(JSON.stringify(data),{headers,status}),check=(ok,msg='Access denied')=>{if(!ok)throw new Error(msg,{cause:'validation'})}
 try{
+const keySize=env.ACADEMY_ADMIN_KEY?.length||0
+const issue=!env.ACADEMY?.prepare?'Database connection unavailable.':!keySize?'Office key missing.':keySize<32||keySize>128?'Office key must be 32–128 characters.':''
+if(r.method==='GET')return new Response(issue?issue+' Payments unavailable.':'Academy configuration loaded. Sign in through the Academy office.',{headers:{'content-type':'text/plain','cache-control':'no-store'}})
 if(r.method!=='POST'||r.headers.get('origin')!==new URL(r.url).origin||r.headers.get('content-type')!=='application/json')return reply({error:'Invalid request'},403)
 const db=env.ACADEMY
-if(!db||env.ACADEMY_ADMIN_KEY?.length<32||!env.ACADEMY_ADMIN_KEY)return reply({error:'Academy accounts are closed. Please do not pay.'},503)
+if(issue)return reply({error:issue+' Contact Moses. Do not pay.'},503)
 check(Number(r.headers.get('content-length')||0)<500000)
 const b=await r.json(),a=b.action,now=Math.floor(Date.now()/1000),q=(sql,...v)=>db.prepare(sql).bind(...v),one=(...v)=>q(...v).first(),all=async(...v)=>(await q(...v).all()).results,run=async(...v)=>(await q(...v).run()).meta.changes
 const token=r.headers.get('cookie')?.match(/(?:^|; *)__Host-academy=([0-9a-f]{64})(?:;|$)/)?.[1]||'',sid=await hash(token),cookie=t=>headers['Set-Cookie']='__Host-academy='+t+'; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age='+(t?28800:0)
