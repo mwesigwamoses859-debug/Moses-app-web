@@ -3,7 +3,7 @@ const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll
 const money=x=>'UGX '+Number(x).toLocaleString('en-US'),date=x=>x?new Date(x*1000).toLocaleString('en-GB',{timeZone:'Africa/Kampala'}):'—'
 let state,previous
 async function api(action,data={}){
-let res=await fetch('/api/academy',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,...data})})
+let res=await fetch('/api/academy',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,...data})})
 let obj=await res.json()
 if(!res.ok)throw Error(obj.error)
 return obj}
@@ -52,7 +52,8 @@ statusLine.textContent=''
 try{await fn()}catch(e){statusLine.textContent=e.message;statusLine.scrollIntoView()}}
 root.onchange=e=>{if(e.target.type==='file'&&e.target.files.length)handle(async()=>{root.querySelector('textarea').value=await e.target.files[0].text()})}
 root.onsubmit=e=>{e.preventDefault();handle(async()=>{
-const f=e.target,b=Object.fromEntries(new FormData(f)),a=f.id==='login'?e.submitter.value:f.id
+const f=e.target,b=Object.fromEntries(new FormData(f)),formName=f.getAttribute('id'),a=formName==='login'?(e.submitter?.value||'login'):formName
+if(!['office','login','register','pay','publish'].includes(a))throw Error('Choose a valid action.')
 if(a==='publish'){b.price=Number(b.price);if(!confirm('Publish or replace '+b.course+'?'))return}
 if(a==='pay'){b.amount=Number(b.amount);if(b.amount!==Number(f.elements.course.selectedOptions[0].dataset.price))throw Error('Amount differs from course price. Contact Moses before another payment.')}
 await api(a,b);await dashboard();if(a==='pay')statusLine.textContent='Pending approval. Please do not pay again.'
