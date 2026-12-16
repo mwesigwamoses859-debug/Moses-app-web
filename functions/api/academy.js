@@ -14,7 +14,7 @@ try{
 await env.ACADEMY.prepare("SELECT u.id,c.price,p.approved,l.n FROM mtfa_users u,mtfa_courses c,mtfa_pay p,mtfa_login l LIMIT 0").all()
 }catch{return reply({error:'Academy database unavailable.'},503)}
 }
-if(r.method==='GET')return new Response(issue?issue+' Payments unavailable.':'Academy database ready. Sign in through the Academy office.',{headers:{'content-type':'text/plain; charset=utf-8','cache-control':'no-store'}})
+if(r.method==='GET')return new Response(issue?issue+' Payments unavailable.':(env.ACADEMY_OPEN==='yes'?'Academy database ready. Payment submissions enabled.':'Academy database ready. Payment submissions closed.'),{headers:{'content-type':'text/plain; charset=utf-8','cache-control':'no-store'}})
 if(r.method!=='POST'||r.headers.get('origin')!==new URL(r.url).origin||r.headers.get('content-type')!=='application/json')return reply({error:'Invalid request'},403)
 const db=env.ACADEMY
 if(issue)return reply({error:issue+' Contact Moses. Do not pay.'},503)
@@ -86,7 +86,7 @@ const grant=await one("SELECT tx FROM mtfa_pay WHERE student=? AND (course=? OR 
 if(a==='read'){check(course&&grant,'No active access.');return reply({notes:course.notes,id})}
 check(a==='pay'&&env.ACADEMY_OPEN==='yes','Payment submission is closed.')
 check(!grant,'You already have active access.')
-check((course?.live&&course.price===b.amount)||(Object.hasOwn(passes,c)&&passes[c]===b.amount&&await one('SELECT id FROM mtfa_courses WHERE live=1')),'Check the selected price.')
+check((course?.live&&course.price===b.amount)||(Object.hasOwn(passes,c)&&passes[c]===b.amount&&await one('SELECT id FROM mtfa_courses WHERE live=1 LIMIT 1 OFFSET 1')),'Check the selected price.')
 check(/^[A-Z0-9]{6,32}$/.test(tx)&&/^(0|256)7[0-9]{8}$/.test(b.phone),'Check transaction ID and Uganda phone number.')
 check(await run("INSERT OR IGNORE INTO mtfa_pay(tx,student,course,amount,phone,submitted) SELECT ?,?,?,?,?,? WHERE NOT EXISTS(SELECT 1 FROM mtfa_pay WHERE student=? AND course=? AND state='Pending')",tx,id,c,b.amount,b.phone,now,id,c),'Duplicate ID or pending request. Contact Moses before paying again.')
 return reply({ok:true})
