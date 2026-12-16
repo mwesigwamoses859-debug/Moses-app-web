@@ -12,8 +12,8 @@ let headers={'content-type':'application/json','cache-control':'private,no-store
 const reply=(data,status=200)=>new Response(JSON.stringify(data),{headers,status}),check=(ok,msg='Access denied')=>{if(!ok)throw new Error(msg,{cause:'validation'})}
 try{
 const keySize=env.ACADEMY_ADMIN_KEY?.length||0
-const issue=!env.ACADEMY?.prepare?'Database connection unavailable.':!keySize?'Office key missing.':keySize<32||keySize>128?'Office key must be 32–128 characters.':''
-if(r.method==='GET')return new Response(issue?issue+' Payments unavailable.':'Academy configuration loaded. Sign in through the Academy office.',{headers:{'content-type':'text/plain','cache-control':'no-store'}})
+const issue=!env.ACADEMY?.prepare?'Database connection unavailable.':!keySize?'Office key missing.':keySize<32||keySize>128?'Office key must be 32 to 128 characters.':''
+if(r.method==='GET')return new Response(issue?issue+' Payments unavailable.':'Academy configuration loaded. Sign in through the Academy office.',{headers:{'content-type':'text/plain; charset=utf-8','cache-control':'no-store'}})
 if(r.method!=='POST'||r.headers.get('origin')!==new URL(r.url).origin||r.headers.get('content-type')!=='application/json')return reply({error:'Invalid request'},403)
 const db=env.ACADEMY
 if(issue)return reply({error:issue+' Contact Moses. Do not pay.'},503)
