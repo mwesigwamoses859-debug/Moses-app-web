@@ -83,6 +83,20 @@ return reply({ok:true})
 const course=await one('SELECT * FROM mtfa_courses WHERE id=?',c)
 const passes={'Weekly pass':5000,'Monthly pass':15000,'Term pass':40000,'Annual pass':120000}
 const grant=await one("SELECT tx FROM mtfa_pay WHERE student=? AND (course=? OR course IN ('Weekly pass','Monthly pass','Term pass','Annual pass')) AND state='Approved' AND (expiry IS NULL OR expiry>?)",id,c,now)
+if(['exam','grade','certificate'].includes(a)){
+check(course&&course.live,'Choose an active course.')
+const cert=await one('SELECT serial,completed,score FROM mtfa_awards WHERE student=? AND course=?',id,c)
+if(a==='certificate'){check(cert,'Pass the exam first.');return reply({...cert,id,course:c})}
+check(grant,'Approved access required.')
+const paper=await one('SELECT questions FROM mtfa_exams WHERE course=?',c)
+check(paper,'Exam not yet available.')
+const items=JSON.parse(paper.questions)
+if(a==='exam')return reply({questions:items.map(([prompt,...rest])=>[prompt,...rest.slice(0,3)])})
+check(Array.isArray(b.answers)&&b.answers.length===5&&b.answers.every(n=>[0,1,2].includes(n)))
+const score=items.filter((x,i)=>x[4]===b.answers[i]).length
+if(score>=4&&!cert)await run('INSERT OR IGNORE INTO mtfa_awards(student,course,serial,completed,score) VALUES(?,?,?,?,?)',id,c,random().slice(0,20).toUpperCase(),now,score)
+return reply({score,passed:score>=4})
+}
 if(a==='read'){check(course&&grant,'No active access.');return reply({notes:course.notes,id})}
 check(a==='pay'&&env.ACADEMY_OPEN==='yes','Payment submission is closed.')
 check(!grant,'You already have active access.')
