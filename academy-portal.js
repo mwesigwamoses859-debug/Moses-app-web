@@ -20,8 +20,8 @@ if(previous!=null&&count>previous)statusLine.textContent='New payment awaiting r
 previous=count
 }else{
 h+='<h2>My courses · '+esc(id)+'</h2>'
-for(let [i,c] of courses.entries())h+='<p>'+esc(c.id)+' · '+money(c.price)+' <button data-act="read" data-i="'+i+'">Read notes</button></p>'
-h+='<article id="reader" hidden></article>'
+for(let [i,c] of courses.entries())h+='<p>'+esc(c.id)+' · '+money(c.price)+' <button data-act="read" data-i="'+i+'">Read notes</button> <button data-act="exam" data-i="'+i+'">Take exam</button> <button data-act="certificate" data-i="'+i+'">Certificate</button></p>'
+h+='<article id="reader" hidden></article><div id="assessment"></div>'
 if(open&&courses.length){
 let items=courses.length===1?courses:[...courses,...['Weekly pass','Monthly pass','Term pass','Annual pass'].map((id,i)=>({id,price:[5000,15000,40000,120000][i]}))]
 h+='<form id="pay"><h3>Submit a payment</h3><label>Choose your course or available pass <select required name="course"><option value="">Select before paying</option>'+items.map(c=>'<option data-price="'+c.price+'" value="'+esc(c.id)+'">'+esc(c.id)+' · '+money(c.price)+'</option>').join('')+'</select></label><p>'+(courses.length>1?'Passes last 7 days, 30 days, 3 months or 12 months from approval.':'A single course purchase has no scheduled expiry.')+' Check your history before paying. Use MTN MoMo merchant code <b>551052</b>. Confirm the merchant name with Moses if unsure. Never share your PIN.</p><label>Transaction ID <input name="tx" required pattern="[a-zA-Z0-9]{6,32}"></label><label>Registered MoMo phone <input name="phone" type="tel" required placeholder="07XXXXXXXX"></label><label>Amount paid in UGX <input name="amount" type="number" required min="1"></label><p>These details are stored for manual payment verification. Moses will check the payment before granting access.</p><button>Submit for approval</button></form>'
@@ -63,6 +63,20 @@ handle(async()=>{
 if(act==='logout'){await api(act);login();return}
 if(act==='refresh')return dashboard()
 const c=state.courses[i],s=state.students?.[i],p=state.payments[i]
+if(act==='certificate'){
+const v=await api(act,{course:c.id})
+const box=document.querySelector('#assessment')
+box.innerHTML='<article id="award" style="text-align:center;border:6px double #075951;padding:2rem;background:white;color:#123"><b>MOSESTECHFIX ACADEMY</b><h2>Certificate of completion</h2><p>Student ID <strong>'+esc(v.id)+'</strong> passed the self-study examination in</p><h2>'+esc(v.course)+'</h2><p>'+v.score+'/5 · '+esc(date(v.completed))+'</p><p>Record '+esc(v.serial)+'</p><small>Self-study achievement. No formal accreditation or identity verification.</small></article><button data-act="print">Print or save certificate as PDF</button>'
+box.scrollIntoView();return}
+if(act==='print'){window.print();return}
+if(act==='exam'){
+const v=await api(act,{course:c.id})
+const box=document.querySelector('#assessment')
+box.innerHTML='<form id="exam"><h2>'+esc(c.id)+'</h2><p>Pass with 4 out of 5. You can retry.</p>'+v.questions.map(([prompt,...opts],n)=>'<fieldset><legend>'+esc(prompt)+'</legend>'+opts.map((o,j)=>'<label style="display:block"><input style="width:auto" required type="radio" name="q'+n+'" value="'+j+'"> '+esc(o)+'</label>').join('')+'</fieldset>').join('')+'<button>Mark exam</button></form>'
+box.querySelector('form').onsubmit=event=>{event.preventDefault();event.stopPropagation();const data=new FormData(event.target);handle(async()=>{
+const result=await api('grade',{course:c.id,answers:v.questions.map((_,n)=>Number(data.get('q'+n)))})
+box.innerHTML='<h3>'+result.score+' / 5</h3>'+(result.passed?'Passed. <button data-act="certificate" data-i="'+i+'">View certificate</button>':'Review the notes and <button data-act="exam" data-i="'+i+'">Try again</button>');box.scrollIntoView()})}
+box.scrollIntoView();return}
 if(act==='read'){
 const reader=root.querySelector('#reader');reader.hidden=true
 let v=await api(act,{course:c.id});reader.textContent=v.notes;reader.dataset.student=v.id;reader.hidden=false;reader.scrollIntoView();clearTimeout(reader.timer);reader.timer=setTimeout(()=>{reader.hidden=true;reader.textContent=""},900000);return}
