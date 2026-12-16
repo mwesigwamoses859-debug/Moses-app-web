@@ -241,3 +241,9 @@ body[data-mt=index] .mk{letter-spacing:.11em}
 .mtStudy>p b{font-size:14px;color:var(--sea)}
 .mtProgress{border-radius:6px;width:100%;height:7px;accent-color:#00856d}
 @media(max-width:560px){.mf>div:last-child{grid-column:1/-1}.mfbase{align-items:center}.mtCatalog{gap:16px}.mtStudy>p{font-size:17px}}
+
+#mtNav .mtLogo img,#mtEnd .mtLogo img{width:66px;height:48px;object-fit:contain;background:white;border-radius:8px;flex:none}
+@media(max-width:800px){#mtNav .mtLogo img{width:47px;height:35px}}
+@media(max-width:385px){#mtNav .mtLogo{font-size:15px;gap:3px}#mtNav .mtLogo img{width:39px;height:31px}}
+#award img{display:block;width:112px;height:auto;margin:0 auto 10px;background:white}
+@media print{body:has(#award) #award{background:white!important;color:black!important}}

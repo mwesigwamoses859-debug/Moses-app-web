@@ -30,6 +30,7 @@ h+='<h3>Payment history</h3>'
 }
 for(let [i,p] of payments.entries()){
 h+='<article><b>'+esc(p.course)+' · '+money(p.amount)+'</b><p>'+esc(p.tx)+' · '+esc(p.state)+(p.expiry?' · Ends '+date(p.expiry):'')+'</p>'
+if(!owner&&p.state==='Approved')h+='<button data-act="record" data-i="'+i+'">View payment record</button>'
 if(owner){
 h+='<p>'+esc(p.student)+' · '+esc(p.phone)+' · '+date(p.submitted)+'</p>'
 if(p.state==='Pending')h+='<button data-act="approve" data-i="'+i+'">Approve</button> <button data-act="reject" data-i="'+i+'">Reject</button>'
@@ -63,10 +64,14 @@ handle(async()=>{
 if(act==='logout'){await api(act);login();return}
 if(act==='refresh')return dashboard()
 const c=state.courses[i],s=state.students?.[i],p=state.payments[i]
+if(act==='record'&&!state.owner&&p?.state==='Approved'){
+const box=document.querySelector('#assessment')
+box.innerHTML='<article id="award" style="text-align:center;border:2px solid #075951;padding:2rem;background:white;color:#123"><img src="/assets/techfix.png" alt="Moses TechFix Solutions" width="112" height="78"><b>MOSES TECHFIX ACADEMY</b><h2>Approved payment record</h2><p>Student ID '+esc(state.id)+'</p><p>'+esc(p.course)+' · '+money(p.amount)+'</p><p>Transaction ID '+esc(p.tx)+'</p><p>Submitted '+esc(date(p.submitted))+' (Uganda time)</p><small>Academy payment acknowledgement only. Keep your original MTN receipt.</small></article><button data-act="print">Print or save payment record</button>'
+box.scrollIntoView();return}
 if(act==='certificate'){
 const v=await api(act,{course:c.id})
 const box=document.querySelector('#assessment')
-box.innerHTML='<article id="award" style="text-align:center;border:6px double #075951;padding:2rem;background:white;color:#123"><b>MOSESTECHFIX ACADEMY</b><h2>Certificate of completion</h2><p>Student ID <strong>'+esc(v.id)+'</strong> passed the self-study examination in</p><h2>'+esc(v.course)+'</h2><p>'+v.score+'/5 · '+esc(date(v.completed))+'</p><p>Record '+esc(v.serial)+'</p><small>Self-study achievement. No formal accreditation or identity verification.</small></article><button data-act="print">Print or save certificate as PDF</button>'
+box.innerHTML='<article id="award" style="text-align:center;border:6px double #075951;padding:2rem;background:white;color:#123"><img src="/assets/techfix.png" alt="Moses TechFix Solutions" width="112" height="78"><b>MOSES TECHFIX ACADEMY</b><h2>Certificate of completion</h2><p>Student ID <strong>'+esc(v.id)+'</strong> passed the self-study examination in</p><h2>'+esc(v.course)+'</h2><p>'+v.score+'/5 · '+esc(date(v.completed))+'</p><p>Record '+esc(v.serial)+'</p><small>Self-study achievement. No formal accreditation or identity verification.</small></article><button data-act="print">Print or save certificate as PDF</button>'
 box.scrollIntoView();return}
 if(act==='print'){window.print();return}
 if(act==='exam'){
