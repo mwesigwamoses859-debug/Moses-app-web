@@ -1,0 +1,74 @@
+const root=document.querySelector('#portal'),statusLine=document.querySelector('#notice')
+const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const money=x=>'UGX '+Number(x).toLocaleString('en-US'),date=x=>x?new Date(x*1000).toLocaleString('en-GB',{timeZone:'Africa/Kampala'}):'—'
+let state,previous
+async function api(action,data={}){
+let res=await fetch('/api/academy',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,...data})})
+let obj=await res.json()
+if(!res.ok)throw Error(obj.error)
+return obj}
+function login(){
+root.innerHTML='<form id="login"><label>Student ID <input name="id" autocomplete="username" placeholder="5–30 letters, digits or _"></label><label>Password or office key <input type="password" name="password" required minlength="12" maxlength="128" autocomplete="current-password"></label><p>Use a unique password of at least 12 characters. Keep your login private. Never enter a MoMo PIN.</p><button value="login">Sign in</button> <button value="register">Register</button> <button value="office">Office login</button></form>'}
+async function dashboard(){
+state=await api('dashboard')
+let {courses,owner,payments,students,reports,id,open}=state
+let h='<button data-act="refresh">Refresh</button> <button data-act="logout">Sign out</button>'
+if(owner){
+let count=payments.filter(p=>p.state==='Pending').length
+h+='<h2>Payments · '+count+' pending</h2><p>Check the merchant statement on your phone before approving. Compare the amount, number and transaction ID.</p>'
+if(previous!=null&&count>previous)statusLine.textContent='New payment awaiting review.'
+previous=count
+}else{
+h+='<h2>My courses · '+esc(id)+'</h2>'
+for(let [i,c] of courses.entries())h+='<p>'+esc(c.id)+' · '+money(c.price)+' <button data-act="read" data-i="'+i+'">Read notes</button></p>'
+h+='<article id="reader" hidden></article>'
+if(open&&courses.length){
+let items=[...courses,...['Weekly pass','Monthly pass','Term pass','Annual pass'].map((id,i)=>({id,price:[5000,15000,40000,120000][i]}))]
+h+='<form id="pay"><h3>Submit a payment</h3><label>Choose a course or all-course pass <select required name="course"><option value="">Select before paying</option>'+items.map(c=>'<option data-price="'+c.price+'" value="'+esc(c.id)+'">'+esc(c.id)+' · '+money(c.price)+'</option>').join('')+'</select></label><p>Passes last 7 days, 30 days, 3 months or 12 months from approval. Check your history before paying. Use MTN MoMo merchant code <b>551052</b>. Confirm the merchant name with Moses if unsure. Never share your PIN.</p><label>Transaction ID <input name="tx" required pattern="[a-zA-Z0-9]{6,32}"></label><label>Registered MoMo phone <input name="phone" type="tel" required placeholder="07XXXXXXXX"></label><label>Amount paid in UGX <input name="amount" type="number" required min="1"></label><p>These details are stored for manual payment verification. Moses will check the payment before granting access.</p><button>Submit for approval</button></form>'
+}else h+='<p>Payments closed. Do not send money.</p>'
+h+='<h3>Payment history</h3>'
+}
+for(let [i,p] of payments.entries()){
+h+='<article><b>'+esc(p.course)+' · '+money(p.amount)+'</b><p>'+esc(p.tx)+' · '+esc(p.state)+(p.expiry?' · Ends '+date(p.expiry):'')+'</p>'
+if(owner){
+h+='<p>'+esc(p.student)+' · '+esc(p.phone)+' · '+date(p.submitted)+'</p>'
+if(p.state==='Pending')h+='<button data-act="approve" data-i="'+i+'">Approve</button> <button data-act="reject" data-i="'+i+'">Reject</button>'
+if(p.state==='Approved'&&(!p.expiry||p.expiry>Date.now()/1000))h+='<button data-act="expire" data-i="'+i+'">End access</button>'
+}
+h+='</article>'
+}
+if(owner){
+let months={}
+for(let r of reports)months[r.day.slice(0,7)]=(months[r.day.slice(0,7)]||0)+r.total
+h+='<h3>Approved revenue · Uganda time</h3>'+Object.entries(months).map(([m,n])=>'<b>'+m+' · '+money(n)+'</b>').join('<br>')+reports.map(r=>'<p>'+r.day+' · '+money(r.total)+'</p>').join('')
+h+='<h3>Students</h3>'+students.map((s,i)=>'<p>'+esc(s.id)+' <button data-act="block" data-i="'+i+'">'+(s.blocked?'Restore':'Suspend')+'</button></p>').join('')
+h+='<h3>Courses</h3>'+courses.map((c,i)=>'<p>'+esc(c.id)+' · '+money(c.price)+' <button data-act="price" data-i="'+i+'">Edit price</button></p>').join('')
+h+='<form id="publish"><label>Course title (matching titles replace the notes)<input required name="course"></label><label>Price in UGX <input name="price" type="number" min="1" required></label><label>Import plain text <input type="file" accept=".txt"></label><label>Notes <textarea required minlength="100" rows="10" name="notes"></textarea></label><button>Publish to students with access</button></form>'
+}
+root.innerHTML=h
+}
+async function handle(fn){
+statusLine.textContent=''
+try{await fn()}catch(e){statusLine.textContent=e.message;statusLine.scrollIntoView()}}
+root.onchange=e=>{if(e.target.type==='file'&&e.target.files.length)handle(async()=>{root.querySelector('textarea').value=await e.target.files[0].text()})}
+root.onsubmit=e=>{e.preventDefault();handle(async()=>{
+const f=e.target,b=Object.fromEntries(new FormData(f)),a=f.id==='login'?e.submitter.value:f.id
+if(a==='publish'){b.price=Number(b.price);if(!confirm('Publish or replace '+b.course+'?'))return}
+if(a==='pay'){b.amount=Number(b.amount);if(b.amount!==Number(f.elements.course.selectedOptions[0].dataset.price))throw Error('Amount differs from course price. Contact Moses before another payment.')}
+await api(a,b);await dashboard();if(a==='pay')statusLine.textContent='Pending approval. Please do not pay again.'
+})}
+root.onclick=e=>{const {act,i}=e.target.dataset;if(!act)return
+handle(async()=>{
+if(act==='logout'){await api(act);login();return}
+if(act==='refresh')return dashboard()
+const c=state.courses[i],s=state.students?.[i],p=state.payments[i]
+if(act==='read'){
+const reader=root.querySelector('#reader');reader.hidden=true
+let v=await api(act,{course:c.id});reader.textContent=v.notes;reader.dataset.student=v.id;reader.hidden=false;reader.scrollIntoView();clearTimeout(reader.timer);reader.timer=setTimeout(()=>{reader.hidden=true;reader.textContent=""},900000);return}
+if(act==='price'){const n=prompt('New price in UGX');if(!n)return;await api(act,{course:c.id,price:Number(n)})}
+else if(act==='block'){if(!confirm('Change access for '+s.id+'?'))return;await api(act,{student:s.id,block:!s.blocked})}
+else {if(!confirm((act==='approve'?'Have you verified receipt on your phone? Approve ':act+' ')+p.tx+' · '+money(p.amount)+' for '+p.student+'?'))return;await api(act,{tx:p.tx})}
+await dashboard()})}
+login()
+dashboard().catch(login)
+setInterval(async()=>{if(state?.owner&&root.querySelector('#publish')&&!document.hidden){try{let d=await api('dashboard');let n=d.payments.filter(p=>p.state==='Pending').length;if(n!==previous)statusLine.textContent=n+' pending payments. Refresh to review.'}catch{statusLine.textContent='Sign in again to check payments.'}}},60000)
