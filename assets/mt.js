@@ -11,17 +11,19 @@ const form=q('#mtEnquiry')
 if(form)form.onsubmit=e=>{e.preventDefault();const f=new FormData(form);location.href='https://wa.me/256708262179?text='+encodeURIComponent('Hello Moses, I need help with '+f.get('service')+'. '+f.get('message'))}
 const box=q('#portal')
 if(box){
-let key='',last=''
+let key='',last='',attempt='',seen=null,prev='',active='',timer
 const recall=()=>{try{return JSON.parse(localStorage.getItem(key)||'{}')}catch{return {}}}
 function remember(o){if(key)try{localStorage.setItem(key,JSON.stringify({...recall(),...o}))}catch{}}
 const render=()=>{
 const h=box.querySelector('h2')
-if(!h){key='';last='';return}
+if(!h){key='';last='';attempt='';seen=null;prev='';return}
 if(h.textContent.startsWith('My courses')&&!box.querySelector('.mtStudy')){
 key='mt-study-'+h.textContent.split('·').pop().trim()
-const progress=recall(),grid=document.createElement('div');grid.className='mtStudy';h.after(grid)
+active='';prev='';const progress=recall(),grid=document.createElement('div');grid.className='mtStudy';h.after(grid)
+const note=document.createElement('p');note.textContent='Reading progress and latest marks are saved in this browser. Certificates stay in your account.';h.after(note)
 box.querySelectorAll('button[data-act=read]').forEach((btn,i)=>{let row=btn.parentNode;grid.append(row);let name=row.firstChild.textContent.split(' · ')[0];row.dataset.course=name
 let tip=document.createElement('small');tip.textContent=progress[name]||'Self-study';row.prepend(tip)
+let bar=document.createElement('progress');bar.className='mtProgress';bar.max=100;bar.value=progress['read:'+name]||0;bar.setAttribute('aria-label','Reading progress for '+name);row.insertBefore(bar,btn)
 if(progress.last===name)btn.textContent='Continue reading'
 })
 }
@@ -31,11 +33,30 @@ box.querySelectorAll('h2,h3').forEach((x,i)=>{x.id='office-'+i;let a=document.cr
 h.before(jump)
 }
 const reader=q('#reader')
-if(last&&reader&&!reader.hidden&&reader.textContent)remember({last})
+if(last&&reader&&!reader.hidden&&reader.textContent&&reader.textContent!==prev){active=last;remember({last});prev=reader.textContent
+const pos=recall()['pos:'+active]
+if(pos>0&&pos<.98)requestAnimationFrame(()=>window.scrollBy(0,reader.getBoundingClientRect().top+reader.offsetHeight*pos-42))}
 const grade=q('#assessment h3')
-if(grade&&last)remember({[last]:'Latest result · '+grade.textContent})
+if(grade&&attempt&&grade!==seen){
+ seen=grade
+ const result='Latest result · '+grade.textContent
+ remember({[attempt]:result})
+ for(const row of box.querySelectorAll('[data-course]'))if(row.dataset.course===attempt)row.querySelector('small').textContent=result
 }
-box.addEventListener('click',e=>{const row=e.target.closest('[data-course]');if(row)last=row.dataset.course})
+}
+box.addEventListener('click',e=>{const row=e.target.closest('[data-course]');if(row&&e.target.dataset.act==='read')last=row.dataset.course;if(row&&e.target.dataset.act==='exam')attempt=row.dataset.course})
+window.addEventListener('scroll',()=>{
+clearTimeout(timer);timer=setTimeout(()=>{
+const reader=q('#reader')
+if(!key||!active||!reader||reader.hidden||!reader.offsetHeight)return
+const rect=reader.getBoundingClientRect()
+if(rect.top>innerHeight||rect.bottom<0)return
+const at=Math.max(0,(42-rect.top)/rect.height),name='read:'+active
+const n=Math.min(100,Math.max(recall()[name]||0,Math.round(100*(innerHeight-rect.top-45)/rect.height)))
+remember({[name]:n,['pos:'+active]:n>=100?0:at})
+for(const row of box.querySelectorAll('[data-course]'))if(row.dataset.course===active)row.querySelector('progress').value=n
+},250)
+},{passive:true})
 new MutationObserver(render).observe(box,{childList:true,subtree:true});render()
 }
 window.addEventListener('pageshow',()=>document.body.classList.remove('mtLoading'))

@@ -206,3 +206,38 @@ body[data-mt^=quotedesk] main>section.intro{padding:28px}
 body[data-mt=academy-office] #portal button{font-size:15px}
 #portal form#login button{display:inline-block}
 @media(min-width:801px){body[data-mt]:not([data-mt=index]) #mtDock{right:5px}body[data-mt]:not([data-mt=index]) #mtDock a{width:38px;height:38px}}
+#mtNav a.mc{color:#fff}
+#mtNav .mtLogo small{color:var(--sea)}
+#mtEnd .mtLogo small{color:#69f4d0}
+#mtDock{z-index:200}
+#mtNav .mtLogo{text-decoration:none}
+#mtNav #mtList a{font-size:14px;color:var(--ink)}
+#mtNav #mtList a:hover{color:var(--roy)}
+body[data-mt=index] .mproject b{align-self:center}
+body[data-mt=index] .mhgrid .visual a{font-size:13px}
+.mhgrid .visual{padding-bottom:8px}
+.mtStudy p{overflow-wrap:anywhere}
+@media(max-width:420px){#mtNav .mc{display:none}.visual a{flex-wrap:wrap}}
+#mtNav #mtMenu{white-space:nowrap}
+body[data-mt=appointments] #plan>article{border:1px solid var(--edge);padding:clamp(16px,2vw,28px);border-radius:16px}
+body[data-mt=appointments] :is(#help,#payment,#onlinePanel){border:1px solid var(--edge);border-radius:16px}
+body[data-mt=appointments] #plan h2{font-size:22px;letter-spacing:-.04em;margin-top:0}
+body[data-mt=appointments] #plan :is(input,select,textarea){min-width:0;border-color:#a4b4ca;font:16px/1.5 system-ui}
+body[data-mt=appointments] #plan :is(.btn,button){width:100%;text-align:center}
+body[data-mt=appointments] #plan :is(#receipt,#cost){border-left:4px solid #05886e}
+#mtNav .mtLogo{flex-shrink:0}
+.mhgrid .visual a{color:#daebff}
+body[data-mt=index] .mk{letter-spacing:.11em}
+[data-mt=academy-office] #portal #login label{font-size:15px;font-weight:650}
+[data-mt=academy-office] #portal #login button[value=office]{background:transparent;color:var(--sea);border:1px solid var(--sea)}
+[data-mt=academy-office] #portal #login button[value=login]{background:#2051eb}
+@media(max-width:480px){[data-mt=academy-office] #portal #login button[value=office]{display:block;width:calc(100% - 8px);margin-top:14px}}
+.phone img{object-position:top left}
+.phone:after{display:none}
+.laptop img{object-position:top left}
+.mproject:nth-child(n+3) .laptop img{object-fit:contain;background:#f1f6fc;object-position:center}
+.mproject:nth-child(3) .laptop img{background:#122644}
+.mtStudy>p small{font-size:13px}
+.mtStudy>p b{font-size:14px;color:var(--sea)}
+.mtProgress{border-radius:6px;width:100%;height:7px;accent-color:#00856d}
+@media(max-width:560px){.mf>div:last-child{grid-column:1/-1}.mfbase{align-items:center}.mtCatalog{gap:16px}.mtStudy>p{font-size:17px}}
