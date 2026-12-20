@@ -2,7 +2,7 @@ const root=document.querySelector('#portal'),statusLine=document.querySelector('
 const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const money=x=>'UGX '+Number(x).toLocaleString('en-US'),date=x=>x?new Date(x*1000).toLocaleString('en-GB',{timeZone:'Africa/Kampala'}):'—'
 let state,previous
-const reference=p=>p.tx.startsWith('AIRTEL:')?'Airtel Money · '+p.tx.slice(7):'MTN MoMo · '+p.tx
+const reference=p=>'MTN MoMo · '+p.tx
 const officeCourse=c=>/^microsoft (office )?365$/i.test(c.id)
 async function api(action,data={}){
 let res=await fetch('/api/academy',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,...data})})
@@ -17,7 +17,7 @@ let {courses,owner,payments,students,reports,id,open}=state
 let h='<button data-act="refresh">Refresh</button> <button data-act="logout">Sign out</button>'
 if(owner){
 let count=payments.filter(p=>p.state==='Pending').length
-h+='<h2>Payments · '+count+' pending</h2><p>Check the merchant statement on your phone before approving. Match the network, amount, sender phone and reference to a received payment before approving.</p>'
+h+='<h2>Payments · '+count+' pending</h2><p>Check the merchant statement on your phone before approving. Match the MTN MoMo amount, sender phone and reference to a received payment before approving.</p>'
 if(previous!=null&&count>previous)statusLine.textContent='New payment awaiting review.'
 previous=count
 }else{
@@ -34,7 +34,7 @@ h+='<article id="reader" hidden></article><div id="assessment"></div>'
 if(open&&courses.length){
 let items=courses.length===1?courses:[...courses,...['Weekly pass','Monthly pass','Term pass','Annual pass'].map((id,i)=>({id,price:[5000,15000,40000,120000][i]}))]
 items=items.filter(c=>!covered(c)&&!pending(c))
-if(items.length)h+='<form id="pay"><h3>1. Choose a course or pass</h3><label>Choose your course or available pass <select required name="course"><option value="">Select before paying</option>'+items.map(c=>'<option '+(officeCourse(c)&&location.search==='?office=365'?'selected ':'')+'data-price="'+c.price+'" value="'+esc(c.id)+'">'+esc(c.id)+' · '+money(c.price)+'</option>').join('')+'</select></label><p>'+(courses.length>1?'Passes last 7 days, 30 days, 3 months or 12 months from approval.':'A single course purchase has no scheduled expiry.')+' Check your history before paying.</p><h3>2. Pay by mobile money</h3><label>Network <select required name="network"><option value="">Select your network</option><option value="MTN">MTN MoMo</option><option value="Airtel">Airtel Money</option></select></label><p id="instructions" role="status"></p><p>Verify the recipient name before confirming. Never share a PIN or one-time code.</p><h3>3. Submit your payment reference</h3><label>Reference from your confirmation SMS <input name="tx" required minlength="6" maxlength="48" autocomplete="off"></label><label>Phone used to pay <input name="phone" type="tel" required placeholder="07XXXXXXXX"></label><label>Amount paid in UGX <input name="amount" type="number" required min="1"></label><p>These details are stored for manual payment verification. Moses will check the payment before granting access.</p><button>Submit for approval</button></form>'
+if(items.length)h+='<form id="pay"><h3>1. Choose a course or pass</h3><label>Choose your course or available pass <select required name="course"><option value="">Select before paying</option>'+items.map(c=>'<option '+(officeCourse(c)&&location.search==='?office=365'?'selected ':'')+'data-price="'+c.price+'" value="'+esc(c.id)+'">'+esc(c.id)+' · '+money(c.price)+'</option>').join('')+'</select></label><p>'+(courses.length>1?'Passes last 7 days, 30 days, 3 months or 12 months from approval.':'A single course purchase has no scheduled expiry.')+' Check your history before paying.</p><h3>2. Pay by MTN MoMo</h3><input type="hidden" name="network" value="MTN"><p id="instructions" role="status"></p><p>Verify the recipient name before confirming. Never share a PIN or one-time code.</p><h3>3. Submit your payment reference</h3><label>Reference from your confirmation SMS <input name="tx" required minlength="6" maxlength="48" autocomplete="off"></label><label>Phone used to pay <input name="phone" type="tel" required placeholder="07XXXXXXXX"></label><label>Amount paid in UGX <input name="amount" type="number" required min="1"></label><p>These details are stored for manual payment verification. Moses will check the payment before granting access.</p><button>Submit for approval</button></form>'
 }else h+='<p>Payments closed. Do not send money.</p>'
 h+='<h3>Payment history</h3>'
 }
@@ -60,8 +60,8 @@ root.innerHTML=h
 const pay=root.querySelector('#pay')
 if(pay){
 const update=()=>{
-const network=pay.elements.network.value,price=pay.elements.course.selectedOptions[0]?.dataset.price
-pay.querySelector('#instructions').innerHTML=!price?'Choose your course first.':!network?'Fee · '+money(price):network==='MTN'?'Pay '+money(price)+' to MTN MoMo merchant code <strong>551052</strong>.':'Before sending '+money(price)+', <a target="_blank" rel="noopener" href="https://wa.me/256708262179?text=Please%20confirm%20the%20Academy%20Airtel%20Money%20number%20and%20registered%20name">ask Moses for the Airtel Money number and registered name</a>. Wait for his reply.'
+const price=pay.elements.course.selectedOptions[0]?.dataset.price
+pay.querySelector('#instructions').innerHTML=!price?'Choose your course first.':'Pay '+money(price)+' to MTN MoMo merchant code <strong>551052</strong>.'
 }
 pay.onchange=update;update()
 }
@@ -84,7 +84,7 @@ if(act==='refresh')return dashboard()
 const c=state.courses[i],s=state.students?.[i],p=state.payments[i]
 if(act==='record'&&!state.owner&&p?.state==='Approved'){
 const box=document.querySelector('#assessment')
-box.innerHTML='<article id="award" style="text-align:center;border:2px solid #075951;padding:2rem;background:white;color:#123"><img src="/assets/techfix.png" alt="Moses TechFix Solutions" width="112" height="78"><b>MOSES TECHFIX ACADEMY</b><h2>Approved payment record</h2><p>Student ID '+esc(state.id)+'</p><p>'+esc(p.course)+' · '+money(p.amount)+'</p><p>Transaction ID '+esc(reference(p))+'</p><p>Submitted '+esc(date(p.submitted))+' (Uganda time)</p><small>Academy payment acknowledgement only. Keep your original mobile money receipt.</small></article><button data-act="print">Print or save payment record</button>'
+box.innerHTML='<article id="award" style="text-align:center;border:2px solid #075951;padding:2rem;background:white;color:#123"><img src="/assets/techfix.png" alt="Moses TechFix Solutions" width="112" height="78"><b>MOSES TECHFIX ACADEMY</b><h2>Approved payment record</h2><p>Student ID '+esc(state.id)+'</p><p>'+esc(p.course)+' · '+money(p.amount)+'</p><p>Transaction ID '+esc(reference(p))+'</p><p>Submitted '+esc(date(p.submitted))+' (Uganda time)</p><small>Academy payment acknowledgement only. Keep your original MTN MoMo receipt.</small></article><button data-act="print">Print or save payment record</button>'
 box.scrollIntoView();return}
 if(act==='certificate'){
 const v=await api(act,{course:c.id})

@@ -183,12 +183,10 @@ if(a==='read'){check(course?.live&&grant,'No active access.');return reply({note
 check(a==='pay'&&env.ACADEMY_OPEN==='yes','Payment submission is closed.')
 check(!grant,'You already have active access.')
 check((course?.live&&course.price===b.amount)||(Object.hasOwn(passes,c)&&passes[c]===b.amount&&await one('SELECT id FROM mtfa_courses WHERE live=1 LIMIT 1 OFFSET 1')),'Check the selected price.')
-check(['MTN','Airtel'].includes(b.network),'Choose your payment network.')
+check(b.network===undefined||b.network==='MTN','Only MTN MoMo payments are accepted.')
 const phone=String(b.phone||'').replace(/[ -]/g,'').replace(/^\+256/,'256')
 check(/^[A-Z0-9][A-Z0-9.-]{4,46}[A-Z0-9]$/.test(tx)&&/^(0|256)7[0-9]{8}$/.test(phone),'Check transaction ID and Uganda phone number.')
-// Keep existing MTN keys intact. The colon cannot occur in a submitted reference.
-const paymentKey=b.network==='Airtel'?'AIRTEL:'+tx:tx
-check(await run("INSERT OR IGNORE INTO mtfa_pay(tx,student,course,amount,phone,submitted) SELECT ?,?,?,?,?,? WHERE NOT EXISTS(SELECT 1 FROM mtfa_pay WHERE (student=? AND course=? AND state='Pending') OR tx IN (?,?))",paymentKey,id,c,b.amount,phone,now,id,c,tx,'AIRTEL:'+tx),'Duplicate ID or pending request. Contact Moses before paying again.')
+check(await run("INSERT OR IGNORE INTO mtfa_pay(tx,student,course,amount,phone,submitted) SELECT ?,?,?,?,?,? WHERE NOT EXISTS(SELECT 1 FROM mtfa_pay WHERE student=? AND course=? AND state='Pending')",tx,id,c,b.amount,phone,now,id,c),'Duplicate ID or pending request. Contact Moses before paying again.')
 return reply({ok:true})
 }catch(e){return reply({error:e.cause==='validation'?e.message:step==='request'?'Service unavailable. Check your history before retrying.':'Unable to complete '+step+'. Please contact Moses.'},e.cause==='validation'?400:503)}
 }
