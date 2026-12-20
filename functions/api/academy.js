@@ -811,10 +811,29 @@ async function prepareAcademy(db){
  statements.push(sql("INSERT OR IGNORE INTO academy_settings VALUES('version2','ready')"))
  await db.batch(statements)
 }
-async function notify(env){
- if(!env.RESEND_API_KEY)return
- const res=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+env.RESEND_API_KEY,'Content-Type':'application/json'},body:JSON.stringify({from:env.ACADEMY_FROM||'MosesTechFix Academy <academy@mosestechfixsolution.com>',to:['mwesigwamoses859@gmail.com'],subject:'Academy · MTN payment awaiting review',text:'A student submitted a payment reference. Check your merchant statement before approval. Open https://mosestechfixsolution.com/academy-office'})})
- if(!res.ok)throw Error('Email provider rejected alert')
+const officeURL='https://mosestechfixsolution.com/academy-office'
+async function notify(env,test=false){
+ const to='mwesigwamoses859@gmail.com'
+ const subject=test?'MosesTechFix Academy - Test alert only':'MosesTechFix Academy - MTN reference awaiting review'
+ const message=(test?'Notification test only. No payment was submitted or approved.':'A student submitted an MTN MoMo reference. Compare the reference, amount and sender with your merchant statement before approving. This is not proof of payment.')+'\n\nOpen the office portal: '+officeURL+'\nUganda time: '+new Date().toLocaleString('en-GB',{timeZone:'Africa/Kampala'})
+ const direct=!!env.RESEND_API_KEY
+ const endpoint=direct?'https://api.resend.com/emails':'https://formsubmit.co/ajax/'+to
+ const headers={'Content-Type':'application/json','Accept':'application/json'}
+ if(direct)headers.Authorization='Bearer '+env.RESEND_API_KEY
+ else headers.Referer=officeURL
+ const body=direct?{from:env.ACADEMY_FROM||'MosesTechFix Academy <academy@mosestechfixsolution.com>',to:[to],subject,text:message}:{name:'MosesTechFix Academy',_subject:subject,message}
+ try{
+ const res=await fetch(endpoint,{method:'POST',headers,body:JSON.stringify(body),signal:AbortSignal.timeout(8000),redirect:'error'})
+ const data=await res.json()
+ if(!direct&&/activat|confirm your email/i.test(data.message||''))return 'activation'
+ return res.ok&&(direct?!!data.id:String(data.success)==='true')?'accepted':'failed'
+ }catch{return 'failed'}
+}
+async function deliver(env,test){
+ const result=await notify(env,test)
+ const label={activation:'Check Gmail for sender activation',accepted:'Accepted by mail provider',failed:'Alert failed. Check your pending payments.'}[result]
+ await env.ACADEMY.prepare("INSERT OR REPLACE INTO academy_settings(k,v) VALUES('mail',?)").bind((test?'Test · ':'MTN · ')+label+' · '+new Date().toLocaleString('en-GB',{timeZone:'Africa/Kampala'})+' EAT').run()
+ return result
 }
 const enc=new TextEncoder(),hex=a=>Array.from(new Uint8Array(a),v=>v.toString(16).padStart(2,'0')).join(''),random=()=>hex(crypto.getRandomValues(new Uint8Array(32))),hash=s=>crypto.subtle.digest('SHA-256',enc.encode(s)).then(hex)
 async function derive(p,s){
@@ -834,6 +853,15 @@ if(r.method==='POST'&&(r.headers.get('origin')!==new URL(r.url).origin||r.header
 step='class setup'
 await prepareAcademy(db)
 const settings=Object.fromEntries((await db.prepare('SELECT k,v FROM academy_settings').all()).results.map(x=>[x.k,x.v]))
+// A single deployment check to the owner's fixed inbox, never to student addresses.
+if(new URL(r.url).hostname==='mosestechfixsolution.com'&&!settings.alertSetup){
+ const claimed=await db.prepare("INSERT OR IGNORE INTO academy_settings(k,v) VALUES('alertSetup','started')").run()
+ if(claimed.meta.changes){
+ const setup=deliver(env,true).then(result=>db.prepare("UPDATE academy_settings SET v=? WHERE k='alertSetup'").bind(result).run()).catch(()=>{})
+ if(waitUntil)waitUntil(setup)
+ else await setup
+ }
+}
 const passes=Object.fromEntries(Object.entries(defaultPasses).map(([k,v])=>[k,Number(settings[k]||v)]))
 const open=env.ACADEMY_OPEN==='yes',announcement=settings.announcement||''
 if(r.method==='GET'){
@@ -849,7 +877,7 @@ if(r.method==='GET'){
  const row=rows.find(x=>x.id===id)
  return row?[{id,price:row.price,livePrice,group,sample:parts[0],outline:parts.map(x=>x[0]),notes:row.size>=100,exam:parts.length>=4,video:!!video}]:[]
  })
- return reply({mailReady:!!env.RESEND_API_KEY,payments:open,passes,announcement,courses})
+ return reply({mailReady:settings.alertSetup==='accepted'||!!env.RESEND_API_KEY,alertSetup:settings.alertSetup||'starting',payments:open,passes,announcement,courses})
 }
 step='request'
 check(Number(r.headers.get('content-length')||0)<500000)
@@ -894,10 +922,17 @@ if(a==='dashboard'){
 step='dashboard'
 const courses=await all('SELECT id,price,live FROM mtfa_courses'+(owner?'':' WHERE live=1'))
 const shared={courses,livePrice,passes,announcement,open,id,owner,now}
-if(owner)return reply({...shared,mail:env.RESEND_API_KEY?(settings.mail||'Configured, awaiting first alert'):'Email provider not configured',students:await all('SELECT u.id,u.blocked,p.name,p.goal FROM mtfa_users u LEFT JOIN academy_people p ON p.student=u.id WHERE u.id<>?',admin),payments:await all("SELECT * FROM mtfa_pay ORDER BY (state='Pending') DESC,submitted DESC"),reports:await all("SELECT date(approved,'unixepoch','+3 hours') day,sum(amount) total FROM mtfa_pay WHERE approved IS NOT NULL GROUP BY day ORDER BY day DESC"),performance:await all('SELECT student,course,count(*) attempts,max(score) best FROM academy_tests WHERE score IS NOT NULL GROUP BY student,course'),progress:await all('SELECT student,course,sum(done) done FROM academy_progress GROUP BY student,course')})
+if(owner)return reply({...shared,mail:settings.mail||'Awaiting first alert',students:await all('SELECT u.id,u.blocked,p.name,p.goal FROM mtfa_users u LEFT JOIN academy_people p ON p.student=u.id WHERE u.id<>?',admin),payments:await all("SELECT * FROM mtfa_pay ORDER BY (state='Pending') DESC,submitted DESC"),reports:await all("SELECT date(approved,'unixepoch','+3 hours') day,sum(amount) total FROM mtfa_pay WHERE approved IS NOT NULL GROUP BY day ORDER BY day DESC"),performance:await all('SELECT student,course,count(*) attempts,max(score) best FROM academy_tests WHERE score IS NOT NULL GROUP BY student,course'),progress:await all('SELECT student,course,sum(done) done FROM academy_progress GROUP BY student,course')})
 return reply({...shared,profile,progress:await all('SELECT course,chapter,done,seen FROM academy_progress WHERE student=? ORDER BY seen DESC',id),results:await all('SELECT course,score,ended FROM academy_tests WHERE student=? AND score IS NOT NULL ORDER BY ended DESC',id),awards:await all('SELECT course,serial,completed,score FROM mtfa_awards WHERE student=?',id),payments:await all('SELECT tx,course,state,amount,expiry,submitted,approved FROM mtfa_pay WHERE student=? ORDER BY submitted DESC',id)})
 }
 if(owner){
+if(a==='testMail'){
+ const sent=await run("INSERT OR IGNORE INTO academy_settings VALUES('testWindow',?)",String(now))||await run("UPDATE academy_settings SET v=? WHERE k='testWindow' AND CAST(v AS INTEGER)<?",String(now),now-60)
+ check(sent,'Wait a minute before sending another test.')
+ const result=await deliver(env,true)
+ await run("INSERT OR REPLACE INTO academy_settings VALUES('alertSetup',?)",result)
+ return reply({result})
+}
 if(a==='announce'||(a==='price'&&Object.hasOwn(passes,c))){
 if(a==='announce')check(typeof b.message==='string'&&b.message.length<=600)
 else check(Number.isSafeInteger(b.price)&&b.price>0&&b.price<=10000000)
@@ -992,11 +1027,10 @@ const phone=String(b.phone||'').replace(/[ -]/g,'').replace(/^\+256/,'256')
 check(/^[A-Z0-9][A-Z0-9.-]{4,46}[A-Z0-9]$/.test(tx)&&/^(0|256)7[0-9]{8}$/.test(phone),'Check transaction ID and Uganda phone number.')
 check(await run("INSERT OR IGNORE INTO mtfa_pay(tx,student,course,amount,phone,submitted) SELECT ?,?,?,?,?,? WHERE NOT EXISTS(SELECT 1 FROM mtfa_pay WHERE student=? AND course IN (?,?) AND state='Pending')",tx,id,c,b.amount,phone,now,id,baseCourse,livePrefix+baseCourse),'Duplicate ID or pending request. Contact Moses before paying again.')
 
-if(env.RESEND_API_KEY){
-const job=notify(env).then(()=>'Last alert accepted by provider',()=> 'Last alert failed. Check sender and API key.').then(msg=>run("INSERT OR REPLACE INTO academy_settings VALUES('mail',?)",msg))
+// Notification errors must never undo the saved payment or grant access.
+const job=deliver(env,false).catch(()=>{})
 if(waitUntil)waitUntil(job)
 else await job
-}
 return reply({ok:true})
 }catch(e){return reply({error:e.cause==='validation'?e.message:step==='request'?'Service unavailable. Check your history before retrying.':'Unable to complete '+step+'. Please contact Moses.'},e.cause==='validation'?400:503)}
 }

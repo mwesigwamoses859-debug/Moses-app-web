@@ -35,7 +35,7 @@ const subs=payments.filter(p=>p.state==='Approved'&&/ pass$/i.test(p.course))
 h+='<div class="cards">'+[['Today',iso(today)],['Since Monday',iso(week)],['This month',iso(today).slice(0,7)]].map(([label,start])=>'<article>'+label+' · EAT<h3>'+total(start)+'</h3></article>').join('')+'</div>'
 h+='<details><summary>Memberships · '+subs.filter(x=>x.expiry>state.now).length+' active · '+subs.filter(x=>x.expiry<=state.now).length+' expired</summary>'+subs.map(p=>'<p>'+esc(p.student)+' · '+esc(p.course)+' · '+(p.expiry>state.now?'Ends ':'Expired ')+date(p.expiry)+'</p>').join('')+'</details>'
 h+='<details><summary>Student performance</summary>'+state.progress.map(x=>'<p>'+esc(x.student)+' · '+esc(x.course)+' · '+x.done*25+'% complete</p>').join('')+state.performance.map(x=>'<p>'+esc(x.student)+' · '+esc(x.course)+' · Best '+x.best+'/5 in '+x.attempts+' attempts</p>').join('')+'</details>'
-h+='<details><summary>Announcements and pass prices</summary><form id="announce"><label>Public announcement<textarea name="message" maxlength="600">'+esc(state.announcement)+'</textarea></label><button>Save announcement</button></form>'+Object.entries(state.passes).map(([k,v])=>'<p>'+k+' · '+money(v)+' <button data-act="pass" data-name="'+k+'">Edit self-study price</button></p>').join('')+'</details><p>Gmail alerts · '+esc(state.mail)+'</p>'
+h+='<details><summary>Announcements and pass prices</summary><form id="announce"><label>Public announcement<textarea name="message" maxlength="600">'+esc(state.announcement)+'</textarea></label><button>Save announcement</button></form>'+Object.entries(state.passes).map(([k,v])=>'<p>'+k+' · '+money(v)+' <button data-act="pass" data-name="'+k+'">Edit self-study price</button></p>').join('')+'</details><p>Gmail alerts · '+esc(state.mail)+'</p><button data-act="testMail">Send test to my Gmail</button>'
 }else{
 h+='<h2>My courses · '+esc(id)+'</h2>'
 const active=p=>p.state==='Approved'&&(!p.expiry||p.expiry>Date.now()/1000)
@@ -71,6 +71,7 @@ h+='<h3>Payment history</h3>'
 }
 for(let [i,p] of payments.entries()){
 h+='<article><b>'+esc(p.course)+' · '+money(p.amount)+'</b><p>'+esc(reference(p))+' · '+esc(p.state)+(p.expiry?' · Ends '+date(p.expiry):'')+'</p>'
+if(!owner&&p.state==='Pending')h+='<p><a target="_blank" rel="noopener" href="https://wa.me/256708262179?text='+encodeURIComponent('Hello Moses, I submitted an MTN payment reference for '+p.course+'. Please check the Academy office portal. Thank you.')+'">Also notify Moses on WhatsApp</a> · Tap Send in WhatsApp. No need to pay again.</p>'
 if(!owner&&p.state==='Approved')h+='<button data-act="record" data-i="'+i+'">View payment record</button>'
 if(owner){
 h+='<p>'+esc(p.student)+' · '+esc(p.phone)+' · '+date(p.submitted)+'</p>'
@@ -113,6 +114,7 @@ await api(a,b);await dashboard();if(a==='pay'){statusLine.textContent='Pending a
 root.onclick=e=>{const {act,i}=e.target.dataset;if(!act)return
 handle(async()=>{
 if(act==='logout'){await api(act);state=null;clearInterval(examTimer);login();return}
+if(act==='testMail'){await api('testMail');await dashboard();statusLine.textContent=state.mail;statusLine.scrollIntoView();return}
 if(act==='refresh')return dashboard()
 const c=state.courses[i],s=state.students?.[i],p=state.payments[i]
 if(act==='pass'){let n=prompt('New pass price in UGX');if(n){await api('price',{course:e.target.dataset.name,price:Number(n)});await dashboard()}return}
