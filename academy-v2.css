@@ -1,0 +1,35 @@
+body[data-mt] main{max-width:1110px;margin-inline:auto;width:92%;padding-block:24px 90px}
+body[data-mt] main :is(article,details,form){background:var(--bg);color:var(--ink);border:1px solid var(--edge);padding:clamp(14px,2vw,24px);border-radius:16px;min-width:0;overflow-wrap:anywhere}
+body[data-mt] main :is(input,textarea,select){background:var(--bg);color:var(--ink);max-width:100%;font:inherit;min-width:0}
+main .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));gap:17px;align-items:start;margin:20px 0}
+#plans.cards{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+#plans article{background:var(--pale)}
+.cards article{margin:0;overflow:hidden}
+.cards h3{margin:12px 0 5px}
+main .tile .thumbnail{margin:calc(-1 * clamp(14px,2vw,24px));margin-bottom:20px;padding:20px;display:flex;align-items:center;justify-content:space-between;color:white;font-weight:bold;letter-spacing:.12em;font-size:13px;background:radial-gradient(circle at 97% 160%,#ffffff20 0 35%,transparent 35% 42%,#ffffff12 42% 58%,transparent 58%),linear-gradient(122deg,hsl(var(--h) 80% 22%),hsl(var(--h) 73% 36%))}
+#classes details{margin:16px 0;padding:14px;background:var(--pale)}
+body[data-mt] main .enrol{display:block;background:#0958bc;color:white;text-align:center;text-decoration:none;border-radius:11px;padding:12px;font-weight:700;line-height:1.4;margin-top:15px}
+main .filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.filters :is(input,select){padding:12px;border:1px solid var(--edge);border-radius:10px}
+#find{flex:1 1 240px}
+main .msg,#news:not(:empty){padding:16px;border-left:4px solid #14aa92;background:var(--pale)}
+#portal progress{width:100%;accent-color:#009476}
+#portal .steps{display:flex;flex-wrap:wrap;gap:6px;margin:15px 0}
+#portal .steps button{background:var(--pale);color:var(--ink);border:1px solid var(--edge);flex:1 1 145px}
+#portal .steps button.current{color:white;background:#084a99}
+#portal #study article{position:relative;background:linear-gradient(130deg,var(--pale),var(--bg))}
+#study article>small{position:sticky;top:74px;display:block;padding:10px;background:var(--pale);color:var(--ink);z-index:1}
+#portal #clock{position:sticky;top:70px;background:#ffe5a9;color:#4c2e00;padding:10px;display:block}
+#portal #award,#portal #award *:not(svg,rect,path){color:#112d4d!important;background:white!important}
+#portal .diploma{text-align:center;padding:4%;border:7px double #0b786f}
+#portal .diploma h2{margin:14px 0;font-family:Georgia,serif}
+#portal #award img{display:block;margin:auto}
+#portal button{white-space:normal;overflow-wrap:anywhere}
+#portal #assessment:not(:empty){margin:22px 0}
+@media print{body[data-mt] #mtNav,#mtEnd,.mf,.crumbs,#install,.mtFloat,body[data-mt] #portal>:not(#assessment){display:none!important}#portal .diploma{font-size:14px}#portal .diploma h2{font-size:27px}body[data-mt] main{padding:0;width:100%}}
+.diagram{margin:20px 0;border-radius:14px;padding:18px;background:var(--pale)}
+.diagram figcaption{font-weight:bold}
+.diagram ol{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr));padding:0;gap:8px}
+.diagram li{display:flex;flex-direction:column;justify-content:center;color:white;background:#0a3261;border-radius:10px;padding:14px;font-weight:bold}
+.diagram li b{display:block;color:#6eeacf;font-size:13px}
+.diagram li:nth-child(even){background:#075953}
