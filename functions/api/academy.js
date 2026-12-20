@@ -9,6 +9,21 @@ let step='request'
 try{
 const keySize=env.ACADEMY_ADMIN_KEY?.length||0
 const issue=!env.ACADEMY?.prepare?'Database connection unavailable.':!keySize?'Office key missing.':keySize<32||keySize>128?'Office key must be 32 to 128 characters.':''
+if(r.method==='GET'&&!issue&&new URL(r.url).searchParams.has('catalogue')){
+try{
+const listed=[["Complete OSI Model",5000],["IP Addressing and Subnetting",10000],["Computer Networking",30000],["Cybersecurity Fundamentals",30000],["Computer Repair and Maintenance",50000],["Microsoft Office 365",30000],["Website Development",50000],["Windows 10 and 11",20000],["Database Management",30000],["Introduction to Artificial Intelligence",20000]]
+const {results}=await env.ACADEMY.prepare("SELECT c.id,c.price,length(trim(c.notes)) AS size,e.questions FROM mtfa_courses c LEFT JOIN mtfa_exams e ON e.course=c.id WHERE c.live=1").all()
+return reply({payments:env.ACADEMY_OPEN==='yes',courses:listed.map(([title,price])=>{
+const row=results.find(x=>x.id===title)
+let exam=false
+try{
+const items=JSON.parse(row?.questions)
+exam=Array.isArray(items)&&items.length===5&&items.every(q=>Array.isArray(q)&&q.length>=5&&q.slice(0,4).every(v=>typeof v==='string'&&v.trim())&&[0,1,2].includes(q[4]))
+}catch{}
+return {title,available:!!row,priceMatches:row?.price===price,notes:row?.size>=100,exam}
+})})
+}catch{return reply({error:'Catalogue unavailable.'},503)}
+}
 if(r.method==='GET'&&!issue){
 try{
 await env.ACADEMY.prepare("SELECT u.id,c.price,p.approved,l.n FROM mtfa_users u,mtfa_courses c,mtfa_pay p,mtfa_login l LIMIT 0").all()
