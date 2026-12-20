@@ -785,6 +785,7 @@ const workshop=[
   "Compare the response count with the spreadsheet. Remove test entries before using a form with real participants."
  ]
 ]
+const livePrefix='Live online · ',livePrice=200000
 const defaultPasses={'Weekly pass':20000,'Monthly pass':60000,'Term pass':150000,'Annual pass':480000}
 const shuffle=src=>{
  const a=[...src]
@@ -846,7 +847,7 @@ if(r.method==='GET'){
  const rows=(await db.prepare('SELECT id,price,length(trim(notes)) AS size FROM mtfa_courses WHERE live=1').all()).results
  const courses=catalog.flatMap(([id,,video,group,parts])=>{
  const row=rows.find(x=>x.id===id)
- return row?[{id,price:row.price,group,sample:parts[0],outline:parts.map(x=>x[0]),notes:row.size>=100,exam:parts.length>=4,video:!!video}]:[]
+ return row?[{id,price:row.price,livePrice,group,sample:parts[0],outline:parts.map(x=>x[0]),notes:row.size>=100,exam:parts.length>=4,video:!!video}]:[]
  })
  return reply({mailReady:!!env.RESEND_API_KEY,payments:open,passes,announcement,courses})
 }
@@ -892,7 +893,7 @@ if(a==='profile'&&!owner){
 if(a==='dashboard'){
 step='dashboard'
 const courses=await all('SELECT id,price,live FROM mtfa_courses'+(owner?'':' WHERE live=1'))
-const shared={courses,passes,announcement,open,id,owner,now}
+const shared={courses,livePrice,passes,announcement,open,id,owner,now}
 if(owner)return reply({...shared,mail:env.RESEND_API_KEY?(settings.mail||'Configured, awaiting first alert'):'Email provider not configured',students:await all('SELECT u.id,u.blocked,p.name,p.goal FROM mtfa_users u LEFT JOIN academy_people p ON p.student=u.id WHERE u.id<>?',admin),payments:await all("SELECT * FROM mtfa_pay ORDER BY (state='Pending') DESC,submitted DESC"),reports:await all("SELECT date(approved,'unixepoch','+3 hours') day,sum(amount) total FROM mtfa_pay WHERE approved IS NOT NULL GROUP BY day ORDER BY day DESC"),performance:await all('SELECT student,course,count(*) attempts,max(score) best FROM academy_tests WHERE score IS NOT NULL GROUP BY student,course'),progress:await all('SELECT student,course,sum(done) done FROM academy_progress GROUP BY student,course')})
 return reply({...shared,profile,progress:await all('SELECT course,chapter,done,seen FROM academy_progress WHERE student=? ORDER BY seen DESC',id),results:await all('SELECT course,score,ended FROM academy_tests WHERE student=? AND score IS NOT NULL ORDER BY ended DESC',id),awards:await all('SELECT course,serial,completed,score FROM mtfa_awards WHERE student=?',id),payments:await all('SELECT tx,course,state,amount,expiry,submitted,approved FROM mtfa_pay WHERE student=? ORDER BY submitted DESC',id)})
 }
@@ -928,8 +929,13 @@ check(await run("UPDATE mtfa_pay SET state=?,approved=?,expiry=? WHERE tx=? AND 
 return reply({ok:true})
 }
 check(typeof c==='string'&&['chapter','read','pay','exam','grade','certificate'].includes(a),'Choose a course action.')
-const course=await one('SELECT * FROM mtfa_courses WHERE id=?',c)
-const grant=await one("SELECT tx,expiry FROM mtfa_pay WHERE student=? AND (course=? OR course IN ('Weekly pass','Monthly pass','Term pass','Annual pass')) AND state='Approved' AND (expiry IS NULL OR expiry>?)",id,c,now)
+const liveOrder=a==='pay'&&c.startsWith(livePrefix)
+const baseCourse=liveOrder?c.slice(livePrefix.length):c
+if(liveOrder)check(catalog.some(row=>row[0]===baseCourse),'Choose an Academy course.')
+const course=await one('SELECT * FROM mtfa_courses WHERE id=?',baseCourse)
+const grant=liveOrder
+ ?await one("SELECT tx FROM mtfa_pay WHERE student=? AND course=? AND state='Approved' AND (expiry IS NULL OR expiry>?)",id,c,now)
+ :await one("SELECT tx,expiry FROM mtfa_pay WHERE student=? AND (course IN (?,?) OR course IN ('Weekly pass','Monthly pass','Term pass','Annual pass')) AND state='Approved' AND (expiry IS NULL OR expiry>?) ORDER BY expiry IS NULL DESC,expiry DESC",id,c,livePrefix+c,now)
 const entry=catalog.find(x=>x[0]===c)
 if(a==='certificate'){
 const cert=await one('SELECT serial,completed,score FROM mtfa_awards WHERE student=? AND course=?',id,c)
@@ -980,11 +986,11 @@ return reply({score,passed:score>=4})
 }
 check(a==='pay'&&env.ACADEMY_OPEN==='yes','Payment submission is closed.')
 check(!grant,'You already have active access.')
-check((course?.live&&course.price===b.amount)||(Object.hasOwn(passes,c)&&passes[c]===b.amount&&await one('SELECT id FROM mtfa_courses WHERE live=1 LIMIT 1 OFFSET 1')),'Check the selected price.')
+check((course?.live&&(liveOrder?livePrice:course.price)===b.amount)||(Object.hasOwn(passes,c)&&passes[c]===b.amount&&await one('SELECT id FROM mtfa_courses WHERE live=1 LIMIT 1 OFFSET 1')),'Check the selected price.')
 check(b.network===undefined||b.network==='MTN','Only MTN MoMo payments are accepted.')
 const phone=String(b.phone||'').replace(/[ -]/g,'').replace(/^\+256/,'256')
 check(/^[A-Z0-9][A-Z0-9.-]{4,46}[A-Z0-9]$/.test(tx)&&/^(0|256)7[0-9]{8}$/.test(phone),'Check transaction ID and Uganda phone number.')
-check(await run("INSERT OR IGNORE INTO mtfa_pay(tx,student,course,amount,phone,submitted) SELECT ?,?,?,?,?,? WHERE NOT EXISTS(SELECT 1 FROM mtfa_pay WHERE student=? AND course=? AND state='Pending')",tx,id,c,b.amount,phone,now,id,c),'Duplicate ID or pending request. Contact Moses before paying again.')
+check(await run("INSERT OR IGNORE INTO mtfa_pay(tx,student,course,amount,phone,submitted) SELECT ?,?,?,?,?,? WHERE NOT EXISTS(SELECT 1 FROM mtfa_pay WHERE student=? AND course IN (?,?) AND state='Pending')",tx,id,c,b.amount,phone,now,id,baseCourse,livePrefix+baseCourse),'Duplicate ID or pending request. Contact Moses before paying again.')
 
 if(env.RESEND_API_KEY){
 const job=notify(env).then(()=>'Last alert accepted by provider',()=> 'Last alert failed. Check sender and API key.').then(msg=>run("INSERT OR REPLACE INTO academy_settings VALUES('mail',?)",msg))

@@ -2,6 +2,7 @@ const root=document.querySelector('#portal'),statusLine=document.querySelector('
 const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const money=x=>'UGX '+Number(x).toLocaleString('en-US'),date=x=>x?new Date(x*1000).toLocaleString('en-GB',{timeZone:'Africa/Kampala'}):'—'
 let state,previous
+const livePrefix='Live online · '
 const reference=p=>'MTN MoMo · '+p.tx
 const officeCourse=c=>/^microsoft (office )?365$/i.test(c.id)
 async function api(action,data={}){
@@ -34,12 +35,12 @@ const subs=payments.filter(p=>p.state==='Approved'&&/ pass$/i.test(p.course))
 h+='<div class="cards">'+[['Today',iso(today)],['Since Monday',iso(week)],['This month',iso(today).slice(0,7)]].map(([label,start])=>'<article>'+label+' · EAT<h3>'+total(start)+'</h3></article>').join('')+'</div>'
 h+='<details><summary>Memberships · '+subs.filter(x=>x.expiry>state.now).length+' active · '+subs.filter(x=>x.expiry<=state.now).length+' expired</summary>'+subs.map(p=>'<p>'+esc(p.student)+' · '+esc(p.course)+' · '+(p.expiry>state.now?'Ends ':'Expired ')+date(p.expiry)+'</p>').join('')+'</details>'
 h+='<details><summary>Student performance</summary>'+state.progress.map(x=>'<p>'+esc(x.student)+' · '+esc(x.course)+' · '+x.done*25+'% complete</p>').join('')+state.performance.map(x=>'<p>'+esc(x.student)+' · '+esc(x.course)+' · Best '+x.best+'/5 in '+x.attempts+' attempts</p>').join('')+'</details>'
-h+='<details><summary>Announcements and pass prices</summary><form id="announce"><label>Public announcement<textarea name="message" maxlength="600">'+esc(state.announcement)+'</textarea></label><button>Save announcement</button></form>'+Object.entries(state.passes).map(([k,v])=>'<p>'+k+' · '+money(v)+' <button data-act="pass" data-name="'+k+'">Edit price</button></p>').join('')+'</details><p>Gmail alerts · '+esc(state.mail)+'</p>'
+h+='<details><summary>Announcements and pass prices</summary><form id="announce"><label>Public announcement<textarea name="message" maxlength="600">'+esc(state.announcement)+'</textarea></label><button>Save announcement</button></form>'+Object.entries(state.passes).map(([k,v])=>'<p>'+k+' · '+money(v)+' <button data-act="pass" data-name="'+k+'">Edit self-study price</button></p>').join('')+'</details><p>Gmail alerts · '+esc(state.mail)+'</p>'
 }else{
 h+='<h2>My courses · '+esc(id)+'</h2>'
 const active=p=>p.state==='Approved'&&(!p.expiry||p.expiry>Date.now()/1000)
-const covered=c=>payments.some(p=>active(p)&&(p.course===c.id||/ pass$/i.test(p.course)))
-const pending=c=>payments.some(p=>p.state==='Pending'&&(p.course===c.id||/ pass$/i.test(p.course)))
+const covered=c=>payments.some(p=>active(p)&&(p.course===c.id||p.course===livePrefix+c.id||/ pass$/i.test(p.course)))
+const pending=c=>payments.some(p=>p.state==='Pending'&&(p.course===c.id||p.course===livePrefix+c.id||/ pass$/i.test(p.course)))
 if(payments.some(p=>p.state==='Pending'))h+='<article>Payment pending review. Please refresh later. Do not pay again.</article>'
 const params=new URLSearchParams(location.search)
 const selected=params.get('course')||(params.get('office')==='365'?'Microsoft Office 365':'')
@@ -50,8 +51,9 @@ h+='<div id="study"></div><article id="reader" hidden></article><div id="assessm
 if(courses.some(covered))h+='<p>Finish the four core chapters, then try the 10-minute exam. Pass with 4/5. Extra activities are optional.</p>'
 h+='<div class="cards">'
 for(let [i,c] of courses.entries())if(covered(c)){
+const taught=payments.some(p=>active(p)&&p.course===livePrefix+c.id)
 const rows=state.progress.filter(r=>r.course===c.id),done=rows.filter(r=>r.done).map(r=>r.chapter),next=rows.find(r=>!r.done)?.chapter??[0,1,2,3].find(n=>!done.includes(n))??0
-h+='<article><small>'+done.length*25+'% COMPLETE · '+(4-done.length)+' LEFT</small><h3>'+esc(c.id)+'</h3><progress max="4" value="'+done.length+'"></progress><p>Completed chapters · '+(done.map(n=>n+1).sort().join(', ')||'None yet')+'</p>'+chapterButton(i,next,done.length===4?'Review':rows.length?'Continue':'Start learning')+'<button data-act="read" data-i="'+i+'">Notes</button><button data-act="exam" data-i="'+i+'">Exam</button><p><a href="https://wa.me/256708262179?text='+encodeURIComponent('Hello Moses, I am studying '+c.id+'. Can we arrange a live online lesson? Please confirm a time and any fee.')+'">Request a live lesson with Moses</a></p></article>'
+h+='<article><small>'+done.length*25+'% COMPLETE · '+(4-done.length)+' LEFT</small><h3>'+esc(c.id)+'</h3><progress max="4" value="'+done.length+'"></progress><p>Completed chapters · '+(done.map(n=>n+1).sort().join(', ')||'None yet')+'</p>'+chapterButton(i,next,done.length===4?'Review':rows.length?'Continue':'Start learning')+'<button data-act="read" data-i="'+i+'">Notes</button><button data-act="exam" data-i="'+i+'">Exam</button><p><a href="https://wa.me/256708262179?text='+encodeURIComponent(taught?'Hello Moses, my live online course was approved for '+c.id+'. Can we arrange our lessons?':'Hello Moses, I am interested in studying '+c.id+' live online for UGX 200,000. Can we confirm the schedule?')+'">'+(taught?'Schedule my approved live lessons':'Ask about live teaching · UGX 200,000')+'</a></p></article>'
 }
 h+='</div>'
 if(state.results.length||state.awards.length)h+='<h3>My results and certificates</h3>'+state.awards.map(x=>'<button data-act="certificate" data-i="'+courses.findIndex(c=>c.id===x.course)+'">'+esc(x.course)+' · Certificate</button>').join('')+'<details><summary>Exam history</summary>'+state.results.map(x=>'<p>'+esc(x.course)+' · '+x.score+'/5 · '+date(x.ended)+'</p>').join('')+'</details>'
@@ -60,7 +62,10 @@ if(open&&courses.length){
 
 let items=[...courses,...Object.entries(state.passes).map(([id,price])=>({id,price}))]
 items=items.filter(c=>!covered(c)&&!pending(c))
-if(items.length)h+='<form id="pay"><h3>1. Choose a course or pass</h3><label>Choose your course or available pass <select required name="course"><option value="">Select before paying</option>'+items.map(c=>'<option '+(c.id===selected?'selected ':'')+'data-price="'+c.price+'" value="'+esc(c.id)+'">'+esc(c.id)+' · '+money(c.price)+'</option>').join('')+'</select></label><p>'+(courses.length>1?'Passes last 7 days, 30 days, 3 months or 12 months from approval.':'A single course purchase has no scheduled expiry.')+' Check your history before paying.</p><h3>2. Pay by MTN MoMo</h3><input type="hidden" name="network" value="MTN"><p id="instructions" role="status"></p><p>Verify the recipient name before confirming. Never share a PIN or one-time code.</p><h3>3. Submit your payment reference</h3><label>Reference from your confirmation SMS <input name="tx" required minlength="6" maxlength="48" autocomplete="off"></label><label>Phone used to pay <input name="phone" type="tel" required placeholder="07XXXXXXXX"></label><label>Amount paid in UGX <input name="amount" type="number" required min="1"></label><p>These details are stored for manual payment verification. Moses will check the payment before granting access.</p><button>Submit for approval</button></form>'
+const liveItems=courses.filter(c=>!payments.some(p=>(p.course===livePrefix+c.id&&(active(p)||p.state==='Pending'))||(p.course===c.id&&p.state==='Pending'))).map(c=>({id:livePrefix+c.id,price:state.livePrice}))
+items=[...liveItems,...items]
+if(selected&&!items.some(c=>c.id===selected))h+='<p class="msg">This option is unavailable or already covered. Check your payment history before sending money.</p>'
+if(items.length)h+='<form id="pay"><h3>1. Choose a course or pass</h3><label>Choose your course or available pass <select required name="course"><option value="">Select before paying</option>'+items.map(c=>'<option '+(c.id===selected?'selected ':'')+'data-price="'+c.price+'" value="'+esc(c.id)+'">'+(c.id.startsWith(livePrefix)||/ pass$/i.test(c.id)?'':'Self-study · ')+esc(c.id)+' · '+money(c.price)+'</option>').join('')+'</select></label><p>'+(courses.length>1?'Passes cover self-study only and last 7 days, 30 days, 3 months or 12 months from approval.':'A single course purchase has no scheduled expiry.')+' Check your history before paying.</p><h3>2. Pay by MTN MoMo</h3><input type="hidden" name="network" value="MTN"><p id="instructions" role="status"></p><p>Verify the recipient name before confirming. Never share a PIN or one-time code.</p><h3>3. Submit your payment reference</h3><label>Reference from your confirmation SMS <input name="tx" required minlength="6" maxlength="48" autocomplete="off"></label><label>Phone used to pay <input name="phone" type="tel" required placeholder="07XXXXXXXX"></label><label>Amount paid in UGX <input name="amount" type="number" required min="1"></label><p>These details are stored for manual payment verification. Moses will check the payment before granting access.</p><button>Submit for approval</button></form>'
 }else h+='<p>Payments closed. Do not send money.</p>'
 h+='<h3>Payment history</h3>'
 }
@@ -79,7 +84,7 @@ let months={}
 for(let r of reports)months[r.day.slice(0,7)]=(months[r.day.slice(0,7)]||0)+r.total
 h+='<h3>Approved revenue · Uganda time</h3>'+Object.entries(months).map(([m,n])=>'<b>'+m+' · '+money(n)+'</b>').join('<br>')+reports.map(r=>'<p>'+r.day+' · '+money(r.total)+'</p>').join('')
 h+='<h3>Students</h3>'+students.map((s,i)=>'<p>'+esc(s.id)+' · '+esc(s.name||'')+' · '+esc(s.goal||'')+' <button data-act="block" data-i="'+i+'">'+(s.blocked?'Restore':'Suspend')+'</button></p>').join('')
-h+='<h3>Courses</h3>'+courses.map((c,i)=>'<p>'+esc(c.id)+' · '+money(c.price)+' <button data-act="price" data-i="'+i+'">Edit price</button><button data-act="edit" data-i="'+i+'">Edit notes</button></p>').join('')
+h+='<h3>Courses</h3><p>Live online · UGX 200,000 per course. The prices below apply to self-study.</p>'+courses.map((c,i)=>'<p>'+esc(c.id)+' · '+money(c.price)+' <button data-act="price" data-i="'+i+'">Edit self-study price</button><button data-act="edit" data-i="'+i+'">Edit notes</button></p>').join('')
 h+='<form id="publish"><label>Select Edit notes above to update a course<input required readonly name="course"></label><label>Price in UGX <input name="price" type="number" min="1" required></label><label>Import plain text <input type="file" accept=".txt"></label><label>Notes <textarea required minlength="100" rows="10" name="notes"></textarea></label><button>Publish to students with access</button></form>'
 }
 root.innerHTML=h
@@ -87,7 +92,9 @@ const pay=root.querySelector('#pay')
 if(pay){
 const update=()=>{
 const price=pay.elements.course.selectedOptions[0]?.dataset.price
-pay.querySelector('#instructions').innerHTML=!price?'Choose your course first.':'Pay '+money(price)+' to MTN MoMo merchant code <strong>551052</strong>.'
+const title=pay.elements.course.value
+const guidance=title.startsWith(livePrefix)?'<b>Live online with Moses · '+esc(title.slice(livePrefix.length))+'</b><br>Includes course materials. <a target="_blank" rel="noopener" href="https://wa.me/256708262179?text='+encodeURIComponent('Hello Moses, please confirm the schedule for '+title+' at UGX 200,000 before I pay.')+'">Confirm your schedule on WhatsApp</a> before paying.<br>':'Self-study only. Live teaching is separate.<br>'
+pay.querySelector('#instructions').innerHTML=!price?'Choose your course first.':guidance+'Pay '+money(price)+' to MTN MoMo merchant code <strong>551052</strong>.'
 }
 pay.onchange=update;update()
 }
