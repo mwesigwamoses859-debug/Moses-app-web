@@ -100,8 +100,15 @@ for(const client of [a,m,b]){
 const cards={}
 vm.runInNewContext(readFileSync('academy-ui.js','utf8'),{document:{querySelector:key=>cards[key]??={value:'',innerHTML:''}},window:{addEventListener(){}},navigator:{},fetch:async()=>({json:()=>cat})})
 await new Promise(resolve=>setImmediate(resolve))
-assert.equal(cards['#classes'].innerHTML.match(/class="tile"/g).length,29)
-assert.equal(cards['#classes'].innerHTML.match(/Compare passes/g).length,7)
+cards['#courses']={scrollIntoView(){}}
+let results=cards['#classes'].innerHTML
+assert.equal(results.match(/class="tile"/g).length,8)
+for(let i=1;i<4;i++){cards['#nextCourse'].onclick();results+=cards['#classes'].innerHTML}
+assert.equal(results.match(/class="tile"/g).length,29)
+assert(cards['#nextCourse'].disabled)
+cards['#find'].value='OSI Model';cards['#find'].oninput()
+assert.match(cards['#classes'].innerHTML,/Complete OSI Model/)
+assert.equal(results.match(/Compare passes/g).length,7)
 console.log('Office, learner and catalogue rendering passed')
 await a('team',{manager:'demo_a',course,seats:2,title:'Demo'},false)
 await m('team',{manager:'demo_a',course,seats:2,title:'Demo'})

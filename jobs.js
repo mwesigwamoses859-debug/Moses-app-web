@@ -1,6 +1,21 @@
 (()=>{
 const find=id=>document.getElementById(id)
 const groups=["Supermarkets", "Hotels", "Schools", "Hospitals", "Factories", "Security companies", "Restaurants", "Small shops & retail"]
+const views={browse:['vacancies'],account:['account'],directory:['directory'],alerts:['alerts'],first:['first','practice','more'],feedback:['feedback','stories'],employers:['employers'],review:['review']}
+function route(scroll=true){
+ const hash=location.hash.slice(1)||'vacancies'
+ const active=Object.keys(views).find(k=>views[k].includes(hash))||'browse'
+ for(const [key,ids] of Object.entries(views)){
+ for(const id of key==='browse'?['browse']:ids)find(id).hidden=key!==active
+ }
+ for(const a of find('tabs').children){
+ if(a.hash==='#'+views[active][0])a.setAttribute('aria-current','page')
+ else a.removeAttribute('aria-current')
+ }
+ if(scroll)(['more','practice'].includes(hash)?find(hash):find('tabs')).scrollIntoView({block:'start'})
+}
+route(false)
+window.addEventListener('hashchange',()=>route())
 const types=['Advertising & media','Shops & retail','Sales & marketing','IT & administration','Education','Health','Hospitality','Delivery & transport','Skilled trades','Manufacturing','Agriculture','Other',...groups]
 for(const t of types)for(const key of ['sector','category'])find(key).add(new Option(t,t))
 const date=n=>new Date(Date.now()+10800000+n*86400000).toISOString().slice(0,10)
@@ -23,7 +38,7 @@ function category(j){
  const t=j.role.toLowerCase()
  return [/advertis|creative|media|design/,/retail|cashier|shop/,/sales|marketing/,/\bit\b|admin|software|data |technolog/,/educat|teacher/,/health|nurse/,/hotel|cook/,/driver|logistic/,/technician|mechanic/,/factory|manufactur/,/farmer|agricult/].map((r,i)=>r.test(t)?types[i]:'').find(Boolean)||'Other'
 }
-const feedback=j=>{find('outcome').elements.vacancy.value=j.ref;location.hash='feedback';find('result').focus()}
+const feedback=j=>{find('outcome').elements.vacancy.value=j.ref;location.hash='feedback';route();find('result').focus({preventScroll:true})}
 const track=async(j,stage,saveOnly=false)=>{
  if(saveOnly&&(await api()).tracks.some(x=>x.ref===j.ref))return tell('Already in My Jobs.')
  await api('track',{ref:j.ref,role:j.role,area:j.area,company:j.company,stage})
@@ -31,28 +46,45 @@ const track=async(j,stage,saveOnly=false)=>{
  if(stage==='Hired'){find('result').value='Hired';consent();feedback(j)}
  else tell(stage==='Remove'?'Removed from My Jobs.':'Updated My Jobs · '+stage)
 }
+let jp=0,dp=0
+function paginate(id,n,page,size,change){
+ const box=find(id)
+ box.replaceChildren()
+ if(n<=size)return
+ const show=i=>{change(i);find(id==='jobPages'?'resultTitle':'found').scrollIntoView({block:'start'})}
+ const prev=button('← Previous',()=>show(page-1)),next=button('Next →',()=>show(page+1))
+ prev.disabled=page===0;next.disabled=(page+1)*size>=n
+ box.append(prev,el('span',(1+page*size)+'–'+Math.min(n,(page+1)*size)+' of '+n),next)
+}
 function draw(){
  const box=find('matches'),list=[...local,...remote].filter(j=>(!j.until||Date.parse(j.until)>Date.now())&&(!j.closes||j.closes>=date(0)))
  const matches=list.filter(j=>[j.role,j.company,j.details].join(' ').toLowerCase().includes(find('query').value.toLowerCase().trim())&&j.area.toLowerCase().includes(find('area').value.toLowerCase().trim())&&(!find('sector').value||find('sector').value===j.category||({'Shops & retail':['Supermarkets','Small shops & retail'],Hospitality:['Hotels','Restaurants'],Health:['Hospitals'],Education:['Schools'],Manufacturing:['Factories']}[find('sector').value]||[]).includes(j.category))&&(!find('entry').checked||['No degree required','School leavers welcome'].includes(j.entry)))
  box.replaceChildren()
  if(!matches.length)box.append(el('p',find('entry').checked?'No matching roles explicitly welcome school leavers or waive degree requirements right now. Check the apprenticeship portal below.':list.length?'No matches. Try another area or remove a filter.':'No vacancies loaded yet. Check the employer directory below.'))
- for(const j of matches){
+ jp=Math.max(0,Math.min(jp,Math.ceil(matches.length/6)-1))
+ find('resultTitle').textContent='Open vacancies · '+matches.length
+ paginate('jobPages',matches.length,jp,6,i=>{jp=i;draw()})
+ for(const j of matches.slice(jp*6,jp*6+6)){
  const card=el('article',''),actions=el('div','')
  actions.className='actions'
  card.append(el('small',(j.reviewed?'CHECKED '+j.reviewed:j.external?'EMPLOYER SITE':'LOCALLY REVIEWED')+' · '+j.category),el('h3',j.role),el('strong',j.company+' · '+j.area),el('p',[j.kind,j.entry,j.pay,j.reviewed?'Live refresh unavailable. Confirm this vacancy on the employer site.':j.closes?'Closes '+j.closes+(j.deadlineTime?' at '+j.deadlineTime:'')+' EAT':'Check deadline on employer site'].filter(Boolean).join(' · ')))
  if(j.details)card.append(el('p',j.details))
  card.append(j.external?link('View original and apply ↗',j.apply):link('Apply directly · '+j.apply,j.apply.includes('@')?'mailto:'+j.apply:'tel:'+j.apply.replace(/[ -]/g,'')),el('p','Ref '+j.ref+' · Got the job? Tell us below.'))
  actions.append(button('Save job',async()=>{if(!me){pending=j;location.hash='account';tell('Sign in as an applicant to save this job.');return}if(me.kind!=='Applicant')return tell('Use an applicant account to save jobs.');await track(j,'Saved',true)}),button('Feedback',()=>feedback(j)),link('Share via WhatsApp','https://wa.me/?text='+encodeURIComponent(j.role+' · '+j.company+' · '+j.area+' '+(j.external?j.apply:location.origin+'/jobs?q='+encodeURIComponent(j.role)))))
- card.append(actions);box.append(card)
+ const details=el('details',''),summary=el('summary',''),label=el('span','')
+ const [source,title,company]=card.children
+ label.append(title,company);summary.append(label,source)
+ details.append(summary,...Array.from(card.children),actions)
+ card.append(details);box.append(card)
  }
 }
-const reset=()=>{for(const k of ['area','query','sector'])find(k).value='';find('entry').checked=false;draw()}
+const reset=()=>{jp=0;for(const k of ['area','query','sector'])find(k).value='';find('entry').checked=false;draw()}
 find('reset').onclick=reset
 find('starter').onclick=()=>{reset();find('entry').checked=true;draw()}
 const params=new URLSearchParams(location.search)
 find('area').value=params.get('district')||''
 find('query').value=params.get('q')||''
-for(const k of ['area','query','sector','entry'])find(k).oninput=draw
+for(const k of ['area','query','sector','entry'])find(k).oninput=()=>{jp=0;draw()}
 fetch('/api/openings?network=5',{cache:'no-store'}).then(r=>r.json()).then(d=>{
  remote=[...d.jobs,...(d.dated||[])].map(j=>({...j,category:category(j)}));directory()
  find('feed').textContent=d.sources.length?'Checked '+d.sources.length+' employer sources · '+new Date(d.checked).toLocaleString('en-GB',{timeZone:'Africa/Kampala'})+' EAT · Listings can change. Confirm eligibility on the original page.':'Employer feeds unavailable. Check links below.'
@@ -231,7 +263,7 @@ const sources=[
 ].map(([name,bio,url])=>({name,bio,url,area:'Uganda · Check locations on site'}))
 function directory(){
  const box=find('companies');box.replaceChildren()
- const selected=find('industry').value
+ const rows=[];const selected=find('industry').value
  for(const j of [...companies,...network,...sources]){
  const group=groups.includes(j.group)?j.group:(!j.url?'Verified local profiles':'Other sectors')
  if(selected&&selected!==group)continue
@@ -239,13 +271,15 @@ function directory(){
  const c=el('article','')
  c.append(el('small',j.url?group+' · Public website':'Verified by MosesTechFix'),el('h3',j.name),el('strong',j.area),el('p',j.bio))
  if(j.url)c.append(link('Visit employer site ↗',j.url))
- if([...remote,...local].some(x=>x.company===j.name))c.append(button('View listed jobs',()=>{reset();find('query').value=j.name;draw();location.hash='vacancies'}));box.append(c)
+ if([...remote,...local].some(x=>x.company===j.name))c.append(button('View listed jobs',()=>{reset();find('query').value=j.name;draw();location.hash='vacancies'}));rows.push(c)
  }
- find('found').textContent=box.children.length+' results · '+(selected||'All sectors')
+ dp=Math.max(0,Math.min(dp,Math.ceil(rows.length/8)-1))
+ box.append(...rows.slice(dp*8,dp*8+8));paginate('companyPages',rows.length,dp,8,i=>{dp=i;directory()})
+ find('found').textContent=rows.length+' results · '+(selected||'All sectors')
  if(!box.children.length)box.append(el('p','No matching employers yet.'))
 }
-find('lookup').oninput=directory;find('industry').onchange=directory
-find('sectorBrowse').onclick=()=>{find('lookup').value='';find('industry').value=groups.includes(find('sector').value)?find('sector').value:'';directory()}
+find('lookup').oninput=find('industry').onchange=()=>{dp=0;directory()}
+find('sectorBrowse').onclick=()=>{dp=0;find('lookup').value='';find('industry').value=groups.includes(find('sector').value)?find('sector').value:'';directory()}
 find('showSector').onclick=()=>{reset();find('sector').value=groups.includes(find('industry').value)?find('industry').value:'';draw()}
 directory()
 async function refresh(){
@@ -274,7 +308,7 @@ async function refresh(){
  const c=el('article',''),s=el('select','')
  for(const v of ['Saved','Applied','Interview','Hired','Unsuccessful','Remove'])s.add(new Option(v,v))
  s.value=j.stage;s.setAttribute('aria-label','Stage for '+j.role)
- c.append(el('strong',j.role+' · '+j.company+' · '+j.area),el('p',j.ref),link('Find current listing','/jobs?q='+encodeURIComponent(j.role)+'#vacancies'),s,button('Update',()=>track(j,s.value)));box.append(c)
+ c.append(el('strong',j.role+' · '+j.company+' · '+j.area),el('p',j.ref),link('Find current listing','/jobs?q='+encodeURIComponent(j.role)+'#vacancies'),s,button('Update',()=>track(j,s.value)));rows.push(c)
  }
  }
 }
