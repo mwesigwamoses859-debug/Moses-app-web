@@ -1070,7 +1070,7 @@ const passes=Object.fromEntries(Object.entries(defaultPasses).map(([k,v])=>[k,Nu
 const open=env.ACADEMY_OPEN==='yes',announcement=settings.announcement||''
 if(r.method==='GET'){
  if(new URL(r.url).searchParams.has('jobs')){
- const jobs=(await db.prepare("SELECT ref,company,role,area,category,kind,pay,details,apply,closes FROM ug_jobs WHERE status='Open' AND closes>=date('now','+3 hours') ORDER BY created DESC LIMIT 500").all()).results
+ const jobs=(await db.prepare("SELECT j.ref,company,role,area,category,kind,pay,details,apply,closes,l.entry FROM ug_jobs j LEFT JOIN ug_links l ON l.ref=j.ref WHERE status='Open' AND closes>=date('now','+3 hours') ORDER BY created DESC LIMIT 500").all()).results
  const stories=(await db.prepare("SELECT body FROM ug_feedback WHERE status='Public' AND result='Hired' AND share=1 ORDER BY created DESC LIMIT 12").all()).results
  return reply({jobs,stories})
  }
@@ -1130,7 +1130,11 @@ if(['vacancy','outcome','flagJob'].includes(a)){
  const contact=clean(b.contact,140,7),apply=clean(b.apply,180,7)
  const reachable=x=>/^[\w.+-]+@[\w.-]+\.[a-z]{2,}$/i.test(x)||/^(?:0|\+?256)[237]\d{8}$/.test(x.replace(/[ -]/g,''))
  check(reachable(contact)&&reachable(apply),'Enter a valid email or Ugandan phone number in both contact fields.')
- await run("INSERT INTO ug_jobs(ref,company,role,area,category,kind,pay,details,apply,contact,closes,created) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",ref,clean(b.company,90,2),clean(b.role,90,3),clean(b.area,90,2),clean(b.category,60),b.kind,clean(b.pay,90),clean(b.details,1800,30),apply,contact,close,now)
+ let poster=null
+ const work=r.headers.get('cookie')?.match(/(?:^|; *)__Host-work=([0-9a-f]{64})(?:;|$)/)?.[1]
+ if(work)poster=await one("SELECT uid FROM work_people WHERE kind='Employer' AND sid=? AND expiry>?",await hash(work),now)
+ const entry=['No degree required','School leavers welcome','Apprenticeship'].includes(b.entry)?b.entry:''
+ await db.batch([q("INSERT INTO ug_jobs(ref,company,role,area,category,kind,pay,details,apply,contact,closes,created) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",ref,clean(b.company,90,2),clean(b.role,90,3),clean(b.area,90,2),clean(b.category,60),b.kind,clean(b.pay,90),clean(b.details,1800,30),apply,contact,close,now),q("INSERT INTO ug_links VALUES(?,?,?)",ref,poster?.uid||null,entry)])
  if(env.RESEND_API_KEY)await laterJob()
  async function laterJob(){
  const job=notify(env,'vacancy').catch(()=>null)
@@ -1619,8 +1623,9 @@ async function expand(db){
  await db.batch([...ddl.map(s=>db.prepare(s)),...extension.map(([name,price,,,parts])=>db.prepare('INSERT OR IGNORE INTO mtfa_courses(id,price,notes,live) VALUES(?,?,?,1)').bind(name,price,parts.map(x=>x.join('\n')).join('\n\n'))),db.prepare("INSERT OR IGNORE INTO academy_settings VALUES('hub31','ready')")])
 }
 async function prepareCampus(db){
- if(await db.prepare("SELECT k FROM academy_settings WHERE k='campusJobs2'").first())return
+ if(await db.prepare("SELECT k FROM academy_settings WHERE k='campusJobs3'").first())return
  const schema=[
+ "CREATE TABLE IF NOT EXISTS ug_links(ref TEXT PRIMARY KEY,uid TEXT,entry TEXT)",
  "CREATE TABLE IF NOT EXISTS ug_jobs(ref TEXT PRIMARY KEY,company TEXT,role TEXT,area TEXT,category TEXT,kind TEXT,pay TEXT,details TEXT,apply TEXT,contact TEXT,closes TEXT,created INTEGER,status TEXT DEFAULT 'Pending')",
  "CREATE TABLE IF NOT EXISTS ug_feedback(ref TEXT PRIMARY KEY,vacancy TEXT,result TEXT,body TEXT,share INTEGER,status TEXT,created INTEGER)",
  'CREATE TABLE IF NOT EXISTS campus_profiles(student TEXT PRIMARY KEY,picture TEXT,language TEXT DEFAULT \'en\',email TEXT,challenge TEXT,until_at INTEGER,tries INTEGER DEFAULT 0,verified INTEGER DEFAULT 0)',
@@ -1634,7 +1639,7 @@ async function prepareCampus(db){
  'CREATE TABLE IF NOT EXISTS campus_video(course TEXT,chapter INTEGER,video TEXT,PRIMARY KEY(course,chapter))',
  'CREATE TABLE IF NOT EXISTS campus_archive(created INTEGER PRIMARY KEY,content TEXT)',
  "INSERT OR IGNORE INTO campus_classes SELECT course,starts,meet FROM seminar",
- "INSERT OR IGNORE INTO academy_settings VALUES('campusJobs2','ready')"
+ "INSERT OR IGNORE INTO academy_settings VALUES('campusJobs3','ready')"
  ]
  await db.batch(schema.map(t=>db.prepare(t)))
 }

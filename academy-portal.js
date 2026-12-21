@@ -228,7 +228,7 @@ function jobsOffice(d){
  const jobs=d.jobs.map(j=>panel(j.status+' · '+j.role+' · '+j.company,
  '<p>'+esc(j.ref)+' · '+esc(j.area)+' · '+esc(j.category)+' · '+esc(j.kind)+' · '+esc(j.pay)+' · closes '+esc(j.closes)+'</p><p class="lines">'+esc(j.details)+'</p><p>Public application contact · '+esc(j.apply)+'</p><p>Private employer contact · '+esc(j.contact)+'</p>'+decisions(j.ref,j.status==='Open'?['Closed','Rejected']:['Rejected','Open','Closed'],'moderateJob'))).join('')
  const feedback=d.outcomes.map(x=>panel(x.status+' · '+x.result+' · '+x.ref,'<p>'+esc(x.vacancy)+'</p><p>'+esc(x.body)+'</p>'+(x.share?'<p>Permission granted. Publish only if free of personal details.</p>':'<b>Private feedback</b>')+decisions(x.ref,x.share?['Reviewed','Public']:['Reviewed'],'moderateStory'))).join('')
- return panel('Uganda Jobs · '+d.jobs.filter(j=>j.status==='Pending').length+' vacancies and '+d.outcomes.filter(x=>x.status==='Pending').length+' messages to review','<a href="/jobs">View jobs board</a><p>Use an independent business contact to check each opening. Close filled or suspicious listings. Dates are in Uganda time. Feedback and hiring claims are self-reported.</p><h3>Reports & outcomes</h3>'+feedback+'<h3>Vacancies</h3>'+jobs)
+ return panel('Uganda Jobs · '+d.jobs.filter(j=>j.status==='Pending').length+' vacancies and '+d.outcomes.filter(x=>x.status==='Pending').length+' messages to review','<a href="/jobs">View jobs board</a> · <a href="/jobs#review">Review employer profiles</a><p>Use an independent business contact to check each opening. Close filled or suspicious listings. Dates are in Uganda time. Feedback and hiring claims are self-reported.</p><h3>Reports & outcomes</h3>'+feedback+'<h3>Vacancies</h3>'+jobs)
 }
 
 function campusView(){

@@ -180,3 +180,47 @@ assert.equal((await publicJobs()).stories.length,1)
 await m('moderateJob',{ref:job.ref,decision:'Closed'})
 assert.equal((await publicJobs()).jobs.length,0)
 console.log('Jobs moderation, consent and contact isolation passed')
+import {onRequest as work} from '../functions/api/jobs.js'
+function client(){
+ let cookie=''
+ return async(action,body={},status=200,endpoint=work)=>{
+ const request=new Request(origin+'/api/jobs',{headers:{cookie,origin,'content-type':'application/json'},method:action?'POST':'GET',body:action?JSON.stringify({...body,action}):undefined})
+ const res=await endpoint({request,env})
+ if(res.headers.has('set-cookie'))cookie=res.headers.get('set-cookie').split(';')[0]
+ const result=await res.json()
+ assert.equal(res.status,status,action+' '+result.error)
+ return result
+ }
+}
+const boss=client(),candidate=client(),adminDesk=client(),other=client()
+await boss('register',{uid:'example_shop',password,kind:'Employer'})
+await candidate('register',{uid:'candidate',password,kind:'Applicant'})
+await candidate('profile',{name:'Private',area:'Wakiso',bio:'testing'})
+const companyProfile={name:'Shop',area:'Wakiso',bio:'Retail',contact:'private@example.test',publish:'yes'}
+await boss('profile',companyProfile)
+assert.equal((await other()).directory.length,0)
+await boss('review',{},400)
+await adminDesk('office',{password},200,onRequest)
+const reviewRecord=(await adminDesk('review')).profiles[0]
+const choice={...reviewRecord,status:'Verified',confirm:true}
+await candidate('decision',choice,400)
+await adminDesk('decision',choice)
+assert.deepEqual((await other()).directory,[{name:'Shop',area:'Wakiso',bio:'Retail'}])
+await boss('profile',companyProfile)
+await adminDesk('decision',choice,400)
+assert.equal((await other()).directory.length,0)
+const posted=await boss('vacancy',{...vacancy,entry:'School leavers welcome'},200,onRequest)
+assert.equal((await boss()).posts[0].ref,posted.ref)
+await adminDesk('moderateJob',{ref:posted.ref,decision:'Open',checked:'yes'},200,onRequest)
+assert.equal((await publicJobs()).jobs[0].entry,'School leavers welcome')
+await candidate('track',{...posted,...vacancy,stage:'Interview'})
+assert.equal((await other()).tracks.length,0)
+assert.equal((await boss()).tracks.length,0)
+await candidate('close',posted,400)
+await boss('close',posted)
+assert.equal((await publicJobs()).jobs.length,0)
+await candidate('logout')
+assert.equal((await candidate()).tracks.length,0)
+await candidate('login',{uid:'candidate',password})
+assert.equal((await candidate()).tracks[0].stage,'Interview')
+console.log('Jobs account boundaries, employer review, listing closure and tracking passed')
