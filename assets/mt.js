@@ -4,6 +4,24 @@ function close(){sub.open=false;menu.setAttribute('aria-expanded','false');list.
 menu.onclick=()=>{if(list.classList.contains('shown'))close();else{list.classList.add('shown');menu.setAttribute('aria-expanded','true')}}
 document.addEventListener('click',e=>{if(!e.target.closest('#mtNav')||e.target.closest('#mtNav a'))close();else if(!sub.contains(e.target))sub.open=false})
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(sub.open){sub.open=false;sub.querySelector('summary').focus()}else if(list.classList.contains('shown')){close();menu.focus()}}})
+const mast=q('#mtNav')
+mast.addEventListener('focusout',e=>{if(e.relatedTarget&&!mast.contains(e.relatedTarget))close()})
+window.addEventListener('pageshow',close)
+const guide=q('#guideSearch')
+if(guide){
+ const links=[...document.querySelectorAll('#guideList li')]
+ const filter=()=>{
+  const term=guide.value.trim().toLowerCase()
+  let visible=0
+  for(const item of links){
+   item.hidden=!item.textContent.toLowerCase().includes(term)
+   if(!item.hidden)visible++
+  }
+  q('#guideCount').textContent=visible?visible+' of '+links.length+' guides':'No matching guides. Try another subject.'
+ }
+ guide.addEventListener('input',filter)
+ filter()
+}
 function paint(dark){document.documentElement.classList.toggle('mtDark',dark);theme.setAttribute('aria-pressed',String(dark));theme.textContent=dark?'☀':'☾'}
 let dark=false;try{dark=localStorage.getItem('mtMode')==='dark'}catch{}
 paint(dark);theme.onclick=()=>{paint(dark=!dark);try{localStorage.setItem('mtMode',dark?'dark':'light')}catch{}}
