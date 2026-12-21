@@ -61,7 +61,7 @@ body[data-mt].inner-page main .service-faqs{gap:0}
 body[data-mt].inner-page main .service-faqs details p{margin:0 4px 16px}
 body[data-mt].inner-page main :is(.serviceRows,.grid-3:has(>.card:nth-child(6))),body[data-mt=business-services] main .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px}
 body[data-mt].inner-page main :is(.serviceRows,.grid-3:has(>.card:nth-child(6)))>.card:not(.notice,.payment-box),body[data-mt=business-services] main .grid article{border:0;border-bottom:1px solid var(--edge);border-radius:0;padding:15px 0;margin:0;gap:3px;background:transparent}
-body[data-mt=services] main .serviceRows .card{grid-template-columns:40px 1fr;column-gap:11px!important}
+body[data-mt=services] main .serviceRows .card{display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:11px!important}
 body[data-mt=services] main .serviceRows .card .icon{grid-column:1;grid-row:1/4}
 body[data-mt=services] main .serviceRows .card>:not(.icon){grid-column:2}
 body[data-mt=services] main .serviceRows .card>a{font-size:14px;align-self:start;margin:0;padding:8px 0;color:var(--roy)}
@@ -157,7 +157,7 @@ body[data-mt=jobs] #mtNav details{overflow:visible}
  body[data-mt].inner-page main :is(.serviceRows,.grid-3:has(>.card:nth-child(6)),.grid-3,.grid-4,.process-grid,.gridpick,.passport-grid),body[data-mt=business-services] main .grid,body[data-mt] #plan,#guideList{grid-template-columns:minmax(0,1fr);gap:10px}
  body[data-mt].inner-page main .card .icon{height:33px;width:33px}
  body[data-mt].inner-page main .serviceRows{gap:0}
- body[data-mt].inner-page main .hero-actions .button{flex:1 1 170px;max-width:100%;white-space:normal}
+ body[data-mt].inner-page main .hero-actions .button{flex:0 0 auto;width:100%;max-width:100%;white-space:normal}
  body[data-mt].inner-page main .section-heading{margin-bottom:14px;text-align:left}
  body[data-mt].inner-page main>.page-hero{padding-block:25px}
  body[data-mt].inner-page main .page-hero h1{font-size:clamp(29px,7.6vw,37px)}
@@ -170,6 +170,13 @@ body[data-mt=jobs] #mtNav details{overflow:visible}
  body[data-mt] main .metric-card{padding:12px}
  body[data-mt] .crumbs{font-size:13px;padding-block:11px}
  .pageLinks{gap:0 14px;font-size:13px}
+ .pageLinks:has(>a:nth-child(4)){display:grid;grid-template-columns:1fr 1fr;gap:0 8px;padding:3px 0}
+ .pageLinks:has(>a:nth-child(4)) a{padding:6px 8px;min-height:42px}
+ .pageLinks:has(>a:nth-child(4)) a:before{content:"↓";margin-right:6px;color:var(--sea)}
+ .pageLinks:has(>a:nth-child(4)) a[href^="/"]:before{content:"→"}
+ body[data-mt=quotedesk] .mastin{padding:10px 0}
+ body[data-mt=quotedesk] .mast-links a{padding-block:7px}
+ body[data-mt].inner-page main .hero-actions{display:flex;flex-direction:column;align-items:stretch}
  #mtNav .mc{display:none}
  body[data-mt=jobs] .intro{gap:4px}
  body[data-mt=jobs] .intro .row{gap:5px 13px}
