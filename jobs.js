@@ -53,7 +53,7 @@ const params=new URLSearchParams(location.search)
 find('area').value=params.get('district')||''
 find('query').value=params.get('q')||''
 for(const k of ['area','query','sector','entry'])find(k).oninput=draw
-fetch('/api/openings').then(r=>r.json()).then(d=>{
+fetch('/api/openings?network=5',{cache:'no-store'}).then(r=>r.json()).then(d=>{
  remote=[...d.jobs,...(d.dated||[])].map(j=>({...j,category:category(j)}));directory()
  find('feed').textContent=d.sources.length?'Checked '+d.sources.length+' employer sources · '+new Date(d.checked).toLocaleString('en-GB',{timeZone:'Africa/Kampala'})+' EAT · Listings can change. Confirm eligibility on the original page.':'Employer feeds unavailable. Check links below.'
  draw()
