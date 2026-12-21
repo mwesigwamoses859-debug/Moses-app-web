@@ -39,7 +39,7 @@ function draw(){
  for(const j of matches){
  const card=el('article',''),actions=el('div','')
  actions.className='actions'
- card.append(el('small',(j.external?'EMPLOYER SITE':'LOCALLY REVIEWED')+' · '+j.category),el('h3',j.role),el('strong',j.company+' · '+j.area),el('p',[j.kind,j.entry,j.pay,j.closes?'Closes '+j.closes+(j.deadlineTime?' at '+j.deadlineTime:'')+' EAT':'Check deadline on employer site'].filter(Boolean).join(' · ')))
+ card.append(el('small',(j.reviewed?'CHECKED '+j.reviewed:j.external?'EMPLOYER SITE':'LOCALLY REVIEWED')+' · '+j.category),el('h3',j.role),el('strong',j.company+' · '+j.area),el('p',[j.kind,j.entry,j.pay,j.reviewed?'Live refresh unavailable. Confirm this vacancy on the employer site.':j.closes?'Closes '+j.closes+(j.deadlineTime?' at '+j.deadlineTime:'')+' EAT':'Check deadline on employer site'].filter(Boolean).join(' · ')))
  if(j.details)card.append(el('p',j.details))
  card.append(j.external?link('View original and apply ↗',j.apply):link('Apply directly · '+j.apply,j.apply.includes('@')?'mailto:'+j.apply:'tel:'+j.apply.replace(/[ -]/g,'')),el('p','Ref '+j.ref+' · Got the job? Tell us below.'))
  actions.append(button('Save job',async()=>{if(!me){pending=j;location.hash='account';tell('Sign in as an applicant to save this job.');return}if(me.kind!=='Applicant')return tell('Use an applicant account to save jobs.');await track(j,'Saved',true)}),button('Feedback',()=>feedback(j)),link('Share via WhatsApp','https://wa.me/?text='+encodeURIComponent(j.role+' · '+j.company+' · '+j.area+' '+(j.external?j.apply:location.origin+'/jobs?q='+encodeURIComponent(j.role)))))
@@ -54,7 +54,7 @@ find('area').value=params.get('district')||''
 find('query').value=params.get('q')||''
 for(const k of ['area','query','sector','entry'])find(k).oninput=draw
 fetch('/api/openings').then(r=>r.json()).then(d=>{
- remote=d.jobs.map(j=>({...j,category:category(j)}));directory()
+ remote=[...d.jobs,...(d.dated||[])].map(j=>({...j,category:category(j)}));directory()
  find('feed').textContent=d.sources.length?'Checked '+d.sources.length+' employer sources · '+new Date(d.checked).toLocaleString('en-GB',{timeZone:'Africa/Kampala'})+' EAT · Listings can change. Confirm eligibility on the original page.':'Employer feeds unavailable. Check links below.'
  draw()
 }).catch(()=>find('feed').textContent='Employer feeds unavailable. Check links below.')

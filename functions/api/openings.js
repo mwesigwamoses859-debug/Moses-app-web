@@ -34,10 +34,15 @@ const pages=[
  ['CURE Uganda','Mbale','Hospitals','https://uganda.cure.org/about/careers/','cureug']
 ]
 async function publicPage([company,area,category,apply,key]){
- const r=await fetch(apply,{signal:AbortSignal.timeout(7000),redirect:'error'})
+ const r=await fetch(apply,{signal:AbortSignal.timeout(7000),redirect:'manual',headers:{Accept:'text/html'}})
+ if([404,410].includes(r.status))throw Object.assign(new Error(),{removed:true})
  if(!r.ok||!r.headers.get('content-type')?.includes('text/html'))throw Error()
  const raw=await r.text()
  const s=raw.replace(/<(script|style|noscript)\b[^>]*>[\s\S]*?<\/\1>/gi,' ').replace(/<[^>]*>/g,' ').replace(/&amp;|&#38;/gi,'&').replace(/&nbsp;|&#160;/gi,' ').replace(/\s+/g,' ')
+ return matchPage([company,area,category,apply,key],s,raw)
+}
+
+function matchPage([company,area,category,apply,key],s,raw){
  const out=[]
  function add(role,id,kind='Employer listing'){
  out.push({company,area,category,apply,role,ref:key+'-'+id,kind,external:true,entry:'',closes:''})
@@ -63,14 +68,28 @@ async function publicPage([company,area,category,apply,key]){
  return out
 }
 export async function onRequestGet({request,waitUntil}){
- const key=new Request(new URL('/api/openings?v=network3',request.url))
+ const key=new Request(new URL('/api/openings?v=network4',request.url))
  const cache=globalThis.caches?.default
  const hit=await cache?.match(key)
  if(hit)return hit
  const results=await Promise.allSettled([...boards.map(read),...pages.map(publicPage)])
  const jobs=results.flatMap(x=>x.value||[])
+ const dated=[]
+ // Public employer pages checked manually on 21 December 2026. Display separately for two days only if unavailable.
+ const reviewedRoles={
+ goldplus:[['Brand Creator','jan27-0'],['Showroom Executive','jan27-1'],['Cashier','jan27-2'],['Business Development Manager','jan27-3']],
+ dorndadda:[['Corporate Sales Assistant','sales']],
+ khotels:[['Front Office Receptionist',0],['F&B Assistant Manager',1],['Assistant Accountant',2],['HR Assistant',3],['Security Officer',4]],
+ horizon:[['Expatriate Primary Homeroom Teacher','primary']],
+ cssl:[['Security Guard','guard']],
+ cureug:[['Nurse Manager','OAARTjNpzi']]
+ }
+ if(Date.now()<Date.parse('2026-12-23T20:59:59Z'))pages.forEach(([company,area,category,apply,key],i)=>{
+ if(results[i+boards.length].status!=='rejected'||results[i+boards.length].reason?.removed)return
+ for(const [role,id] of reviewedRoles[key]||[])dated.push({company,area,category,apply,role,ref:key+'-'+id,external:true,reviewed:'21 Dec 2026'})
+ })
  const sources=[...boards,...pages].filter((_,i)=>results[i].status==='fulfilled').map(b=>b[0])
- const res=Response.json({jobs,sources,checked:new Date().toISOString()},{headers:{'Cache-Control':'public, max-age='+(sources.length?900:60)}})
+ const res=Response.json({jobs,dated,sources,checked:new Date().toISOString()},{headers:{'Cache-Control':'public, max-age='+(sources.length?900:60)}})
  if(cache)waitUntil(cache.put(key,res.clone()).catch(()=>{}))
  return res
 }
