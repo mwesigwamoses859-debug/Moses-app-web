@@ -4,7 +4,7 @@ cd "$(dirname "$0")"
 sdk="${ANDROID_HOME:?Set ANDROID_HOME}"
 tools="$sdk/build-tools/35.0.0"
 jar="$sdk/platforms/android-35/android.jar"
-mkdir -p build/classes build/out
+mkdir -p res/drawable build/classes build/out
 cp ../academy-192.png res/drawable/academy.png
 "$tools/aapt2" compile --dir res -o build/res.zip
 "$tools/aapt2" link -o build/app.apk --manifest AndroidManifest.xml -A assets -I "$jar" build/res.zip
