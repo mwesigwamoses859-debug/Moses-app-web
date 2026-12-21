@@ -129,6 +129,20 @@ function hideForm(){
  $('onlinePanel').hidden=true;
  $('embed').replaceChildren();
 }
+const secret=Array.from(crypto.getRandomValues(new Uint8Array(24)),b=>b.toString(16).padStart(2,'0')).join('')
+$('direct').onclick=async()=>{
+ const out=$('directResult'),contact=val('replyTo').trim()
+ if(!update()||contact.length<6){out.textContent='Check your preferred time and enter a phone or email.';return}
+ $('direct').disabled=true;out.textContent='Sending…'
+ try{
+ const response=await fetch('/api/academy',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'enquire',contact,brief:message,ref,secret})})
+ const data=await response.json()
+ if(!response.ok||data.ref!==ref)throw Error(data.error||'Check the details.')
+ out.textContent='Received · '+ref+'. Keep this code private. In My service requests, select Link request using this code — '
+ const code=document.createElement('code');code.textContent=secret;out.append(code)
+ $('direct').textContent='Request received'
+ }catch(e){out.textContent='Could not confirm delivery. Retry here with the same details or contact Moses with '+ref+'. '+e.message;$('direct').disabled=false}
+}
 $('online').onclick=()=>{
  if(!update()){hideForm();return}
  const k=val('svc'),d=val('day');

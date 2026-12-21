@@ -785,6 +785,235 @@ const workshop=[
   "Compare the response count with the spreadsheet. Remove test entries before using a form with real participants."
  ]
 ]
+const extension=[
+ [
+  "Advanced Cybersecurity Fundamentals",
+  80000,
+  "spMYZHepjko",
+  "Security",
+  [
+   [
+    "Access reviews",
+    "List each role, its business purpose and the least access needed. A receptionist can register visitors without viewing payroll. Review group memberships as well as individual grants.",
+    "Map three school roles to read, edit and approve permissions.",
+    "Which control identifies unnecessary privileges?"
+   ],
+   [
+    "Incident triage",
+    "Record what was observed and when. Separate confirmed impact from suspicion. Escalate to the designated lead and preserve original records before restoring services.",
+    "Write an incident note about an unexpected account change.",
+    "Where are initial observations prioritised?"
+   ],
+   [
+    "Recovery targets",
+    "Recovery time is how long a service can be unavailable. Recovery point describes how much recent work could be lost. A daily copy alone cannot meet a one-hour loss target.",
+    "Compare daily and hourly backups for a fictional clinic.",
+    "What defines acceptable downtime and data loss?"
+   ],
+   [
+    "Restore exercises",
+    "Restore a sample into an isolated practice space. Check file counts, access permissions and whether the application can open the records. Record elapsed time and gaps.",
+    "Produce a signed-off practice checklist with one failed check and a retest.",
+    "What tests whether backups are usable?"
+   ]
+  ]
+ ],
+ [
+  "Artificial Intelligence for Business",
+  55000,
+  "poM2n8fBcag",
+  "AI",
+  [
+   [
+    "Task selection",
+    "Choose a repetitive task with measurable results. Drafting stock replies allows human review. Making a financial commitment for a customer requires the owner.",
+    "Rank three shop tasks by frequency and consequence of error.",
+    "Which step decides what to automate?"
+   ],
+   [
+    "Private inputs",
+    "Replace names and account details with invented examples. Supply only the product facts needed to draft a reply. Keep the customer record outside the prompt.",
+    "Create an entirely fictional stock enquiry and a list of allowed facts.",
+    "What prevents unnecessary disclosure in a prompt?"
+   ],
+   [
+    "Output evaluation",
+    "Check every price, location and deadline against the brief. Count factual errors separately from writing preferences. Treat missing information as a reason to ask a human.",
+    "Compare two answers against a five-point rubric.",
+    "How do you measure factual reliability?"
+   ],
+   [
+    "Pilot economics",
+    "Subtract review time and tool costs from the estimated benefit. Compare equal volumes before and after a trial. Include time spent correcting errors.",
+    "Calculate net weekly minutes saved after review for a small shop.",
+    "Which analysis accounts for review costs?"
+   ]
+  ]
+ ],
+ [
+  "Android Application Development",
+  125000,
+  "",
+  "Programming",
+  [
+   [
+    "Project setup",
+    "Create an Empty Activity in Android Studio with Kotlin. Select a test emulator and run the unchanged app first so build issues can be separated from later edits.",
+    "Record the target device and replace the welcome text with a business name.",
+    "Where do you verify the initial build?"
+   ],
+   [
+    "Compose layout",
+    "A Column stacks elements vertically. Give each input a label, place the action after the fields and allow space for larger font sizes. Preview a narrow screen.",
+    "Sketch and implement a labelled quantity field and total in a Column.",
+    "Which topic covers arranging controls on screen?"
+   ],
+   [
+    "State and validation",
+    "Keep input text in rememberSaveable state. Convert with toIntOrNull() and reject missing or non-positive quantities. Derive the total from valid input instead of maintaining two totals.",
+    "Test an empty field, a negative number and two units at UGX 5000.",
+    "What keeps input across rotation and rejects invalid numbers?"
+   ],
+   [
+    "Device testing",
+    "Run the same task on small and large devices. Rotate during entry, close the keyboard and check that the action stays reachable. Document the steps to reproduce failures.",
+    "Submit expected and observed results for four device tests.",
+    "Where do you compare behaviour across screens?"
+   ]
+  ]
+ ],
+ [
+  "Graphic Design and Photoshop",
+  75000,
+  "",
+  "Design",
+  [
+   [
+    "Document setup",
+    "Start with the final dimensions. A square social image might use 1080 by 1080 pixels. For a print job confirm physical size, bleed and colour profile with the printer.",
+    "Prepare a square artboard and a separate print brief.",
+    "What determines canvas dimensions?"
+   ],
+   [
+    "Layers and masks",
+    "Put text and photos on separate layers. A black area of a layer mask hides pixels while white restores them. Save a layered PSD before export.",
+    "Hide part of a photo you own, then restore it with a white brush on the mask.",
+    "What lets you hide pixels without deleting them?"
+   ],
+   [
+    "Type hierarchy",
+    "Give the event name first priority, the date second and the contact line third. Read the design at phone width to detect low contrast or clipped lettering.",
+    "Design a training invitation and test whether another person can identify the date.",
+    "What makes the most important words stand out?"
+   ],
+   [
+    "Delivery formats",
+    "Retain the layered source. Export a compressed JPEG for a photo or a transparent PNG for an isolated logo. Open the exported file and verify edges and dimensions.",
+    "Compare the file size and visual quality of two exports.",
+    "Which step produces a shareable copy?"
+   ]
+  ]
+ ],
+ [
+  "Cloud Computing",
+  20000,
+  "",
+  "Networks",
+  [
+   [
+    "Service models",
+    "Hosted software supplies a finished application. A managed platform runs your code. A virtual machine gives you operating system control and more maintenance duties.",
+    "Compare a hosted mailbox, an app platform and a virtual server.",
+    "What distinguishes software, platform and infrastructure offerings?"
+   ],
+   [
+    "Storage choices",
+    "Use object storage for large files and relational tables for records that need joins and constraints. Keep the file identifier in the table to link them.",
+    "Design a lesson record and a location for its recording.",
+    "Which decision separates media files from enrolment rows?"
+   ],
+   [
+    "Identity boundaries",
+    "Give each service a dedicated identity and limit its permissions to the resources it uses. Separate public downloads from private records and test with dummy accounts.",
+    "Write a permission matrix for learner, teacher and visitor.",
+    "What controls which users can read resources?"
+   ],
+   [
+    "Usage budgets",
+    "Estimate storage, requests and outgoing traffic separately. A 20 MB file downloaded 100 times transfers about 2 GB. Alerts warn of growth but may not stop billing.",
+    "Calculate traffic for 250 downloads and choose a review threshold.",
+    "Which topic forecasts transfer costs?"
+   ]
+  ]
+ ],
+ [
+  "Professional Video Editing",
+  75000,
+  "",
+  "Design",
+  [
+   [
+    "Media organisation",
+    "Keep original files intact. Sort footage, narration and music into bins, record usage rights and mark strong takes. Use proxy copies if playback stutters.",
+    "Make a shot list and label six clips you own.",
+    "What keeps source clips and rights records organised?"
+   ],
+   [
+    "Timeline editing",
+    "Mark the first useful frame and the last needed action. Trim dead time, then cover a cut with a close-up while keeping the narration continuous.",
+    "Cut a one-minute demonstration to 30 seconds without losing a step.",
+    "Where do you choose in and out points?"
+   ],
+   [
+    "Audio and captions",
+    "Balance speech before adding music. Lower music under narration and listen on phone speakers. Correct names in captions and keep lines clear of interface buttons.",
+    "Caption a short demonstration, then verify it with sound muted.",
+    "What improves comprehension with muted playback?"
+   ],
+   [
+    "Export review",
+    "Match the aspect ratio to the destination. Export an MP4 with H.264 video and AAC audio, then inspect the first and last frames, sound sync and text on the target device.",
+    "Compare a vertical phone export with a landscape version.",
+    "What checks the final encoded file?"
+   ]
+  ]
+ ],
+ [
+  "Freelancing and Online Business",
+  85000,
+  "nU-IIXBWlS4",
+  "Office",
+  [
+   [
+    "Offer design",
+    "Name a specific buyer and a deliverable they can inspect. A one-page menu for a restaurant is easier to assess than a general promise of online growth.",
+    "Write an offer for a local business with a measurable outcome.",
+    "What defines the buyer and deliverable?"
+   ],
+   [
+    "Portfolio evidence",
+    "Show the starting problem, work completed and evidence of the result. Obtain permission for client examples and label practice projects honestly.",
+    "Prepare a case study using fictional data and one screenshot you own.",
+    "Where do you demonstrate previous work?"
+   ],
+   [
+    "Scope and quotation",
+    "State deliverables, exclusions, revision limits and acceptance criteria. Separate recurring expenses from labour. Record any agreed change before expanding the project.",
+    "Quote a three-page website and list two exclusions.",
+    "What documents a revision limit?"
+   ],
+   [
+    "Handover and support",
+    "Demonstrate the agreed features, record acceptance and explain how support requests work. Transfer access using account invitations and confirm ownership with the client.",
+    "Prepare a handover checklist with a follow-up date.",
+    "What completes delivery and explains aftercare?"
+   ]
+  ]
+ ]
+]
+examples.push(...[["Access reviews", "Incident triage", "Recovery targets", "Restore exercises", "A school closes the account of a departing teacher but leaves a shared folder open. Test both the account and the sharing link with fictional files before signing off."], ["Task selection", "Private inputs", "Output evaluation", "Pilot economics", "A shop handles 40 enquiries per day. Saving two minutes per enquiry frees 80 minutes. If review takes 30 minutes, the net saving is 50 minutes."], ["Project setup", "Compose layout", "State and validation", "Device testing", "A booking screen loses its date when rotated. Store the selected date as restorable state and test rotation before moving the value into long-term storage."], ["Document setup", "Layers and masks", "Type hierarchy", "Delivery formats", "A print poster and a square social graphic share one portrait. Keep the portrait in a smart object and mask the crop separately so the original remains editable."], ["Service models", "Storage choices", "Identity boundaries", "Usage budgets", "A training site serves public course pages and private submissions. Cache the public pages separately and verify a signed-out browser cannot read any submission."], ["Media organisation", "Timeline editing", "Audio and captions", "Export review", "A 30-second teaching clip starts with a six-second logo. Move the result to the opening shot, cut to the steps and put the branding at the end. Compare both edits with a viewer."], ["Offer design", "Portfolio evidence", "Scope and quotation", "Handover and support", "A quotation of UGX 400000 includes five pages and one revision. A booking system is a separate request. Describe the extra work, fee and delivery change before starting."]])
+catalog.push(...extension)
+
 const livePrefix='Live online · ',livePrice=200000
 const defaultPasses={'Weekly pass':20000,'Monthly pass':60000,'Term pass':150000,'Annual pass':480000}
 const shuffle=src=>{
@@ -811,9 +1040,9 @@ async function prepareAcademy(db){
  statements.push(sql("INSERT OR IGNORE INTO academy_settings VALUES('version2','ready')"))
  await db.batch(statements)
 }
-async function notify(env){
+async function notify(env,kind){
  if(!env.RESEND_API_KEY)return
- const res=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+env.RESEND_API_KEY,'Content-Type':'application/json'},body:JSON.stringify({from:env.ACADEMY_FROM||'MosesTechFix Academy <academy@mosestechfixsolution.com>',to:['mwesigwamoses859@gmail.com'],subject:'Academy · MTN payment awaiting review',text:'A student submitted a payment reference. Check your merchant statement before approval. Open https://mosestechfixsolution.com/academy-office'})})
+ const res=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+env.RESEND_API_KEY,'Content-Type':'application/json'},body:JSON.stringify({from:env.ACADEMY_FROM||'MosesTechFix Academy <academy@mosestechfixsolution.com>',to:['mwesigwamoses859@gmail.com'],subject:kind==='test'?'Academy delivery test':kind==='enquiry'?'Service enquiry received':'Academy · MTN payment awaiting review',text:kind?'Open https://mosestechfixsolution.com/academy-office to check your service desk. This message does not verify payment.':'A student submitted a payment reference. Check your merchant statement before approval. Open https://mosestechfixsolution.com/academy-office'})})
  if(!res.ok)throw Error('Email provider rejected alert')
 }
 const enc=new TextEncoder(),hex=a=>Array.from(new Uint8Array(a),v=>v.toString(16).padStart(2,'0')).join(''),random=()=>hex(crypto.getRandomValues(new Uint8Array(32))),hash=s=>crypto.subtle.digest('SHA-256',enc.encode(s)).then(hex)
@@ -833,7 +1062,9 @@ if(!['GET','POST'].includes(r.method))return reply({error:'Invalid method'},405)
 if(r.method==='POST'&&(r.headers.get('origin')!==new URL(r.url).origin||r.headers.get('content-type')!=='application/json'))return reply({error:'Invalid request'},403)
 step='class setup'
 await prepareAcademy(db)
+await expand(db)
 const settings=Object.fromEntries((await db.prepare('SELECT k,v FROM academy_settings').all()).results.map(x=>[x.k,x.v]))
+const passOnly=extension.map(x=>x[0]).filter(x=>!settings["individual:"+x])
 const passes=Object.fromEntries(Object.entries(defaultPasses).map(([k,v])=>[k,Number(settings[k]||v)]))
 const open=env.ACADEMY_OPEN==='yes',announcement=settings.announcement||''
 if(r.method==='GET'){
@@ -856,7 +1087,7 @@ if(r.method==='GET'){
  const rows=(await db.prepare('SELECT id,price,length(trim(notes)) AS size FROM mtfa_courses WHERE live=1').all()).results
  const courses=catalog.flatMap(([id,,video,group,parts])=>{
  const row=rows.find(x=>x.id===id)
- return row?[{id,price:row.price,livePrice,group,sample:parts[0],outline:parts.map(x=>x[0]),notes:row.size>=100,exam:parts.length>=4,video:!!video}]:[]
+ return row?[{id,passOnly:passOnly.includes(id),price:row.price,livePrice,group,sample:parts[0],outline:parts.map(x=>x[0]),notes:row.size>=100,exam:parts.length>=4,video:!!video}]:[]
  })
  return reply({mailReady:!!env.RESEND_API_KEY,payments:open,passes,announcement,courses})
 }
@@ -865,6 +1096,28 @@ check(Number(r.headers.get('content-length')||0)<500000)
 const b=await r.json(),a=b.action,now=Math.floor(Date.now()/1000),q=(sql,...v)=>v.length?db.prepare(sql).bind(...v):db.prepare(sql),one=(...v)=>q(...v).first(),all=async(...v)=>(await q(...v).all()).results,run=async(...v)=>(await q(...v).run()).meta.changes
 const token=r.headers.get('cookie')?.match(/(?:^|; *)__Host-academy=([0-9a-f]{64})(?:;|$)/)?.[1]||'',sid=await hash(token),cookie=t=>headers['Set-Cookie']='__Host-academy='+t+'; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age='+(t?28800:0)
 const admin='@office'
+const clean=(v,max,min=1)=>{
+ check(typeof v==='string'&&v.trim().length>=min&&v.length<=max,'Check the required fields and length.')
+ return v.trim()
+}
+const limit=async(group,n)=>{
+ const k=await hash(group+':'+(r.headers.get('cf-connecting-ip')||'local')+':'+Math.floor(now/3600))
+ await run('DELETE FROM desk_limits WHERE expires<?',now)
+ check((await one('INSERT INTO desk_limits VALUES(?,1,?) ON CONFLICT(k) DO UPDATE SET n=n+1 RETURNING n',k,now+3600)).n<=n,'Please try again later.')
+}
+if(a==='enquire'){
+ const contact=clean(b.contact,110,6),brief=clean(b.brief,1100,8)
+ check(/^[a-f0-9]{48}$/.test(b.secret)&&/^MTF-[A-F0-9]{10}$/.test(b.ref),'Refresh the page and try again.')
+ await limit('desk',12)
+ const secret=await hash(b.secret)
+ const changed=await run('INSERT OR IGNORE INTO desk(ref,secret,contact,brief,created) VALUES(?,?,?,?,?)',b.ref,secret,contact,brief,now)
+ check(changed||await one('SELECT ref FROM desk WHERE ref=? AND secret=? AND contact=? AND brief=?',b.ref,secret,contact,brief),'Request changed. Reload to start a new request.')
+ if(changed&&env.RESEND_API_KEY){
+ const task=notify(env,'enquiry').catch(()=>null)
+ if(waitUntil)waitUntil(task);else await task
+ }
+ return reply({ref:b.ref})
+}
 if(['register','login','office'].includes(a)){
 const id=a==='office'?admin:String(b.id||'').trim().toLowerCase()
 check(a==='office'||/^[a-z0-9_]{5,30}$/.test(id),'Choose 5–30 letters, digits or underscores.')
@@ -899,10 +1152,91 @@ if(a==='profile'&&!owner){
  await run('INSERT OR REPLACE INTO academy_people VALUES(?,?,?)',id,b.name.trim(),b.goal)
  return reply({ok:true})
 }
+if(a==='claim'&&!owner){
+ await limit('claim',20)
+ check(await run('UPDATE desk SET customer=?,secret=NULL WHERE secret=? AND customer IS NULL',id,await hash(clean(b.secret,48,48))),'Invalid or already claimed. Check your requests.')
+ return reply({ok:true})
+}
+if(a==='deskUpdate'&&owner){
+ const fields=['status','message','quote','invoice','receipt'].map(k=>clean(b[k],k==='status'?80:1500,k==='status'?1:0))
+ check(await run('UPDATE desk SET status=?,message=?,quote=?,invoice=?,receipt=? WHERE ref=?',...fields,b.ref))
+ return reply({ok:true})
+}
+if(a==='refer'&&!owner){
+ const via=await one('SELECT student FROM invite WHERE code=?',clean(b.code,16,16).toUpperCase())
+ check(via&&via.student!==id&&await run('UPDATE invite SET via=? WHERE student=? AND via IS NULL AND NOT EXISTS(SELECT 1 FROM mtfa_pay WHERE student=?)',via.student,id,id),'Use a valid invitation before your first payment.')
+ return reply({ok:true})
+}
+if(a==='reward'&&owner){
+ check(await run("UPDATE invite SET reward=? WHERE student=? AND via IS NOT NULL AND EXISTS(SELECT 1 FROM mtfa_pay WHERE student=? AND state='Approved')",clean(b.reward,180),b.student,b.student))
+ return reply({ok:true})
+}
+if(a==='feedback'&&owner){
+ check(await run('UPDATE practical SET feedback=? WHERE student=? AND course=? AND chapter=? AND submitted=?',clean(b.feedback,1200),b.student,c,b.chapter,b.submitted),'Work changed. Refresh to mark the latest submission.')
+ return reply({ok:true})
+}
+if(a==='moderate'&&owner){
+ check(await run(b.publish?'UPDATE forum SET visible=1 WHERE post=?':'DELETE FROM forum WHERE post=?',b.post))
+ return reply({ok:true})
+}
+if(a==='schedule'&&owner){
+ check(catalog.some(x=>x[0]===c))
+ if(b.cancel)await run('DELETE FROM seminar WHERE course=?',c)
+ else{
+ check(/^https:\/\/meet\.google\.com\/[a-z]{3}-[a-z]{4}-[a-z]{3}$/.test(b.meet)&&Number.isSafeInteger(b.starts)&&b.starts>now&&b.starts<now+366*86400,'Use a future Uganda time and a standard Google Meet link.')
+ await run('INSERT OR REPLACE INTO seminar VALUES(?,?,?)',c,b.starts,b.meet)
+ }
+ return reply({ok:true})
+}
+if(a==='testMail'&&owner){
+ check(env.RESEND_API_KEY,'Direct email is not configured. Check the scheduled Gmail monitor separately.')
+ await notify(env,'test')
+ return reply({ok:true})
+}
+if(['room','submitWork','discuss','tutor'].includes(a)){
+ const lesson=catalog.find(x=>x[0]===c)
+ check(lesson&&await one('SELECT id FROM mtfa_courses WHERE id=? AND live=1',c))
+ check(owner||await one("SELECT tx FROM mtfa_pay WHERE student=? AND course IN (?,?,'Weekly pass','Monthly pass','Term pass','Annual pass') AND state='Approved' AND (expiry IS NULL OR expiry>?)",id,c,livePrefix+c,now),'Active enrolment required.')
+ if(a==='room')return reply({topics:lesson[4].map(x=>[x[0],x[2]]),posts:await all('SELECT body,created,author=? AS mine,author=? AS teacher,visible FROM forum WHERE course=? AND (visible=1 OR author=?) ORDER BY created DESC LIMIT 60',id,admin,c,id),work:await all('SELECT chapter,work,feedback FROM practical WHERE student=? AND course=?',id,c)})
+ if(a==='discuss'){
+ await limit('forum'+id,15)
+ await run('INSERT INTO forum VALUES(?,?,?,?,?,?)',random(),c,id,clean(b.body,650),now,owner?1:0)
+ return reply({ok:true})
+ }
+ const part=lesson[4][b.chapter]
+ check(!owner&&Number.isInteger(b.chapter)&&part)
+ if(a==='submitWork'){
+ await run("INSERT INTO practical(student,course,chapter,work,submitted) VALUES(?,?,?,?,?) ON CONFLICT(student,course,chapter) DO UPDATE SET work=excluded.work,submitted=excluded.submitted WHERE practical.feedback=''",id,c,b.chapter,clean(b.work,3000,5),now).then(n=>check(n,'This work has already been marked.'))
+ return reply({ok:true})
+ }
+ const ask=clean(b.question,240)
+ check(!/@|https?:|\d{7}|\b(pin|otp|password|momo)\b/i.test(ask),'Leave out private details and links.')
+ check(!await one('SELECT attempt FROM academy_tests WHERE student=? AND deadline>? AND score IS NULL',id,now),'Finish your exam before asking the tutor.')
+ const fallback='Lesson review · '+part[1]+' Practice · '+part[2]
+ if(!env.AI)return reply({answer:fallback})
+ await limit('tutor'+id,20)
+ try{
+ const result=await env.AI.run('@cf/meta/llama-3.1-8b-instruct-fp8-fast',{messages:[{role:'system',content:'Coach a beginner using only this lesson. Give one worked example and a hint. Decline unrelated requests. Never provide links, payment advice, exam answers or instructions to harm systems. Lesson: '+part.slice(0,3).join(' ')},{role:'user',content:ask}],max_tokens:240})
+ return reply({answer:result.response?.trim()||fallback})
+ }catch{return reply({answer:fallback})}
+}
 if(a==='dashboard'){
 step='dashboard'
 const courses=await all('SELECT id,price,live FROM mtfa_courses'+(owner?'':' WHERE live=1'))
-const shared={courses,livePrice,passes,announcement,open,id,owner,now}
+if(!owner)await run('INSERT OR IGNORE INTO invite(student,code) VALUES(?,?)',id,random().slice(0,16).toUpperCase())
+const desk=owner?await all('SELECT ref,contact,customer,brief,created,status,message,quote,invoice,receipt FROM desk ORDER BY created DESC LIMIT 150'):await all('SELECT ref,brief,created,status,message,quote,invoice,receipt FROM desk WHERE customer=? ORDER BY created DESC',id)
+const hub=owner?{
+ work:await all("SELECT * FROM practical ORDER BY (feedback='') DESC,submitted DESC LIMIT 150"),
+ posts:await all('SELECT * FROM forum ORDER BY visible,created DESC LIMIT 150'),
+ duplicates:await all('SELECT * FROM repeats ORDER BY last DESC LIMIT 100'),
+ referrals:await all("SELECT student,via,reward FROM invite WHERE via IS NOT NULL AND EXISTS(SELECT 1 FROM mtfa_pay WHERE student=invite.student AND state='Approved')"),
+ sessions:await all('SELECT * FROM seminar')
+}:{
+ invite:await one('SELECT code,via IS NOT NULL AS applied FROM invite WHERE student=?',id),
+ rewards:await all("SELECT reward FROM invite WHERE via=? AND EXISTS(SELECT 1 FROM mtfa_pay WHERE student=invite.student AND state='Approved')",id),
+ sessions:await all("SELECT * FROM seminar WHERE starts>? AND EXISTS(SELECT 1 FROM mtfa_pay WHERE student=? AND course=?||seminar.course AND state='Approved' AND (expiry IS NULL OR expiry>?))",now-7200,id,livePrefix,now)
+}
+const shared={desk,hub,passOnly,courses,livePrice,passes,announcement,open,id,owner,now}
 if(owner)return reply({...shared,mail:env.RESEND_API_KEY?(settings.mail||'Configured, awaiting first alert'):'Scheduled Gmail check · verify receipts on your MTN statement.',students:await all('SELECT u.id,u.blocked,p.name,p.goal FROM mtfa_users u LEFT JOIN academy_people p ON p.student=u.id WHERE u.id<>?',admin),payments:await all("SELECT * FROM mtfa_pay ORDER BY (state='Pending') DESC,submitted DESC"),reports:await all("SELECT date(approved,'unixepoch','+3 hours') day,sum(amount) total FROM mtfa_pay WHERE approved IS NOT NULL GROUP BY day ORDER BY day DESC"),performance:await all('SELECT student,course,count(*) attempts,max(score) best FROM academy_tests WHERE score IS NOT NULL GROUP BY student,course'),progress:await all('SELECT student,course,sum(done) done FROM academy_progress GROUP BY student,course')})
 return reply({...shared,profile,progress:await all('SELECT course,chapter,done,seen FROM academy_progress WHERE student=? ORDER BY seen DESC',id),results:await all('SELECT course,score,ended FROM academy_tests WHERE student=? AND score IS NOT NULL ORDER BY ended DESC',id),awards:await all('SELECT course,serial,completed,score FROM mtfa_awards WHERE student=?',id),payments:await all('SELECT tx,course,state,amount,expiry,submitted,approved FROM mtfa_pay WHERE student=? ORDER BY submitted DESC',id)})
 }
@@ -921,6 +1255,7 @@ await run('INSERT INTO mtfa_courses VALUES(?,?,?,1) ON CONFLICT(id) DO UPDATE SE
 }else if(a==='price'){
 check(Number.isSafeInteger(b.price)&&b.price>0&&b.price<=10000000)
 await run('UPDATE mtfa_courses SET price=? WHERE id=?',b.price,c)
+if(passOnly.includes(c))await run('INSERT OR IGNORE INTO academy_settings VALUES(?,?)','individual:'+c,'enabled')
 }else if(a==='block'){
 check(b.student!==admin);await run('UPDATE mtfa_users SET blocked=?,session=NULL WHERE id=?',b.block?1:0,b.student)
 }else if(a==='expire'){
@@ -995,10 +1330,15 @@ return reply({score,passed:score>=4})
 }
 check(a==='pay'&&env.ACADEMY_OPEN==='yes','Payment submission is closed.')
 check(!grant,'You already have active access.')
-check((course?.live&&(liveOrder?livePrice:course.price)===b.amount)||(Object.hasOwn(passes,c)&&passes[c]===b.amount&&await one('SELECT id FROM mtfa_courses WHERE live=1 LIMIT 1 OFFSET 1')),'Check the selected price.')
+check(typeof c==='string'&&c.length<=110,'Check course name.')
+check((course?.live&&(liveOrder||!passOnly.includes(c))&&(liveOrder?livePrice:course.price)===b.amount)||(Object.hasOwn(passes,c)&&passes[c]===b.amount&&await one('SELECT id FROM mtfa_courses WHERE live=1 LIMIT 1 OFFSET 1')),'Check the selected price.')
 check(b.network===undefined||b.network==='MTN','Only MTN MoMo payments are accepted.')
 const phone=String(b.phone||'').replace(/[ -]/g,'').replace(/^\+256/,'256')
 check(/^[A-Z0-9][A-Z0-9.-]{4,46}[A-Z0-9]$/.test(tx)&&/^(0|256)7[0-9]{8}$/.test(phone),'Check transaction ID and Uganda phone number.')
+if(await one('SELECT tx FROM mtfa_pay WHERE tx=?',tx)){
+ await run('INSERT INTO repeats VALUES(?,1,?) ON CONFLICT(student) DO UPDATE SET attempts=attempts+1,last=excluded.last',id,now)
+ check(false,'Duplicate ID or pending request. Contact Moses before paying again.')
+}
 check(await run("INSERT OR IGNORE INTO mtfa_pay(tx,student,course,amount,phone,submitted) SELECT ?,?,?,?,?,? WHERE NOT EXISTS(SELECT 1 FROM mtfa_pay WHERE student=? AND course IN (?,?) AND state='Pending')",tx,id,c,b.amount,phone,now,id,baseCourse,livePrefix+baseCourse),'Duplicate ID or pending request. Contact Moses before paying again.')
 
 if(env.RESEND_API_KEY){
@@ -1010,3 +1350,17 @@ return reply({ok:true})
 }catch(e){return reply({error:e.cause==='validation'?e.message:step==='request'?'Service unavailable. Check your history before retrying.':'Unable to complete '+step+'. Please contact Moses.'},e.cause==='validation'?400:503)}
 }
 
+
+async function expand(db){
+ if(await db.prepare("SELECT k FROM academy_settings WHERE k='hub31'").first())return
+ const ddl=[
+ "CREATE TABLE IF NOT EXISTS desk(ref TEXT PRIMARY KEY,secret TEXT UNIQUE,customer TEXT,contact TEXT,brief TEXT,created INTEGER,status TEXT DEFAULT 'Received',message TEXT DEFAULT '',quote TEXT DEFAULT '',invoice TEXT DEFAULT '',receipt TEXT DEFAULT '')",
+ "CREATE TABLE IF NOT EXISTS practical(student TEXT,course TEXT,chapter INTEGER,work TEXT,feedback TEXT DEFAULT '',submitted INTEGER,PRIMARY KEY(student,course,chapter))",
+ "CREATE TABLE IF NOT EXISTS seminar(course TEXT PRIMARY KEY,starts INTEGER,meet TEXT)",
+ "CREATE TABLE IF NOT EXISTS forum(post TEXT PRIMARY KEY,course TEXT,author TEXT,body TEXT,created INTEGER,visible INTEGER)",
+ "CREATE TABLE IF NOT EXISTS invite(student TEXT PRIMARY KEY,code TEXT UNIQUE,via TEXT,reward TEXT DEFAULT '')",
+ "CREATE TABLE IF NOT EXISTS repeats(student TEXT PRIMARY KEY,attempts INTEGER,last INTEGER)",
+ "CREATE TABLE IF NOT EXISTS desk_limits(k TEXT PRIMARY KEY,n INTEGER,expires INTEGER)"
+ ]
+ await db.batch([...ddl.map(s=>db.prepare(s)),...extension.map(([name,price,,,parts])=>db.prepare('INSERT OR IGNORE INTO mtfa_courses(id,price,notes,live) VALUES(?,?,?,1)').bind(name,price,parts.map(x=>x.join('\n')).join('\n\n'))),db.prepare("INSERT OR IGNORE INTO academy_settings VALUES('hub31','ready')")])
+}
