@@ -21,7 +21,7 @@ let {courses,owner,payments,students,reports,id,open}=state
 let h='<button data-act="refresh">Refresh</button> <button data-act="logout">Sign out</button>'
 
 clearInterval(examTimer)
-h+=hubView()
+h+=campusView()+hubView()
 if(state.announcement)h+='<p class="msg">'+esc(state.announcement)+'</p>'
 if(owner){
 let count=payments.filter(p=>p.state==='Pending').length
@@ -40,7 +40,7 @@ h+='<details><summary>Announcements and pass prices</summary><form id="announce"
 }else{
 h+='<h2>My courses · '+esc(id)+'</h2>'
 const active=p=>p.state==='Approved'&&(!p.expiry||p.expiry>Date.now()/1000)
-const covered=c=>payments.some(p=>active(p)&&(p.course===c.id||p.course===livePrefix+c.id||/ pass$/i.test(p.course)))
+const covered=c=>state.campus.paidTeams.some(g=>g.course===c.id)||payments.some(p=>active(p)&&(p.course===c.id||p.course===livePrefix+c.id||/ pass$/i.test(p.course)))
 const pending=c=>payments.some(p=>p.state==='Pending'&&(p.course===c.id||p.course===livePrefix+c.id||/ pass$/i.test(p.course)))
 if(payments.some(p=>p.state==='Rejected'))h+='<article>One or more payment references were declined. Check Payment history and contact Moses to resolve the reference before paying again.</article>'
 if(payments.some(p=>p.state==='Pending'))h+='<article>Payment pending review. Please refresh later. Do not pay again.</article>'
@@ -53,9 +53,9 @@ h+='<div id="study"></div><article id="reader" hidden></article><div id="assessm
 if(courses.some(covered))h+='<p>Finish the four core chapters, then try the 10-minute exam. Pass with 4/5. Extra activities are optional.</p>'
 h+='<div class="cards">'
 for(let [i,c] of courses.entries())if(covered(c)){
-const taught=payments.some(p=>active(p)&&p.course===livePrefix+c.id)
+const taught=state.campus.paidTeams.some(g=>g.course===c.id)||payments.some(p=>active(p)&&p.course===livePrefix+c.id)
 const rows=state.progress.filter(r=>r.course===c.id),done=rows.filter(r=>r.done).map(r=>r.chapter),next=rows.find(r=>!r.done)?.chapter??[0,1,2,3].find(n=>!done.includes(n))??0
-h+='<article><small>'+done.length*25+'% COMPLETE · '+(4-done.length)+' LEFT</small><h3>'+esc(c.id)+'</h3><progress max="4" value="'+done.length+'"></progress><p>Completed chapters · '+(done.map(n=>n+1).sort().join(', ')||'None yet')+'</p>'+chapterButton(i,next,done.length===4?'Review':rows.length?'Continue':'Start learning')+'<button data-act="read" data-i="'+i+'">Notes</button><button data-act="room" data-i="'+i+'">Tutor, work & discussion</button><button data-act="exam" data-i="'+i+'">Exam</button><p><a href="https://wa.me/256708262179?text='+encodeURIComponent(taught?'Hello Moses, my live online course was approved for '+c.id+'. Can we arrange our lessons?':'Hello Moses, I am interested in studying '+c.id+' live online for UGX 200,000. Can we confirm the schedule?')+'">'+(taught?'Schedule my approved live lessons':'Ask about live teaching · UGX 200,000')+'</a></p></article>'
+h+='<article><small>'+done.length*25+'% COMPLETE · '+(4-done.length)+' LEFT</small><h3>'+esc(c.id)+'</h3><progress max="4" value="'+done.length+'"></progress><p>Completed chapters · '+(done.map(n=>n+1).sort().join(', ')||'None yet')+'</p>'+chapterButton(i,next,done.length===4?'Review':rows.length?'Continue':'Start learning')+'<button data-act="read" data-i="'+i+'">Notes</button><button data-act="notesPDF" data-i="'+i+'">Personal PDF</button><button data-act="room" data-i="'+i+'">Tutor, work & discussion</button><button data-act="exam" data-i="'+i+'">Exam</button><p><a href="https://wa.me/256708262179?text='+encodeURIComponent(taught?'Hello Moses, my live online course was approved for '+c.id+'. Can we arrange our lessons?':'Hello Moses, I am interested in studying '+c.id+' live online for UGX 200,000. Can we confirm the schedule?')+'">'+(taught?'Schedule my approved live lessons':'Ask about live teaching · UGX 200,000')+'</a></p></article>'
 }
 h+='</div>'
 if(state.results.length||state.awards.length)h+='<h3>My results and certificates</h3>'+state.awards.map(x=>'<button data-act="certificate" data-i="'+courses.findIndex(c=>c.id===x.course)+'">'+esc(x.course)+' · Certificate</button>').join('')+'<details><summary>Exam history</summary>'+state.results.map(x=>'<p>'+esc(x.course)+' · '+x.score+'/5 · '+date(x.ended)+'</p>').join('')+'</details>'
@@ -64,10 +64,10 @@ if(open&&courses.length){
 
 let items=[...courses.filter(x=>!state.passOnly.includes(x.id)),...Object.entries(state.passes).map(([id,price])=>({id,price}))]
 items=items.filter(c=>!covered(c)&&!pending(c))
-const liveItems=courses.filter(c=>!payments.some(p=>(p.course===livePrefix+c.id&&(active(p)||p.state==='Pending'))||(p.course===c.id&&p.state==='Pending'))).map(c=>({id:livePrefix+c.id,price:state.livePrice}))
-items=[...liveItems,...items]
+const liveItems=courses.filter(c=>!state.campus.paidTeams.some(g=>g.course===c.id)&&!payments.some(p=>(p.course===livePrefix+c.id&&(active(p)||p.state==='Pending'))||(p.course===c.id&&p.state==='Pending'))).map(c=>({id:livePrefix+c.id,price:state.livePrice}))
+items=[...state.campus.teams.filter(g=>!payments.some(p=>p.course===g.code&&['Pending','Approved'].includes(p.state))).map(g=>({id:g.code,price:g.amount})),...liveItems,...items]
 if(selected&&!items.some(c=>c.id===selected))h+='<p class="msg">This option is unavailable or already covered. Check your payment history before sending money.</p>'
-if(items.length)h+='<form id="pay"><h3>1. Choose a course or pass</h3><label>Choose your course or available pass <select required name="course"><option value="">Select before paying</option>'+items.map(c=>'<option '+(c.id===selected?'selected ':'')+'data-price="'+c.price+'" value="'+esc(c.id)+'">'+(c.id.startsWith(livePrefix)||/ pass$/i.test(c.id)?'':'Self-study · ')+esc(c.id)+' · '+money(c.price)+'</option>').join('')+'</select></label><p>'+(courses.length>1?'Passes cover self-study only and last 7 days, 30 days, 3 months or 12 months from approval.':'A single course purchase has no scheduled expiry.')+' Check your history before paying.</p><h3>2. Pay by MTN MoMo</h3><input type="hidden" name="network" value="MTN"><p id="instructions" role="status"></p><p>Verify the recipient name before confirming. Never share a PIN or one-time code.</p><h3>3. Submit your payment reference</h3><label>Reference from your confirmation SMS <input name="tx" required minlength="6" maxlength="48" autocomplete="off"></label><label>Phone used to pay <input name="phone" type="tel" required placeholder="07XXXXXXXX"></label><label>Amount paid in UGX <input name="amount" type="number" required min="1"></label><p>These details are stored for manual payment verification. Moses will check the payment before granting access.</p><button>Submit for approval</button></form>'
+if(items.length)h+='<form id="pay"><h3>1. Choose a course or pass</h3><label>Choose your course or available pass <select required name="course"><option value="">Select before paying</option>'+items.map(c=>'<option '+(c.id===selected?'selected ':'')+'data-price="'+c.price+'" value="'+esc(c.id)+'">'+(c.id.startsWith(livePrefix)||c.id.startsWith("Group ")||/ pass$/i.test(c.id)?'':'Self-study · ')+esc(c.id)+' · '+money(c.price)+'</option>').join('')+'</select></label><p>'+(courses.length>1?'Passes cover self-study only and last 7 days, 30 days, 3 months or 12 months from approval.':'A single course purchase has no scheduled expiry.')+' Check your history before paying.</p><h3>2. Pay by MTN MoMo</h3><input type="hidden" name="network" value="MTN"><p id="instructions" role="status"></p><p>Verify the recipient name before confirming. Never share a PIN or one-time code.</p><h3>3. Submit your payment reference</h3><label>Reference from your confirmation SMS <input name="tx" required minlength="6" maxlength="48" autocomplete="off"></label><label>Phone used to pay <input name="phone" type="tel" required placeholder="07XXXXXXXX"></label><label>Amount paid in UGX <input name="amount" type="number" required min="1"></label><p>These details are stored for manual payment verification. Moses will check the payment before granting access.</p><button>Submit for approval</button></form>'
 }else h+='<p>Payments closed. Do not send money.</p>'
 h+='<h3>Payment history</h3>'
 }
@@ -96,7 +96,7 @@ if(pay){
 const update=()=>{
 const price=pay.elements.course.selectedOptions[0]?.dataset.price
 const title=pay.elements.course.value
-const guidance=title.startsWith(livePrefix)?'<b>Live online with Moses · '+esc(title.slice(livePrefix.length))+'</b><br>Includes course materials. <a target="_blank" rel="noopener" href="https://wa.me/256708262179?text='+encodeURIComponent('Hello Moses, please confirm the schedule for '+title+' at UGX 200,000 before I pay.')+'">Confirm your schedule on WhatsApp</a> before paying.<br>':'Self-study only. Live teaching is separate.<br>'
+const guidance=title.startsWith('Group ')?'Institution payment · confirm the group total with Moses before paying.<br>':title.startsWith(livePrefix)?'<b>Live online with Moses · '+esc(title.slice(livePrefix.length))+'</b><br>Includes course materials. <a target="_blank" rel="noopener" href="https://wa.me/256708262179?text='+encodeURIComponent('Hello Moses, please confirm the schedule for '+title+' at UGX 200,000 before I pay.')+'">Confirm your schedule on WhatsApp</a> before paying.<br>':'Self-study only. Live teaching is separate.<br>'
 pay.querySelector('#instructions').innerHTML=!price?'Choose your course first.':guidance+'Pay '+money(price)+' to MTN MoMo merchant code <strong>551052</strong>.'
 }
 pay.onchange=update;update()
@@ -105,7 +105,7 @@ pay.onchange=update;update()
 async function handle(fn){
 statusLine.textContent=''
 try{await fn()}catch(e){statusLine.textContent=e.message;statusLine.scrollIntoView()}}
-root.onchange=e=>{if(e.target.id==='lite')localStorage.setItem('lite',e.target.checked?'yes':'no');if(e.target.type==='file'&&e.target.files.length)handle(async()=>{root.querySelector('#publish textarea').value=await e.target.files[0].text()})}
+root.onchange=e=>{if(e.target.id==='lite')localStorage.setItem('lite',e.target.checked?'yes':'no');if(e.target.type==='file'&&e.target.closest('#publish')&&e.target.files.length)handle(async()=>{root.querySelector('#publish textarea').value=await e.target.files[0].text()})}
 root.onsubmit=e=>{e.preventDefault();handle(async()=>{
 const f=e.target,b=Object.fromEntries(new FormData(f)),formName=f.getAttribute('id'),a=formName==='login'?(e.submitter?.value||'login'):formName
 if(!['office','login','register','pay','publish','announce','profile'].includes(a))throw Error('Choose a valid action.')
@@ -128,6 +128,35 @@ if(act==='document'){
 if(act==='logout'){await api(act);state=null;clearInterval(examTimer);login();return}
 if(act==='refresh')return dashboard()
 const c=state.courses[i],s=state.students?.[i],p=state.payments[i]
+const campus=state.campus,team=campus.teams[i]
+const group=team?campus.roster.filter(x=>x.team===team.code):[]
+if(act==='teamAwards')return printGroup(group)
+if(act==='teamReport')return CampusFiles.workbook([['Roster ID','Account','Course','Chapters of 4','Pass score','Certificate'],...group.map(x=>[x.label,x.student,x.course,x.done||0,x.score,x.serial])],team.code)
+if(act==='deskReport'&&state.owner)return CampusFiles.workbook([['Reference','Received EAT','Account','Stage','Request','Progress'],...state.desk.map(x=>[x.ref,date(x.created),x.customer,x.status,x.brief,x.message])],'Service-requests')
+if(act==='report'&&state.owner)return CampusFiles.workbook([['MTN ID','Account','Course or group','UGX','State','Submitted EAT','Approved EAT','Expires EAT','Payer phone'],...state.payments.map(x=>[x.tx,x.student,x.course,x.amount,x.state,date(x.submitted),date(x.approved),date(x.expiry),x.phone])],'MTN-reconciliation')
+if(act==='exportRecords'&&state.owner){
+ const res=await api('exportRecords')
+ return CampusFiles.save(JSON.stringify(res.data),'Private-office-records.json','application/json')
+}
+if(act==='reportPDF'&&state.owner){
+ const approved=state.payments.filter(p=>p.state==='Approved')
+ const rows=[['Accounts',state.students.length+' accounts / '+campus.completed.learners+' learners passed / '+campus.completed.certificates+' certificates'],['Payments',approved.length+' approved / '+state.payments.filter(p=>p.state==='Pending').length+' pending / '+state.payments.filter(p=>p.state==='Rejected').length+' rejected'],['Enquiries',campus.requests.total+' requests / '+campus.requests.contacts+' distinct contact entries'],['Approved Academy payments by day',state.reports.map(r=>r.day+'   '+money(r.total)).join('\n')]]
+ return CampusFiles.pdf('Academy office report',date(state.now)+' EAT',rows,'Private office copy','Office-report')
+}
+if(act==='notesPDF'&&!state.owner){
+ const v=await api('read',{course:c.id}),name=state.profile?.name||state.id
+ const sections=v.chapters.map(([title,note,work,q],j)=>[(j+1)+' / '+title,note+'\n'+v.guides[j]+'\nPractice   '+work+'\nReview   '+q])
+ sections.push(['Worked example',v.example.join('\n')],['Course reading',v.notes])
+ return CampusFiles.pdf(c.id,'Personal copy for '+name+' / '+state.id,sections,'MosesTechFix Academy   /   '+state.id+'   /   Personal study only','Academy-'+c.id)
+}
+if(act==='idCard'&&!state.owner){
+ const box=root.querySelector('#assessment')
+ if(!state.profile?.name)throw Error('Save your name under My profile first.')
+ const enrolled=campus.paidTeams.length||state.payments.some(p=>p.state==='Approved'&&(!p.expiry||p.expiry>state.now)&&!p.course.startsWith('Group '))
+ if(!enrolled)throw Error('An active enrolment is required for a student card.')
+ box.innerHTML='<article id="award" class="mtID"><img src="/assets/techfix.png" width="88" alt="MosesTechFix"><strong> ACADEMY / STUDENT</strong><p>'+(campus.extra.picture?'<img width="92" alt="Student" src="'+esc(campus.extra.picture)+'">':'')+'</p><h2>'+esc(state.profile.name)+'</h2><p>'+esc(state.id)+' · '+date(state.now)+' EAT</p><small>Learning account only · self-reported details · no proof of legal identity</small></article>'+cb('print','Print or save card')
+ box.scrollIntoView();return
+}
 if(act==='pass'){let n=prompt('New pass price in UGX');if(n){await api('price',{course:e.target.dataset.name,price:Number(n)});await dashboard()}return}
 if(act==='edit'){
 const f=root.querySelector('#publish'),v=await api('material',{course:c.id})
@@ -139,7 +168,8 @@ if(done){await dashboard();statusLine.textContent='Chapter '+(chapter+1)+' saved
 const box=root.querySelector('#study'),[title,note,task,q]=v.lesson
 const diagram='<figure class="diagram"><figcaption>Worked example · '+esc(c.id)+'</figcaption><ol>'+v.example.slice(0,4).map((x,n)=>'<li><b>0'+(n+1)+'</b>'+esc(x)+'</li>').join('')+'</ol><p>'+esc(v.example[4])+'</p></figure>'
 const video=(key,name)=>!key?'':'<p><a href="https://www.youtube.com/watch?v='+key+'" target="_blank" rel="noopener">YouTube · '+esc(name)+'</a> '+(localStorage.getItem('lite')==='yes'?'':'<button data-act="play" data-key="'+key+'">Load video</button>')+'</p>'
-box.innerHTML='<article><small>MOSESTECHFIX ACADEMY · '+esc(state.id)+' · '+esc(c.id)+'</small><div class="steps">'+v.outline.map((x,j)=>chapterButton(i,j,(j+1)+' · '+x,j===chapter?'current':'')).join('')+'</div><h2>'+esc(title)+'</h2><p>'+esc(note)+'</p>'+diagram+'<h3>Practical assignment</h3><p>'+esc(task)+'</p><details><summary>Review · '+esc(q)+'</summary><p><b>'+esc(title)+'</b> · '+esc(note)+'</p></details>'+video(v.video,'Course tutorial')+v.workshop.map(([app,key,name,work,check],j)=>'<details><summary>'+app+' · '+esc(name)+'</summary>'+video(key,name)+'<p>'+esc(work)+'</p><b>Check</b><p>'+esc(check)+'</p></details>').join('')+(v.workshop.length?'<p>Final project · Present your invitation, budget, slides and feedback summary in a two-minute workshop briefing.</p>':'')+'<p class="msg">Licensed to '+esc(state.id)+' · This view closes in up to 15 minutes. Reopen the chapter to continue.</p><button data-act="chapter" data-end="1" data-i="'+i+'" data-n="'+chapter+'">Mark complete</button></article>'
+box.innerHTML='<article><small>MOSESTECHFIX ACADEMY · '+esc(state.id)+' · '+esc(c.id)+'</small><div class="steps">'+v.outline.map((x,j)=>chapterButton(i,j,(j+1)+' · '+x,j===chapter?'current':'')).join('')+'</div><h2>'+esc(title)+'</h2><p>'+esc(note)+'</p>'+(state.campus.extra.language==='lg'?'<p lang="lg"><strong>Mu Luganda</strong> · '+esc(v.guide)+'</p>':'')+(v.clip?video(v.clip,'Chapter recording'):'')+'<div id="studioLesson"></div>'+diagram+'<h3>Practical assignment</h3><p>'+esc(task)+'</p><details><summary>Review · '+esc(q)+'</summary><p><b>'+esc(title)+'</b> · '+esc(note)+'</p></details>'+video(v.video,'Course tutorial')+v.workshop.map(([app,key,name,work,check],j)=>'<details><summary>'+app+' · '+esc(name)+'</summary>'+video(key,name)+'<p>'+esc(work)+'</p><b>Check</b><p>'+esc(check)+'</p></details>').join('')+(v.workshop.length?'<p>Final project · Present your invitation, budget, slides and feedback summary in a two-minute workshop briefing.</p>':'')+'<p class="msg">Licensed to '+esc(state.id)+' · This view closes in up to 15 minutes. Reopen the chapter to continue.</p><button data-act="chapter" data-end="1" data-i="'+i+'" data-n="'+chapter+'">Mark complete</button></article>'
+if(typeof chapterVideo==='function')chapterVideo(box.querySelector('#studioLesson'),title,note,task,q,state.campus.extra.language==='lg'?v.guide:'')
 box.scrollIntoView();clearTimeout(box.timer);box.timer=setTimeout(()=>box.replaceChildren(),Math.max(0,v.until-v.now)*1000);return}
 if(act==='play'){
 const frame=document.createElement('iframe');frame.src='https://www.youtube-nocookie.com/embed/'+e.target.dataset.key;frame.allowFullscreen=true;frame.title='Course tutorial';e.target.replaceWith(frame);return}
@@ -156,7 +186,7 @@ const qr=new window.AcademyQR(0,1);qr.addData(url);qr.make()
 let path=''
 qr.modules.forEach((line,y)=>line.forEach((filled,x)=>{if(filled)path+='M'+(x+4)+' '+(y+4)+'h1v1h-1z'}))
 const size=qr.modules.length+8
-box.innerHTML='<article id="award" class="diploma"><img src="/assets/techfix.png" width="110" alt="MosesTechFix"><small>MOSESTECHFIX ACADEMY</small><h2>Certificate of completion</h2><p>This certifies that</p><h2>'+esc(v.name)+'</h2><p>completed the self-study course</p><h3>'+esc(v.course)+'</h3><p>Result · '+v.score+'/5 &nbsp; | &nbsp; '+date(v.completed)+' EAT</p><a href="'+url+'"><svg width="148" height="148" viewBox="0 0 '+size+' '+size+'" shape-rendering="crispEdges" aria-label="Verify certificate"><rect width="100%" height="100%" fill="white"/><path d="'+path+'" fill="black"/></svg><br>Verify '+esc(v.serial)+'</a><p>Self-study completion only. No government accreditation or identity verification.</p></article><button data-act="print">Print or save PDF</button>'
+box.innerHTML='<article id="award" class="diploma"><img src="/assets/techfix.png" width="110" alt="MosesTechFix"><small>MOSESTECHFIX ACADEMY</small><h2>Certificate of completion</h2><p>This certifies that</p><h2>'+esc(v.name)+'</h2><p>completed the self-study course</p><h3>'+esc(v.course)+'</h3><p>Result · '+v.score+'/5 &nbsp; | &nbsp; '+date(v.completed)+' EAT</p><a href="'+url+'"><svg width="148" height="148" viewBox="0 0 '+size+' '+size+'" shape-rendering="crispEdges" aria-label="Verify certificate"><rect width="100%" height="100%" fill="white"/><path d="'+path+'" fill="black"/></svg><br>Verify '+esc(v.serial)+'</a>'+signature()+'<p>Self-study completion only. No government accreditation or identity verification.</p></article><button data-act="print">Print or save PDF</button>'
 box.scrollIntoView();return}
 if(act==='print'){window.print();return}
 if(act==='exam'){
@@ -189,6 +219,79 @@ const field=(label,name,value='',max=1500)=>'<label>'+esc(label)+'<textarea name
 const formHub=(action,label,inputs='',extra='')=>'<form data-hub="'+action+'" '+extra+'>'+inputs+'<button>'+esc(label)+'</button></form>'
 const item=(name,v)=>'<input type="hidden" name="'+name+'" value="'+esc(v)+'">'
 const choice=(label,name,values)=>'<label>'+label+'<select name="'+name+'">'+values.map(([v,t])=>'<option value="'+esc(v)+'">'+esc(t)+'</option>').join('')+'</select></label>'
+const cb=(act,label,i='')=>'<button type="button" data-act="'+act+'" data-i="'+i+'">'+esc(label)+'</button>'
+const inp=(label,name,type='text',more='')=>'<label>'+label+'<input name="'+name+'" type="'+type+'" required '+more+'></label>'
+const cname=(name='course')=>choice('Course',name,state.courses.map(x=>[x.id,x.id]))
+const signature=()=>state.campus.signer?'<p>Authorised electronic signature<br><strong style="font:italic 23px Georgia">'+esc(state.campus.signer)+'</strong></p>':''
+function jobsOffice(d){
+ const decisions=(ref,choices,action)=>formHub(action,'Save decision',item('ref',ref)+choice('Review','decision',choices.map(x=>[x,x]))+(action==='moderateJob'?'<label><input name="checked" type="checkbox" value="yes"> I independently confirmed the employer, authority to advertise, application contact, location, conditions and no applicant fees.</label>':''))
+ const jobs=d.jobs.map(j=>panel(j.status+' · '+j.role+' · '+j.company,
+ '<p>'+esc(j.ref)+' · '+esc(j.area)+' · '+esc(j.category)+' · '+esc(j.kind)+' · '+esc(j.pay)+' · closes '+esc(j.closes)+'</p><p class="lines">'+esc(j.details)+'</p><p>Public application contact · '+esc(j.apply)+'</p><p>Private employer contact · '+esc(j.contact)+'</p>'+decisions(j.ref,j.status==='Open'?['Closed','Rejected']:['Rejected','Open','Closed'],'moderateJob'))).join('')
+ const feedback=d.outcomes.map(x=>panel(x.status+' · '+x.result+' · '+x.ref,'<p>'+esc(x.vacancy)+'</p><p>'+esc(x.body)+'</p>'+(x.share?'<p>Permission granted. Publish only if free of personal details.</p>':'<b>Private feedback</b>')+decisions(x.ref,x.share?['Reviewed','Public']:['Reviewed'],'moderateStory'))).join('')
+ return panel('Uganda Jobs · '+d.jobs.filter(j=>j.status==='Pending').length+' vacancies and '+d.outcomes.filter(x=>x.status==='Pending').length+' messages to review','<a href="/jobs">View jobs board</a><p>Use an independent business contact to check each opening. Close filled or suspicious listings. Dates are in Uganda time. Feedback and hiring claims are self-reported.</p><h3>Reports & outcomes</h3>'+feedback+'<h3>Vacancies</h3>'+jobs)
+}
+
+function campusView(){
+ const {owner,campus:d,payments,students,now,profile,id}=state
+ let h=''
+ const groupRows=g=>d.roster.filter(x=>x.team===g.code)
+ const preview=rows=>rows.map(x=>'<p>'+esc(x.label)+' · '+esc(x.student||'Invitation pending')+' · '+(x.done||0)+'/4 · '+(x.serial?'Passed':'No certificate')+'</p>'+(!owner&&!x.student?formHub('releaseSeat','Clear unused invitation',item('team',x.team)+item('label',x.label)):'')).join('')
+ const institutions=d.teams.map((g,i)=>panel(g.title+' · '+g.course,
+ '<p>'+esc(g.code)+' · '+esc(g.manager)+' · '+groupRows(g).length+'/'+g.seats+' seats · '+money(g.amount)+'</p>'+
+ (owner?'':formHub('bulk','Generate enrolment codes',item('team',g.code)+'<p>Enter one roster number per line. Use codes instead of names. Each learner registers separately, then links their account. Codes expire in 14 days. Keep the downloaded file private.</p>'+field('Roster numbers','labels','',4000)))+
+ cb('teamReport','Download progress (Excel)',i)+cb('teamAwards','Print earned certificates',i)+preview(groupRows(g)))).join('')
+ const attendance=d.roll.map(x=>'<p>'+date(x.starts)+' · '+esc(x.course)+' · '+esc(x.student)+' · '+esc(x.mark)+'</p>').join('')
+ const sessions=d.classes.map(x=>'<p><strong>'+esc(x.course)+'</strong> · '+date(x.starts)+' EAT · <a href="'+esc(x.meet)+'" target="_blank" rel="noreferrer">Join Meet</a></p>'+(owner?(x.starts>now?formHub('classCancel','Cancel class',item('course',x.course)+item('epoch',x.starts)):formHub('attendance','Record attendance',item('course',x.course)+item('epoch',x.starts)+inp('Learner ID','student')+choice('Attendance','mark',['Present','Late','Absent','Excused'].map(x=>[x,x])))):'')).join('')
+ if(owner){
+ const today=new Date((now+10800)*1000).toISOString().slice(0,10)
+ const annual=state.reports.filter(x=>x.day.startsWith(today.slice(0,4))).reduce((v,x)=>v+x.total,0)
+ h+='<h2>Office overview</h2><div class="cards"><article>Approved Academy income · '+today.slice(0,4)+'<h3>'+money(annual)+'</h3>'+cb('report','Reconcile payments · Excel')+cb('reportPDF','Office report · PDF')+'</article><article><strong>'+students.length+' accounts · '+d.completed.learners+' learners passed</strong><p>'+d.completed.certificates+' certificates · '+payments.filter(p=>p.state==='Approved').length+' approved payments</p></article><article><strong>'+d.requests.total+' enquiries</strong><p>'+(d.requests.recent||0)+' in seven days · '+(d.requests.total-d.requests.contacts)+' repeat-contact requests</p>'+cb('deskReport','Service activity · Excel')+'</article></div>'
+ h+=jobsOffice(d)
+ h+=panel('Institutions · '+d.teams.length,formHub('team','Set up group',inp('Institution','title')+inp('Existing manager account ID','manager')+cname()+inp('Live seats at UGX 200,000 each','seats','number','min="1" max="100"')+'<p>Confirm the account and seat count with the institution first. One MTN reference covers the group. Only office approval activates access.</p>')+institutions)
+ h+=panel('Email delivery · '+(d.direct?'provider configured':'direct provider missing'),'<p>Accepted means the provider received a request. Check status for a delivery update. The hourly Gmail monitor is separate.</p>'+d.deliveries.map(x=>'<p>'+date(x.sent)+' · '+esc(x.student)+' · '+esc(x.kind)+' · '+esc(x.status)+'</p>'+(x.status!=='Provider missing'?formHub('delivery','Check provider',item('event',x.event)):'')).join(''))
+ h+=panel('Certificates & recorded lessons',formHub('signer','Save electronic signature',field('Authorised signer name · leave empty to remove','signer',d.signer,60)+'<p>Enter only a name you are authorised to sign with. It appears on all printed certificates.</p>')+formHub('recording','Save video',cname()+choice('Chapter','chapter',[0,1,2,3].map(i=>[i,i+1]))+'<label>YouTube ID · clear to remove<input name="video" maxlength="11"></label>')+d.videos.map(x=>'<p>'+esc(x.course)+' · '+(x.chapter+1)+' · '+esc(x.video)+'</p>').join(''))
+ h+=panel('Website activity & reviews','<p>Page views by Uganda date, excluding browsers that opt out. Repeat visits count.</p>'+d.activity.map(x=>'<p>'+esc(x.day)+' · '+x.views+'</p>').join('')+'<a href="https://search.google.com/search-console" target="_blank" rel="noreferrer">Open Google Search Console</a>'+d.reviews.map(x=>formHub('publishReview',x.approved?'Hide review':'Publish anonymously',item('student',x.student)+item('approve',x.approved?'no':'yes')+'<p>'+esc(x.comment)+'</p>')).join(''))
+ h+=panel('Backup & recovery','<p>Keep exports private. Store an encrypted copy offline. Snapshots keep the latest three copies in this database. Recovery only fills missing attendance, assignments, progress and video mappings. It leaves payments and account access unchanged.</p>'+cb('exportRecords','Export office data · JSON')+formHub('snapshot','Save classroom snapshot')+d.archives.map(x=>formHub('recover','Recover missing rows',item('created',x.created)+inp(date(x.created)+' · type RESTORE MISSING','confirm'))).join('')+'<a href="https://developers.cloudflare.com/d1/reference/time-travel/" target="_blank" rel="noreferrer">Full database recovery with D1 Time Travel</a>')
+ }else{
+ const e=d.extra,lg=e.language==='lg'
+ h+=panel(lg?'Ebikwata ku nze · My ID':'Student ID, language & email',
+ formHub('preferences','Save language',choice('Chapter study guides','language',lg?[['lg','Luganda'],['en','English']]:[['en','English'],['lg','Luganda']]))+
+ '<p>Save your name in My profile. Use a clear portrait with permission. Academy ID cards are for learning records only.</p>'+
+ formHub('portrait','Save photo','<label>Portrait<input type="file" required accept="image/jpeg,image/png,image/webp" name="photo"></label>')+(e.picture?formHub('portrait','Remove portrait'):'')+cb('idCard','Show printable student card')+
+ (e.verified?'<p>Confirmed · '+esc(e.email)+'</p>':(d.direct?formHub('emailStart','Send verification code',inp('Email for results, approvals and pass reminders','email','email')+'<p>By verifying, you opt in to Academy email updates.</p>')+(e.email?formHub('emailConfirm','Verify',inp('Six-digit code','code')):''):'<p>Student email delivery is unavailable. Check results and receipts in your account.</p>'))+(e.email?formHub('emailOff','Remove address and stop emails'):''))
+ h+=panel('School & company learning',institutions+d.membership.map(g=>formHub('leaveTeam','Leave group',item('team',g.code)+'<p>'+esc(g.title)+' · '+esc(g.course)+' · '+(d.paidTeams.some(t=>t.code===g.code)?'Access approved':'Awaiting group payment approval')+'</p>')).join('')+formHub('previewSeat','Review invitation',inp('Private enrolment code','token'))+'<div id="seatPreview"></div>',!!institutions)
+ h+=panel('Share your experience',formHub('review','Submit for moderation',field('How did the service or course help? Omit personal details.','comment',d.reviews[0]?.comment||'',400)+'<label><input type="checkbox" required name="consent" value="yes"> I agree to public display without my name after review.</label>')+(d.reviews.length?formHub('withdraw','Withdraw review'):''))
+ h+=payments.filter(p=>p.state==='Approved'&&p.expiry>now&&p.expiry-now<604800).map(p=>'<p class="msg">'+esc(p.course)+' expires '+date(p.expiry)+' EAT. No automatic renewal.</p>').join('')
+ }
+ return h+panel('Weekly timetable & attendance · EAT', (owner?formHub('classAdd','Add class',cname()+inp('Uganda date and time','starts','datetime-local')+inp('Google Meet URL','meet','url')+'<a href="https://meet.google.com" target="_blank" rel="noreferrer">Create meeting</a>'):'')+(sessions||'<p>No scheduled classes yet.</p>')+attendance,!!sessions&&!owner)
+}
+function printGroup(rows){
+ const certs=rows.filter(x=>x.serial)
+ if(!certs.length)throw Error('No completed certificates yet.')
+ const page=window.open('','_blank')
+ if(!page)throw Error('Allow the print window for this site.')
+ const doc=page.document
+ doc.title='Academy certificates'
+ doc.body.innerHTML='<style>article{padding:36px;text-align:center;border:5px double #10506c;font:18px Georgia;margin-bottom:20px;break-after:page}article:last-child{break-after:auto}img{width:100px}table{margin:auto} @media print{button{display:none}}</style><button>Print or save PDF</button>'+certs.map(x=>'<article><img src="/assets/techfix.png" alt="MosesTechFix"><h2>MosesTechFix Academy</h2><h1>Certificate of completion</h1><h2>'+esc(x.name||x.student)+'</h2><p>'+esc(x.course)+' · '+x.score+'/5</p><p>'+date(x.completed)+' EAT</p>'+signature()+'<div class="code"></div><p>'+esc(x.serial)+'</p><small>Self-study completion only. No government accreditation or identity verification.</small></article>').join('')
+ doc.querySelector('button').onclick=()=>page.print()
+ doc.querySelectorAll('.code').forEach((el,i)=>{
+ const qr=new window.AcademyQR(0,1);qr.addData('https://mosestechfixsolution.com/academy-office?verify='+encodeURIComponent(certs[i].serial));qr.make()
+ let path=''
+ qr.modules.forEach((line,y)=>line.forEach((v,x)=>{if(v)path+='M'+(x+4)+' '+(y+4)+'h1v1h-1z'}))
+ el.innerHTML='<svg width="150" height="150" viewBox="0 0 '+(qr.modules.length+8)+' '+(qr.modules.length+8)+'"><path d="'+path+'"/></svg>'
+ })
+}
+async function portrait(f){
+ const file=f.querySelector('[type=file]')?.files[0]
+ if(!file)return ''
+ if(file.size>6000000||!['image/jpeg','image/png','image/webp'].includes(file.type))throw Error('Choose a JPEG, PNG or WebP photo under 6 MB.')
+ const bitmap=await createImageBitmap(file),side=Math.min(bitmap.width,bitmap.height)
+ const canvas=document.createElement('canvas');canvas.width=canvas.height=200
+ canvas.getContext('2d').drawImage(bitmap,(bitmap.width-side)/2,(bitmap.height-side)/2,side,side,0,0,200,200)
+ bitmap.close()
+ return canvas.toDataURL('image/jpeg',0.75)
+}
+
 function hubView(){
  const {owner,desk,hub,courses,payments,students,now}=state
  let h=''
@@ -198,8 +301,6 @@ function hubView(){
  '<p class="lines">'+esc(j.message)+'</p>'+['quote','invoice','receipt'].filter(k=>j[k]).map(k=>'<button data-act="document" data-i="'+i+'" data-kind="'+k+'">Download '+k+'</button>').join('')))).join('')
  h+=panel((owner?'Service requests & bookings':'My service requests')+' · '+desk.length,
  '<a href="/appointments">Request a quote or repair</a>'+(owner?'<p>Latest 150 requests. Confirm the contact and agreed scope before sending documents.</p>':formHub('claim','Link request','<label>Private tracking code<input required autocomplete="off" maxlength="48" name="secret"></label>'))+jobs,desk.length>0)
- const sessions=hub.sessions.map(x=>'<p><strong>'+esc(x.course)+'</strong> · '+date(x.starts)+' EAT <a href="'+esc(x.meet)+'" target="_blank" rel="noreferrer">Join Google Meet</a></p>'+(owner?formHub('schedule','Cancel session',item('course',x.course)+item('cancel','yes')):'')).join('')
- if(sessions||owner)h+=panel('Live classroom · Uganda time',sessions+(owner?formHub('schedule','Save next class',choice('Course','course',courses.map(x=>[x.id,x.id]))+'<label>Starts in Uganda<input type="datetime-local" name="starts" required></label><label>Google Meet link<input type="url" name="meet" required placeholder="https://meet.google.com/abc-defg-hij"></label><p><a href="https://meet.google.com/" target="_blank" rel="noreferrer">Create a meeting</a> and paste its link. Saving replaces the next session for this course.</p>'):''),!!sessions)
  if(!owner){
  const due=courses.filter(c=>{
  const rows=state.progress.filter(x=>x.course===c.id)
@@ -234,14 +335,25 @@ root.addEventListener('submit',e=>{
  if(!action)return
  e.preventDefault();e.stopImmediatePropagation()
  const data=Object.fromEntries(new FormData(f))
- for(const key of ['chapter','submitted'])if(key in data)data[key]=Number(data[key])
- if(data.starts)data.starts=Date.parse(data.starts+':00+03:00')/1000
+ for(const key of ['chapter','submitted','seats'])if(key in data)data[key]=Number(data[key])
+ if(data.epoch)data.starts=Number(data.epoch)
+ else if(data.starts)data.starts=Date.parse(data.starts+':00+03:00')/1000
  if(action==='moderate')data.publish=data.publish==='yes'
  const button=f.querySelector('button')
  if(button.disabled)return
  button.disabled=true
  handle(async()=>{
+ if(action==='portrait'){data.picture=await portrait(f);delete data.photo}
+ if(action==='leaveTeam'&&!confirm('Leave the group? Your sponsored access will end and the manager will lose access to your progress.'))return
  const res=await api(action,data)
+ if(action==='bulk'){
+ if(!res.issued.length)throw Error('No unused roster numbers or seats available.')
+ CampusFiles.workbook([['Roster number','Single-use code'],...res.issued.map(x=>[x.label,x.code])],'Private-enrolment-codes')
+ }
+ if(action==='previewSeat'){
+ const box=root.querySelector('#seatPreview')
+ box.innerHTML=formHub('takeSeat','Accept and join',item('token',data.token)+item('team',res.code)+'<p>'+esc(res.title)+' · '+esc(res.course)+' · managed by '+esc(res.manager)+'</p><label><input required type="checkbox" name="consent" value="yes"> I agree to share my account ID, course progress, pass mark and earned certificate with this manager, including earlier results for this course. I can leave to stop future access.</label>');return
+ }
  if(action==='tutor'){root.querySelector('#response').textContent=res.answer;return}
  if(action==='testMail'){statusLine.textContent='Provider accepted the test. Verify delivery in Gmail.';statusLine.scrollIntoView();return}
  await dashboard();statusLine.textContent=action==='discuss'&&!state.owner?'Sent for moderation.':'Saved.';statusLine.scrollIntoView()

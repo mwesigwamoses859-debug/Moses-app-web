@@ -3,6 +3,7 @@ const $=id=>document.getElementById(id),val=id=>$(id).value,txt=id=>$(id).select
 const labels=["Restaurant websites","Hotels & lodges","Real estate","Churches","Schools","Supermarkets","CV writing","Computer supply"];
 if([...$('svc').options].some(o=>o.value===params.get('service')))$('svc').value=params.get('service');
 if(params.has('sector')&&labels[params.get('sector')])$('brief').value=String(labels[params.get('sector')])+' project: ';
+const offers={"consult": [30000, "per hour"], "remote": [50000, "per session"], "cv": [30000, ""], "logo": [50000, ""], "inspection": [50000, ""], "staff": [500000, "from"], "lab": [500000, "from"]};
 const monthly={sitecare:50000,basic:150000,business:250000,pro:500000};
 const countries=['Kenya','Rwanda','Tanzania','South Sudan','UK','USA','Canada','Europe'];
 const region=countries.includes(params.get('region'))?params.get('region'):'';
@@ -20,8 +21,9 @@ function update(){
 const k=val('svc'),intl=$('market').selectedIndex===1;
 $('extra').hidden=k!=='web';
 amount=({web:$('features').selectedIndex?0:intl?500000:400000,school:intl?800000:500000,office:intl?0:300000,windows:intl?0:150000,tech:intl?0:500000,...(intl?{}:monthly)})[k];
-terms=monthly[k]?(intl?'Request a tailored remote support quote.':'Monthly starting price. Confirm scope, visits, licences and parts separately.'):k==='web'?'First year domain and hosting included in standard package. Renewals and extras separate.':k==='school'?'One-time development fee. Confirm modules, hosting and support separately.':amount?'Confirm course dates and availability.':'Scope and cost to be agreed before work begins.';
-$('cost').textContent=(amount?(monthly[k]?'From ':'')+'UGX '+amount.toLocaleString('en-US')+(monthly[k]?' per month':''):'Request an itemised quote')+'\n'+terms;
+if(offers[k])amount=intl?0:offers[k][0];
+terms=offers[k]?(intl?'Request a tailored quote.':offers[k][1]==='from'?'Starting fee. Confirm group size, venue and dates with Moses.':'Confirm the scope and timing before payment.'):monthly[k]?(intl?'Request a tailored remote support quote.':'Monthly starting price. Confirm scope, visits, licences and parts separately.'):k==='web'?'First year domain and hosting included in standard package. Renewals and extras separate.':k==='school'?'One-time development fee. Confirm modules, hosting and support separately.':amount?'Confirm course dates and availability.':'Scope and cost to be agreed before work begins.';
+$('cost').textContent=(amount?(monthly[k]||offers[k]?.[1]==='from'?'From ':'')+'UGX '+amount.toLocaleString('en-US')+(monthly[k]?' per month':offers[k]?.[1]?.startsWith('per')?' '+offers[k][1]:''):'Request an itemised quote')+'\n'+terms;
 const d=val('day'),t=val('slot'),invalid=d&&(d<today()||$('slot').options.length<2||(t&&d+'T'+t<=now().slice(0,16)));
 $('warn').textContent=invalid?'Choose a future working day and available time, or clear the date.':'';
 message=['MosesTechFix request '+ref,txt('svc')+' / '+txt('market')+(intl&&region?' / '+region:''),k==='web'?txt('features'):'',val('client'),val('brief'),$('cost').textContent,txt('mode'),d?d+' '+(t||'flexible')+' EAT':'Date flexible','Please confirm the scope, price and appointment.'].filter(Boolean).join('\n');

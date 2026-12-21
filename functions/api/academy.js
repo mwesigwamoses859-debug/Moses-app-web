@@ -1042,7 +1042,7 @@ async function prepareAcademy(db){
 }
 async function notify(env,kind){
  if(!env.RESEND_API_KEY)return
- const res=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+env.RESEND_API_KEY,'Content-Type':'application/json'},body:JSON.stringify({from:env.ACADEMY_FROM||'MosesTechFix Academy <academy@mosestechfixsolution.com>',to:['mwesigwamoses859@gmail.com'],subject:kind==='test'?'Academy delivery test':kind==='enquiry'?'Service enquiry received':'Academy · MTN payment awaiting review',text:kind?'Open https://mosestechfixsolution.com/academy-office to check your service desk. This message does not verify payment.':'A student submitted a payment reference. Check your merchant statement before approval. Open https://mosestechfixsolution.com/academy-office'})})
+ const res=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+env.RESEND_API_KEY,'Content-Type':'application/json'},body:JSON.stringify({from:env.ACADEMY_FROM||'MosesTechFix Academy <academy@mosestechfixsolution.com>',to:['mwesigwamoses859@gmail.com'],subject:kind==='vacancy'?'Uganda Jobs · Vacancy awaiting review':kind==='test'?'Academy delivery test':kind==='enquiry'?'Service enquiry received':'Academy · MTN payment awaiting review',text:kind==='vacancy'?'Check Uganda Jobs in https://mosestechfixsolution.com/academy-office':kind?'Open https://mosestechfixsolution.com/academy-office to check your service desk. This message does not verify payment.':'A student submitted a payment reference. Check your merchant statement before approval. Open https://mosestechfixsolution.com/academy-office'})})
  if(!res.ok)throw Error('Email provider rejected alert')
 }
 const enc=new TextEncoder(),hex=a=>Array.from(new Uint8Array(a),v=>v.toString(16).padStart(2,'0')).join(''),random=()=>hex(crypto.getRandomValues(new Uint8Array(32))),hash=s=>crypto.subtle.digest('SHA-256',enc.encode(s)).then(hex)
@@ -1063,11 +1063,19 @@ if(r.method==='POST'&&(r.headers.get('origin')!==new URL(r.url).origin||r.header
 step='class setup'
 await prepareAcademy(db)
 await expand(db)
+await prepareCampus(db)
 const settings=Object.fromEntries((await db.prepare('SELECT k,v FROM academy_settings').all()).results.map(x=>[x.k,x.v]))
 const passOnly=extension.map(x=>x[0]).filter(x=>!settings["individual:"+x])
 const passes=Object.fromEntries(Object.entries(defaultPasses).map(([k,v])=>[k,Number(settings[k]||v)]))
 const open=env.ACADEMY_OPEN==='yes',announcement=settings.announcement||''
 if(r.method==='GET'){
+ if(new URL(r.url).searchParams.has('jobs')){
+ const jobs=(await db.prepare("SELECT ref,company,role,area,category,kind,pay,details,apply,closes FROM ug_jobs WHERE status='Open' AND closes>=date('now','+3 hours') ORDER BY created DESC LIMIT 500").all()).results
+ const stories=(await db.prepare("SELECT body FROM ug_feedback WHERE status='Public' AND result='Hired' AND share=1 ORDER BY created DESC LIMIT 12").all()).results
+ return reply({jobs,stories})
+ }
+ if(new URL(r.url).searchParams.has('notice'))return reply({announcement})
+ if(new URL(r.url).searchParams.has('reviews'))return reply({reviews:(await db.prepare('SELECT comment FROM campus_reviews WHERE approved=1 LIMIT 8').all()).results})
  const url=new URL(r.url),serial=url.searchParams.get('verify')
  // Read-only notification feed. No student, payment, or approval data leaves the office.
  if(url.searchParams.has('watch')){
@@ -1104,6 +1112,38 @@ const limit=async(group,n)=>{
  const k=await hash(group+':'+(r.headers.get('cf-connecting-ip')||'local')+':'+Math.floor(now/3600))
  await run('DELETE FROM desk_limits WHERE expires<?',now)
  check((await one('INSERT INTO desk_limits VALUES(?,1,?) ON CONFLICT(k) DO UPDATE SET n=n+1 RETURNING n',k,now+3600)).n<=n,'Please try again later.')
+}
+if(a==='view'){
+ check(typeof b.page==='string'&&/^\/[a-z0-9-]{0,80}$/.test(b.page))
+ await run("INSERT INTO campus_metrics VALUES(date(?,'unixepoch','+3 hours'),?,1) ON CONFLICT(day,page) DO UPDATE SET views=views+1",now,b.page)
+ return reply({ok:true})
+}
+if(['vacancy','outcome','flagJob'].includes(a)){
+ check(!b.website,'Please try again.')
+ await limit('jobs',10)
+ const ref='JOB-'+random().slice(0,14).toUpperCase()
+ if(a==='vacancy'){
+ const close=clean(b.closes,10)
+ const end=Date.parse(close+'T23:59:59+03:00')
+ check(Number.isFinite(end)&&new Date(end).toISOString().slice(0,10)===close&&end>now*1000&&end<(now+86400*91)*1000,'Choose a valid closing date within 90 days.')
+ check(b.confirm==='yes'&&['Full time','Part time','Temporary','Contract','Internship','Casual'].includes(b.kind),'Confirm your authority and the work type.')
+ const contact=clean(b.contact,140,7),apply=clean(b.apply,180,7)
+ const reachable=x=>/^[\w.+-]+@[\w.-]+\.[a-z]{2,}$/i.test(x)||/^(?:0|\+?256)[237]\d{8}$/.test(x.replace(/[ -]/g,''))
+ check(reachable(contact)&&reachable(apply),'Enter a valid email or Ugandan phone number in both contact fields.')
+ await run("INSERT INTO ug_jobs(ref,company,role,area,category,kind,pay,details,apply,contact,closes,created) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",ref,clean(b.company,90,2),clean(b.role,90,3),clean(b.area,90,2),clean(b.category,60),b.kind,clean(b.pay,90),clean(b.details,1800,30),apply,contact,close,now)
+ if(env.RESEND_API_KEY)await laterJob()
+ async function laterJob(){
+ const job=notify(env,'vacancy').catch(()=>null)
+ if(waitUntil)waitUntil(job);else await job
+ }
+ }else{
+ const type=a==='flagJob'?'Concern':b.result
+ check(['Hired','Interview','Filled','Concern','Other'].includes(type))
+ const vacancy=clean(b.vacancy||'',90,0)
+ if(a==='flagJob')check(await one('SELECT ref FROM ug_jobs WHERE ref=?',vacancy))
+ await run('INSERT INTO ug_feedback VALUES(?,?,?,?,?,?,?)',ref,vacancy,type,clean(b.body,700,6),type==='Hired'&&b.share==='yes'?1:0,'Pending',now)
+ }
+ return reply({ref})
 }
 if(a==='enquire'){
  const contact=clean(b.contact,110,6),brief=clean(b.brief,1100,8)
@@ -1152,6 +1192,187 @@ if(a==='profile'&&!owner){
  await run('INSERT OR REPLACE INTO academy_people VALUES(?,?,?)',id,b.name.trim(),b.goal)
  return reply({ok:true})
 }
+if(['moderateJob','moderateStory'].includes(a)){
+ check(owner)
+ if(a==='moderateJob'){
+ check(['Open','Closed','Rejected'].includes(b.decision))
+ if(b.decision==='Open')check(b.checked==='yes','Confirm the employer and vacancy first.')
+ check(await run("UPDATE ug_jobs SET status=? WHERE ref=? AND (?!='Open' OR closes>=date(?,'unixepoch','+3 hours'))",b.decision,b.ref,b.decision,now),'Expired or missing vacancy.')
+ }else{
+ check(['Public','Reviewed'].includes(b.decision))
+ check(await run("UPDATE ug_feedback SET status=? WHERE ref=? AND (?!='Public' OR (share=1 AND result='Hired'))",b.decision,b.ref),'No publication consent.')
+ }
+ return reply({ok:true})
+}
+const profileExtra=await one('SELECT language,email,verified FROM campus_profiles WHERE student=?',id)
+const mailStart=async(student,event,kind,message,verify=false)=>{
+ const recipient=student===admin?'mwesigwamoses859@gmail.com':(await one('SELECT email FROM campus_profiles WHERE student=? AND (verified=1 OR ?=1)',student,verify?1:0))?.email
+ if(!recipient)return false
+ const key=await hash(student+':'+event)
+ if(!await run('INSERT OR IGNORE INTO campus_mail VALUES(?,?,?,?,?,NULL)',key,student,kind,now,env.RESEND_API_KEY?'Sending':'Provider missing'))return false
+ if(!env.RESEND_API_KEY)return false
+ let provider=null
+ try{
+ const res=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+env.RESEND_API_KEY,'Content-Type':'application/json','Idempotency-Key':key},body:JSON.stringify({from:env.ACADEMY_FROM||'MosesTechFix Academy <academy@mosestechfixsolution.com>',to:[recipient],subject:'MosesTechFix Academy · '+kind,text:message+'\nhttps://mosestechfixsolution.com/academy-office'})})
+ if(res.ok)provider=(await res.json()).id||null
+ }catch{}
+ await run('UPDATE campus_mail SET status=?,provider=? WHERE event=?',provider?'Accepted':'Delivery unconfirmed',provider,key)
+ return !!provider
+}
+const later=async promise=>{
+ const safe=promise.catch(()=>false)
+ if(waitUntil)waitUntil(safe);else await safe
+}
+const paidTeams=await all(`SELECT g.code,g.course,g.title,g.manager FROM campus_groups g JOIN campus_seats s ON s.team=g.code JOIN mtfa_pay p ON p.course=g.code AND p.student=g.manager WHERE s.student=? AND p.state='Approved' AND (p.expiry IS NULL OR p.expiry>?)`,id,now)
+const sponsored=paidTeams.some(x=>x.course===c)
+if(a==='preferences'&&!owner){
+ check(['en','lg'].includes(b.language))
+ await run('INSERT INTO campus_profiles(student,language) VALUES(?,?) ON CONFLICT(student) DO UPDATE SET language=excluded.language',id,b.language)
+ return reply({ok:true})
+}
+if(a==='portrait'&&!owner){
+ check(typeof b.picture==='string'&&(!b.picture||(/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+=*$/.test(b.picture)&&b.picture.length<70000)),'Choose a smaller image.')
+ await run('INSERT INTO campus_profiles(student,picture) VALUES(?,?) ON CONFLICT(student) DO UPDATE SET picture=excluded.picture',id,b.picture)
+ return reply({ok:true})
+}
+if(a==='emailOff'&&!owner){
+ await run('UPDATE campus_profiles SET email=NULL,verified=0,challenge=NULL WHERE student=?',id)
+ return reply({ok:true})
+}
+if(a==='emailStart'&&!owner){
+ check(env.RESEND_API_KEY,'Direct email is not enabled. Use the portal for results and receipts.')
+ const email=clean(b.email,180).toLowerCase()
+ check(/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(email),'Check your email.')
+ await limit('email',5)
+ const code=String(100000+crypto.getRandomValues(new Uint32Array(1))[0]%900000)
+ const challenge=await hash(id+':'+code+env.ACADEMY_ADMIN_KEY)
+ await run('INSERT INTO campus_profiles(student,email,challenge,until_at) VALUES(?,?,?,?) ON CONFLICT(student) DO UPDATE SET email=excluded.email,verified=0,tries=0,challenge=excluded.challenge,until_at=excluded.until_at',id,email,challenge,now+600)
+ check(await mailStart(id,random(),'Email verification','Enter '+code+' in your account within 10 minutes. Ignore this if you did not request it.',true),'Provider did not confirm sending. Contact Moses.')
+ return reply({ok:true})
+}
+if(a==='emailConfirm'&&!owner){
+ const row=await one('UPDATE campus_profiles SET tries=tries+1 WHERE student=? AND verified=0 AND tries<5 AND until_at>? RETURNING challenge',id,now)
+ check(row&&await hash(id+':'+clean(b.code,6,6)+env.ACADEMY_ADMIN_KEY)===row.challenge,'Incorrect or expired code.')
+ check(await run('UPDATE campus_profiles SET verified=1,challenge=NULL WHERE student=? AND challenge=?',id,row.challenge))
+ return reply({ok:true})
+}
+if(a==='delivery'&&owner){
+ const row=await one('SELECT provider FROM campus_mail WHERE event=?',b.event)
+ check(env.RESEND_API_KEY&&row?.provider,'No provider reference available.')
+ const res=await fetch('https://api.resend.com/emails/'+encodeURIComponent(row.provider),{headers:{Authorization:'Bearer '+env.RESEND_API_KEY}})
+ check(res.ok,'Provider status unavailable. Check your provider dashboard.')
+ const status=(await res.json()).last_event
+ check(typeof status==='string')
+ await run('UPDATE campus_mail SET status=? WHERE event=?',status,b.event)
+ return reply({ok:true})
+}
+if(a==='team'&&owner){
+ check(await one("SELECT id FROM mtfa_users WHERE id=? AND blocked=0 AND id<>'@office'",b.manager),'Use an existing manager account ID.')
+ check(catalog.some(x=>x[0]===c)&&Number.isInteger(b.seats)&&b.seats>=1&&b.seats<=100)
+ const code='Group '+random().slice(0,10).toUpperCase()
+ await run('INSERT INTO campus_groups VALUES(?,?,?,?,?,?,?)',code,b.manager,clean(b.title,90),c,b.seats,livePrice*b.seats,now)
+ return reply({ok:true})
+}
+if(a==='bulk'){
+ const g=await one('SELECT * FROM campus_groups WHERE code=? AND manager=?',b.team,id)
+ check(g,'Only the institution manager may issue codes.')
+ const labels=clean(b.labels,4000).split(/\r?\n/).map(x=>x.trim()).filter(Boolean)
+ check(labels.length<=100&&labels.every(x=>/^[A-Za-z0-9_-]{1,30}$/.test(x))&&new Set(labels).size===labels.length,'Use a unique roster number per line without names or spaces.')
+ const issued=labels.map(label=>({label,code:random().slice(0,32)}))
+ const records=await Promise.all(issued.map(async x=>[await hash(x.code),x.label]))
+ const result=await db.batch(records.map(([token,label])=>q('INSERT OR IGNORE INTO campus_seats(token,team,label,issued) SELECT ?,?,?,? WHERE (SELECT count(*) FROM campus_seats WHERE team=?)<?',token,b.team,label,now,b.team,g.seats)))
+ return reply({issued:issued.filter((x,i)=>result[i].meta.changes)})
+}
+if(a==='releaseSeat'){
+ check(await run('DELETE FROM campus_seats WHERE team=? AND label=? AND student IS NULL AND team IN(SELECT code FROM campus_groups WHERE manager=?)',b.team,b.label,id))
+ return reply({ok:true})
+}
+if(['previewSeat','takeSeat'].includes(a)&&!owner){
+ await limit('seat',30)
+ const token=await hash(clean(b.token,32,32))
+ const g=await one('SELECT g.title,g.manager,g.course,g.code FROM campus_groups g JOIN campus_seats s ON s.team=g.code WHERE s.token=? AND s.student IS NULL AND s.issued>?',token,now-14*86400)
+ check(g&&g.manager!==id,'Invalid, used or expired code.')
+ if(a==='previewSeat')return reply(g)
+ check(g.code===b.team&&b.consent==='yes'&&await run('UPDATE OR IGNORE campus_seats SET student=? WHERE token=? AND student IS NULL',id,token),'Check your membership or consent.')
+ return reply({ok:true})
+}
+if(a==='leaveTeam'&&!owner){
+ check(await run('UPDATE campus_seats SET student=NULL,issued=0 WHERE team=? AND student=?',b.team,id))
+ return reply({ok:true})
+}
+if(a==='signer'&&owner){
+ await run("INSERT OR REPLACE INTO academy_settings VALUES('signer',?)",clean(b.signer,60,0))
+ return reply({ok:true})
+}
+if(a==='recording'&&owner){
+ check(catalog.some(x=>x[0]===c)&&Number.isInteger(b.chapter)&&b.chapter>=0&&b.chapter<4)
+ if(!b.video)await run('DELETE FROM campus_video WHERE course=? AND chapter=?',c,b.chapter)
+ else{
+ check(/^[a-zA-Z0-9_-]{11}$/.test(b.video),'Enter the 11-character YouTube video ID.')
+ await run('INSERT OR REPLACE INTO campus_video VALUES(?,?,?)',c,b.chapter,b.video)
+ }
+ return reply({ok:true})
+}
+if(a==='classAdd'&&owner){
+ check(catalog.some(x=>x[0]===c)&&Number.isInteger(b.starts)&&b.starts>now&&b.starts<now+366*86400)
+ check(/^https:\/\/meet\.google\.com\/[a-z]{3}-[a-z]{4}-[a-z]{3}$/.test(b.meet),'Check your Meet link.')
+ await run('INSERT OR REPLACE INTO campus_classes VALUES(?,?,?)',c,b.starts,b.meet)
+ return reply({ok:true})
+}
+if(a==='classCancel'&&owner){
+ check(await run('DELETE FROM campus_classes WHERE course=? AND starts=? AND starts>?',c,b.starts,now))
+ return reply({ok:true})
+}
+if(a==='attendance'&&owner){
+ check(await one('SELECT course FROM campus_classes WHERE course=? AND starts=? AND starts<=?',c,b.starts,now))
+ check(['Present','Late','Absent','Excused'].includes(b.mark)&&await one('SELECT id FROM mtfa_users WHERE id=? AND id<>?',b.student,admin))
+ check(await one("SELECT tx FROM mtfa_pay WHERE student=? AND course=? AND state='Approved' UNION SELECT p.tx FROM campus_seats s JOIN campus_groups g ON s.team=g.code JOIN mtfa_pay p ON p.course=g.code AND p.student=g.manager WHERE s.student=? AND g.course=? AND p.state='Approved'",b.student,livePrefix+c,b.student,c),'Select an enrolled learner.')
+ await run('INSERT OR REPLACE INTO campus_roll VALUES(?,?,?,?)',c,b.starts,b.student,b.mark)
+ return reply({ok:true})
+}
+if(a==='review'&&!owner){
+ check(b.consent==='yes'&&await one("SELECT ref FROM desk WHERE customer=? UNION SELECT tx FROM mtfa_pay WHERE student=? AND state='Approved'",id,id),'Link a service request or an approved course first.')
+ await run('INSERT OR REPLACE INTO campus_reviews VALUES(?,?,0)',id,clean(b.comment,400,8))
+ return reply({ok:true})
+}
+if(a==='publishReview'&&owner){
+ await run('UPDATE campus_reviews SET approved=? WHERE student=?',b.approve==='yes'?1:0,b.student)
+ return reply({ok:true})
+}
+if(a==='withdraw'&&!owner){
+ await run('DELETE FROM campus_reviews WHERE student=?',id)
+ return reply({ok:true})
+}
+if(owner&&['snapshot','recover','exportRecords'].includes(a)){
+ const tables=['campus_classes','campus_roll','campus_video','academy_progress','practical','academy_people','desk','mtfa_pay','mtfa_awards','academy_names','campus_groups','campus_seats']
+ if(a==='recover'){
+ check(b.confirm==='RESTORE MISSING','Type RESTORE MISSING to confirm.')
+ const snap=await one('SELECT content FROM campus_archive WHERE created=?',Number(b.created))
+ check(snap,'Select a saved snapshot.')
+ const data=JSON.parse(snap.content)
+ // Only restore missing classroom records. Never recreate accounts, payments or access grants.
+ const queries=[]
+ for(const t of ['campus_roll','practical','academy_progress','campus_video']){
+ const keys=Object.keys(data[t][0]||{})
+ if(!keys.length)continue
+ check(keys.every(x=>/^[a-z_]+$/i.test(x)))
+ queries.push(q('INSERT OR IGNORE INTO '+t+'('+keys.join(',')+') SELECT '+keys.map(x=>"json_extract(value,'$."+x+"')").join(',')+' FROM json_each(?)',JSON.stringify(data[t])))
+ }
+ if(queries.length)await db.batch(queries)
+ return reply({ok:true})
+ }
+ const data={}
+ for(const t of tables){
+ const cols=t==='desk'?'ref,customer,contact,brief,created,status,message,quote,invoice,receipt':t==='campus_seats'?'team,label,student,issued':'*'
+ data[t]=await all('SELECT '+cols+' FROM '+t)
+ }
+ if(a==='exportRecords')return reply({data})
+ const content=JSON.stringify(data)
+ check(enc.encode(content).length<1500000,'Snapshot too large. Download the office export and use D1 Time Travel for full recovery.')
+ await run('INSERT OR IGNORE INTO campus_archive VALUES(?,?)',now,content)
+ await run('DELETE FROM campus_archive WHERE created NOT IN (SELECT created FROM campus_archive ORDER BY created DESC LIMIT 3)')
+ return reply({ok:true})
+}
 if(a==='claim'&&!owner){
  await limit('claim',20)
  check(await run('UPDATE desk SET customer=?,secret=NULL WHERE secret=? AND customer IS NULL',id,await hash(clean(b.secret,48,48))),'Invalid or already claimed. Check your requests.')
@@ -1181,10 +1402,11 @@ if(a==='moderate'&&owner){
 }
 if(a==='schedule'&&owner){
  check(catalog.some(x=>x[0]===c))
- if(b.cancel)await run('DELETE FROM seminar WHERE course=?',c)
+ if(b.cancel){await run('DELETE FROM campus_classes WHERE course=? AND starts=(SELECT starts FROM seminar WHERE course=?)',c,c);await run('DELETE FROM seminar WHERE course=?',c)}
  else{
  check(/^https:\/\/meet\.google\.com\/[a-z]{3}-[a-z]{4}-[a-z]{3}$/.test(b.meet)&&Number.isSafeInteger(b.starts)&&b.starts>now&&b.starts<now+366*86400,'Use a future Uganda time and a standard Google Meet link.')
  await run('INSERT OR REPLACE INTO seminar VALUES(?,?,?)',c,b.starts,b.meet)
+ await run('INSERT OR REPLACE INTO campus_classes VALUES(?,?,?)',c,b.starts,b.meet)
  }
  return reply({ok:true})
 }
@@ -1196,7 +1418,7 @@ if(a==='testMail'&&owner){
 if(['room','submitWork','discuss','tutor'].includes(a)){
  const lesson=catalog.find(x=>x[0]===c)
  check(lesson&&await one('SELECT id FROM mtfa_courses WHERE id=? AND live=1',c))
- check(owner||await one("SELECT tx FROM mtfa_pay WHERE student=? AND course IN (?,?,'Weekly pass','Monthly pass','Term pass','Annual pass') AND state='Approved' AND (expiry IS NULL OR expiry>?)",id,c,livePrefix+c,now),'Active enrolment required.')
+ check(owner||sponsored||await one("SELECT tx FROM mtfa_pay WHERE student=? AND course IN (?,?,'Weekly pass','Monthly pass','Term pass','Annual pass') AND state='Approved' AND (expiry IS NULL OR expiry>?)",id,c,livePrefix+c,now),'Active enrolment required.')
  if(a==='room')return reply({topics:lesson[4].map(x=>[x[0],x[2]]),posts:await all('SELECT body,created,author=? AS mine,author=? AS teacher,visible FROM forum WHERE course=? AND (visible=1 OR author=?) ORDER BY created DESC LIMIT 60',id,admin,c,id),work:await all('SELECT chapter,work,feedback FROM practical WHERE student=? AND course=?',id,c)})
  if(a==='discuss'){
  await limit('forum'+id,15)
@@ -1236,7 +1458,38 @@ const hub=owner?{
  rewards:await all("SELECT reward FROM invite WHERE via=? AND EXISTS(SELECT 1 FROM mtfa_pay WHERE student=invite.student AND state='Approved')",id),
  sessions:await all("SELECT * FROM seminar WHERE starts>? AND EXISTS(SELECT 1 FROM mtfa_pay WHERE student=? AND course=?||seminar.course AND state='Approved' AND (expiry IS NULL OR expiry>?))",now-7200,id,livePrefix,now)
 }
-const shared={desk,hub,passOnly,courses,livePrice,passes,announcement,open,id,owner,now}
+const teams=await all('SELECT * FROM campus_groups'+(owner?'':' WHERE manager=?')+' ORDER BY created DESC',...(owner?[]:[id]))
+const roster=await all(`SELECT s.team,s.label,s.student,s.issued,g.course,
+ (SELECT sum(done) FROM academy_progress WHERE student=s.student AND course=g.course) done,
+ a.score,a.serial,a.completed,n.name
+ FROM campus_seats s JOIN campus_groups g ON g.code=s.team
+ LEFT JOIN mtfa_awards a ON a.student=s.student AND a.course=g.course
+ LEFT JOIN academy_names n ON n.serial=a.serial
+ WHERE (? OR g.manager=?) ORDER BY s.label`,owner?1:0,id)
+const classes=await all(`SELECT course,starts,meet FROM campus_classes t WHERE starts>? AND
+ (? OR EXISTS(SELECT tx FROM mtfa_pay WHERE student=? AND course=?||t.course AND state='Approved' AND (expiry IS NULL OR expiry>?)) OR EXISTS(SELECT 1 FROM campus_seats s JOIN campus_groups g ON s.team=g.code JOIN mtfa_pay p ON p.course=g.code AND p.student=g.manager WHERE s.student=? AND g.course=t.course AND p.state='Approved' AND (p.expiry IS NULL OR p.expiry>?))) ORDER BY starts`,owner?now-60*86400:now-7200,owner?1:0,id,livePrefix,now,id,now)
+const campus={classes,teams,roster,paidTeams,signer:settings.signer||'',direct:!!env.RESEND_API_KEY,
+ roll:await all('SELECT * FROM campus_roll WHERE ? OR student=? ORDER BY starts DESC LIMIT 500',owner?1:0,id),
+ reviews:await all('SELECT * FROM campus_reviews WHERE ? OR student=?',owner?1:0,id)}
+if(owner)Object.assign(campus,{
+ jobs:await all("SELECT * FROM ug_jobs ORDER BY (status='Pending') DESC,created DESC LIMIT 250"),
+ outcomes:await all("SELECT * FROM ug_feedback ORDER BY (status='Pending') DESC,created DESC LIMIT 250"),
+ deliveries:await all('SELECT event,student,kind,sent,status FROM campus_mail ORDER BY sent DESC LIMIT 60'),
+ completed:await one('SELECT COUNT(DISTINCT student) learners,COUNT(*) certificates FROM mtfa_awards'),
+ activity:await all("SELECT day,sum(views) views FROM campus_metrics GROUP BY day ORDER BY day DESC LIMIT 30"),
+ requests:await one("SELECT count(*) total,count(DISTINCT lower(trim(contact))) contacts,sum(created>=?) recent FROM desk",now-604800),
+ archives:await all('SELECT created FROM campus_archive ORDER BY created DESC'),
+ videos:await all('SELECT * FROM campus_video')
+})
+else{
+ campus.extra={...profileExtra,picture:(await one('SELECT picture FROM campus_profiles WHERE student=?',id))?.picture}
+ campus.membership=await all('SELECT title,code,course FROM campus_groups g JOIN campus_seats s ON g.code=s.team WHERE s.student=?',id)
+ if(profileExtra?.verified){
+ const near=await one("SELECT tx,course,expiry FROM mtfa_pay WHERE student=? AND state='Approved' AND expiry>? AND expiry<=? ORDER BY expiry LIMIT 1",id,now,now+3*86400)
+ if(near)await later(mailStart(id,'expiry:'+near.tx,'Pass ending soon',near.course+' ends on '+new Date(near.expiry*1000).toLocaleString('en-GB',{timeZone:'Africa/Kampala'})+' Uganda time. There is no automatic renewal.'))
+ }
+}
+const shared={campus,desk,hub,passOnly,courses,livePrice,passes,announcement,open,id,owner,now}
 if(owner)return reply({...shared,mail:env.RESEND_API_KEY?(settings.mail||'Configured, awaiting first alert'):'Scheduled Gmail check · verify receipts on your MTN statement.',students:await all('SELECT u.id,u.blocked,p.name,p.goal FROM mtfa_users u LEFT JOIN academy_people p ON p.student=u.id WHERE u.id<>?',admin),payments:await all("SELECT * FROM mtfa_pay ORDER BY (state='Pending') DESC,submitted DESC"),reports:await all("SELECT date(approved,'unixepoch','+3 hours') day,sum(amount) total FROM mtfa_pay WHERE approved IS NOT NULL GROUP BY day ORDER BY day DESC"),performance:await all('SELECT student,course,count(*) attempts,max(score) best FROM academy_tests WHERE score IS NOT NULL GROUP BY student,course'),progress:await all('SELECT student,course,sum(done) done FROM academy_progress GROUP BY student,course')})
 return reply({...shared,profile,progress:await all('SELECT course,chapter,done,seen FROM academy_progress WHERE student=? ORDER BY seen DESC',id),results:await all('SELECT course,score,ended FROM academy_tests WHERE student=? AND score IS NOT NULL ORDER BY ended DESC',id),awards:await all('SELECT course,serial,completed,score FROM mtfa_awards WHERE student=?',id),payments:await all('SELECT tx,course,state,amount,expiry,submitted,approved FROM mtfa_pay WHERE student=? ORDER BY submitted DESC',id)})
 }
@@ -1269,6 +1522,7 @@ if(m){const day=d.getUTCDate();d.setUTCDate(1);d.setUTCMonth(d.getUTCMonth()+m);
 if(p.course==='Weekly pass'||p.course==='Monthly pass')expiry=now+(p.course==='Weekly pass'?7:30)*86400
 const yes=a==='approve'
 check(await run("UPDATE mtfa_pay SET state=?,approved=?,expiry=? WHERE tx=? AND state='Pending'",yes?'Approved':'Rejected',yes?now:null,yes?expiry:null,tx),'Already reviewed.')
+await later(mailStart(p.student,'result:'+tx,yes?'Payment receipt':'Payment review',yes?'Approved · '+p.course+' · UGX '+p.amount+' · MTN ending '+tx.slice(-4)+'. Your receipt is in Payment history.':'Reference declined for '+p.course+'. Contact Moses before making any further payment.'))
 }
 return reply({ok:true})
 }
@@ -1277,7 +1531,7 @@ const liveOrder=a==='pay'&&c.startsWith(livePrefix)
 const baseCourse=liveOrder?c.slice(livePrefix.length):c
 if(liveOrder)check(catalog.some(row=>row[0]===baseCourse),'Choose an Academy course.')
 const course=await one('SELECT * FROM mtfa_courses WHERE id=?',baseCourse)
-const grant=liveOrder
+const grant=sponsored?{expiry:null}:liveOrder
  ?await one("SELECT tx FROM mtfa_pay WHERE student=? AND course=? AND state='Approved' AND (expiry IS NULL OR expiry>?)",id,c,now)
  :await one("SELECT tx,expiry FROM mtfa_pay WHERE student=? AND (course IN (?,?) OR course IN ('Weekly pass','Monthly pass','Term pass','Annual pass')) AND state='Approved' AND (expiry IS NULL OR expiry>?) ORDER BY expiry IS NULL DESC,expiry DESC",id,c,livePrefix+c,now)
 const entry=catalog.find(x=>x[0]===c)
@@ -1290,13 +1544,13 @@ return reply({...cert,name,course:c})
 }
 if(['chapter','exam','grade','read'].includes(a)){
 check(course?.live&&grant,'Active payment approval required.')
-if(a==='read')return reply({notes:course.notes,id,ttl:Math.min(900,u.until_at-now,grant.expiry?grant.expiry-now:900)})
+if(a==='read')return reply({notes:course.notes,chapters:entry?.[4],guides:lugandaGuides[catalog.indexOf(entry)],example:examples[catalog.indexOf(entry)],id,ttl:Math.min(900,u.until_at-now,grant.expiry?grant.expiry-now:900)})
 check(entry,'No lesson plan available for this course.')
 const [,,video,,parts]=entry
 if(a==='chapter'){
 check(Number.isInteger(b.chapter)&&parts[b.chapter])
 await run('INSERT INTO academy_progress VALUES(?,?,?,?,?) ON CONFLICT(student,course,chapter) DO UPDATE SET done=max(done,excluded.done),seen=excluded.seen',id,c,b.chapter,b.done===true?1:0,now)
-return reply({example:examples[catalog.indexOf(entry)],lesson:parts[b.chapter],outline:parts.map(x=>x[0]),video,workshop:c==='Microsoft Office 365'?workshop:[],until:Math.min(u.until_at,grant.expiry||now+900,now+900),now})
+return reply({guide:lugandaGuides[catalog.indexOf(entry)][b.chapter],clip:(await one("SELECT video FROM campus_video WHERE course=? AND chapter=?",c,b.chapter))?.video,example:examples[catalog.indexOf(entry)],lesson:parts[b.chapter],outline:parts.map(x=>x[0]),video,workshop:c==='Microsoft Office 365'?workshop:[],until:Math.min(u.until_at,grant.expiry||now+900,now+900),now})
 }
 if(a==='exam'){
 check(profile?.name,'Save your certificate name in My profile first.')
@@ -1326,12 +1580,14 @@ if(score>=4){
 await run('INSERT OR IGNORE INTO mtfa_awards(student,course,serial,completed,score) VALUES(?,?,?,?,?)',id,c,random().slice(0,20).toUpperCase(),now,score)
 await run('INSERT OR IGNORE INTO academy_names SELECT serial,? FROM mtfa_awards WHERE student=? AND course=?',profile.name,id,c)
 }
+await later(mailStart(id,'exam:'+b.attempt,'Exam result',c+' · '+score+'/5. '+(score>=4?'Passed. Find your certificate under My results.':'Review your lessons before retrying.')))
 return reply({score,passed:score>=4})
 }
 check(a==='pay'&&env.ACADEMY_OPEN==='yes','Payment submission is closed.')
 check(!grant,'You already have active access.')
 check(typeof c==='string'&&c.length<=110,'Check course name.')
-check((course?.live&&(liveOrder||!passOnly.includes(c))&&(liveOrder?livePrice:course.price)===b.amount)||(Object.hasOwn(passes,c)&&passes[c]===b.amount&&await one('SELECT id FROM mtfa_courses WHERE live=1 LIMIT 1 OFFSET 1')),'Check the selected price.')
+const groupOrder=c.startsWith('Group ')?await one('SELECT amount FROM campus_groups WHERE code=? AND manager=?',c,id):null
+check((groupOrder&&groupOrder.amount===b.amount)||(course?.live&&(liveOrder||!passOnly.includes(c))&&(liveOrder?livePrice:course.price)===b.amount)||(Object.hasOwn(passes,c)&&passes[c]===b.amount&&await one('SELECT id FROM mtfa_courses WHERE live=1 LIMIT 1 OFFSET 1')),'Check the selected price.')
 check(b.network===undefined||b.network==='MTN','Only MTN MoMo payments are accepted.')
 const phone=String(b.phone||'').replace(/[ -]/g,'').replace(/^\+256/,'256')
 check(/^[A-Z0-9][A-Z0-9.-]{4,46}[A-Z0-9]$/.test(tx)&&/^(0|256)7[0-9]{8}$/.test(phone),'Check transaction ID and Uganda phone number.')
@@ -1342,9 +1598,7 @@ if(await one('SELECT tx FROM mtfa_pay WHERE tx=?',tx)){
 check(await run("INSERT OR IGNORE INTO mtfa_pay(tx,student,course,amount,phone,submitted) SELECT ?,?,?,?,?,? WHERE NOT EXISTS(SELECT 1 FROM mtfa_pay WHERE student=? AND course IN (?,?) AND state='Pending')",tx,id,c,b.amount,phone,now,id,baseCourse,livePrefix+baseCourse),'Duplicate ID or pending request. Contact Moses before paying again.')
 
 if(env.RESEND_API_KEY){
-const job=notify(env).then(()=>'Last alert accepted by provider',()=> 'Last alert failed. Check sender and API key.').then(msg=>run("INSERT OR REPLACE INTO academy_settings VALUES('mail',?)",msg))
-if(waitUntil)waitUntil(job)
-else await job
+ await later(mailStart(admin,'pending:'+tx,'MTN payment awaiting review','A payment reference was submitted. Match the reference, sender and amount against the merchant statement before approval.').then(ok=>run("INSERT OR REPLACE INTO academy_settings VALUES('mail',?)",ok?'Last alert accepted by provider':'Alert unconfirmed. Check delivery log.')))
 }
 return reply({ok:true})
 }catch(e){return reply({error:e.cause==='validation'?e.message:step==='request'?'Service unavailable. Check your history before retrying.':'Unable to complete '+step+'. Please contact Moses.'},e.cause==='validation'?400:503)}
@@ -1364,3 +1618,199 @@ async function expand(db){
  ]
  await db.batch([...ddl.map(s=>db.prepare(s)),...extension.map(([name,price,,,parts])=>db.prepare('INSERT OR IGNORE INTO mtfa_courses(id,price,notes,live) VALUES(?,?,?,1)').bind(name,price,parts.map(x=>x.join('\n')).join('\n\n'))),db.prepare("INSERT OR IGNORE INTO academy_settings VALUES('hub31','ready')")])
 }
+async function prepareCampus(db){
+ if(await db.prepare("SELECT k FROM academy_settings WHERE k='campusJobs2'").first())return
+ const schema=[
+ "CREATE TABLE IF NOT EXISTS ug_jobs(ref TEXT PRIMARY KEY,company TEXT,role TEXT,area TEXT,category TEXT,kind TEXT,pay TEXT,details TEXT,apply TEXT,contact TEXT,closes TEXT,created INTEGER,status TEXT DEFAULT 'Pending')",
+ "CREATE TABLE IF NOT EXISTS ug_feedback(ref TEXT PRIMARY KEY,vacancy TEXT,result TEXT,body TEXT,share INTEGER,status TEXT,created INTEGER)",
+ 'CREATE TABLE IF NOT EXISTS campus_profiles(student TEXT PRIMARY KEY,picture TEXT,language TEXT DEFAULT \'en\',email TEXT,challenge TEXT,until_at INTEGER,tries INTEGER DEFAULT 0,verified INTEGER DEFAULT 0)',
+ 'CREATE TABLE IF NOT EXISTS campus_groups(code TEXT PRIMARY KEY,manager TEXT,title TEXT,course TEXT,seats INTEGER,amount INTEGER,created INTEGER)',
+ 'CREATE TABLE IF NOT EXISTS campus_seats(token TEXT PRIMARY KEY,team TEXT,label TEXT,student TEXT,issued INTEGER,UNIQUE(team,student),UNIQUE(team,label))',
+ 'CREATE TABLE IF NOT EXISTS campus_classes(course TEXT,starts INTEGER,meet TEXT,PRIMARY KEY(course,starts))',
+ 'CREATE TABLE IF NOT EXISTS campus_roll(course TEXT,starts INTEGER,student TEXT,mark TEXT,PRIMARY KEY(course,starts,student))',
+ 'CREATE TABLE IF NOT EXISTS campus_mail(event TEXT PRIMARY KEY,student TEXT,kind TEXT,sent INTEGER,status TEXT,provider TEXT)',
+ 'CREATE TABLE IF NOT EXISTS campus_reviews(student TEXT PRIMARY KEY,comment TEXT,approved INTEGER DEFAULT 0)',
+ 'CREATE TABLE IF NOT EXISTS campus_metrics(day TEXT,page TEXT,views INTEGER,PRIMARY KEY(day,page))',
+ 'CREATE TABLE IF NOT EXISTS campus_video(course TEXT,chapter INTEGER,video TEXT,PRIMARY KEY(course,chapter))',
+ 'CREATE TABLE IF NOT EXISTS campus_archive(created INTEGER PRIMARY KEY,content TEXT)',
+ "INSERT OR IGNORE INTO campus_classes SELECT course,starts,meet FROM seminar",
+ "INSERT OR IGNORE INTO academy_settings VALUES('campusJobs2','ready')"
+ ]
+ await db.batch(schema.map(t=>db.prepare(t)))
+}
+const lugandaGuides=[
+ [
+  "Kebera waya n’ettaala eziraga oba kompyuta eyungiddwa.",
+  "Switch esindika fuleemu ng’ekozesa endagiriro ya MAC.",
+  "Router eronda ekkubo ery’okuyisa obubaka bwa IP.",
+  "TCP eddamu okusengeka obutundutundu bw’obubaka."
+ ],
+ [
+  "IP ye ndagiriro y’ekyuma ku mutimbagano.",
+  "Subnet mask eyawula ekitundu ky’omukutu ku ky’ekyuma.",
+  "Endagiriro y’omukutu etegeeza ekibinja ky’ebyuma.",
+  "Gateway ye nzira ey’okutuuka ku mikutu emirala."
+ ],
+ [
+  "Switch egatta ebyuma ku mukutu gumu.",
+  "Router egatta emikutu egy’enjawulo.",
+  "DHCP egaba endagiriro za IP okumala ekiseera.",
+  "DNS ekyusa erinnya ly’omukutu okufuna endagiriro ya IP."
+ ],
+ [
+  "Kkiriza abo bokka abalina olukusa okulaba ebikwata ku bantu.",
+  "Kuuma ebikwata ku bantu bireme okukyusibwa awatali lukusa.",
+  "Kakasa nti abakozesa basobola okufuna bye beetaaga mu budde.",
+  "Kozesa engeri bbiri ez’enjawulo okukakasa omuntu ayingira."
+ ],
+ [
+  "Wandiika ekika ky’ekyuma n’ekizibu nnannyini kyo ky’alabye.",
+  "Tunuulira waya n’ebiyungibwa ku kyuma okuva ebweru.",
+  "Kyusa ensonga emu yokka buli lw’ogezaako.",
+  "Nyonyola omulimu ogukoleddwa n’ebyo by’ozzeemu okugezesa."
+ ],
+ [
+  "Mu Word kozesa emitwe okusengeka ekiwandiiko.",
+  "Mu Excel gatta emiwendo n’enkola ya SUM.",
+  "Mu PowerPoint teeka ekirowoozo kimu ekikulu ku buli lupapula.",
+  "Mu OneDrive kebera ani asobola okulaba oba okukyusa fayiro."
+ ],
+ [
+  "Wandiika empapula z’omukutu n’engeri gye zigattibwamu.",
+  "Sooka okukuba ekifaananyi ekiraga ebintu we binaabeera.",
+  "Kozesa emitwe n’obubonero bwa HTML obutuukana n’amakulu.",
+  "Gezesa foomu ku ssimu nga tonnafulumya mukutu."
+ ],
+ [
+  "Kozesa File Explorer okunoonya n’okusengeka fayiro.",
+  "Task Manager eraga pulogulaamu ezikozesa amaanyi ga kompyuta.",
+  "Sooka okutereka omulimu nga tonnatuukanya Windows na mulembe.",
+  "Teeka kkopi mu kifo ekirala era ogezeeko okugizzaawo."
+ ],
+ [
+  "Primary key eyawula buli lunyiriri ku lulala.",
+  "Foreign key eyunga olukalala ku lulala.",
+  "SELECT eronda ebikwata ku nsonga gy’onoonya.",
+  "JOIN egatta ennyiriri ezikwatagana okuva mu bipande ebibiri."
+ ],
+ [
+  "Ebyokulabirako biyigiriza ekyuma okuyawula ebintu.",
+  "Londa akabonero akayamba okwawula ebintu.",
+  "Kozesa ebyokulabirako ebipya okugezesa enkola.",
+  "False positive ebaawo ng’ekintu ekituufu kitwalibwa nti kikyamu."
+ ],
+ [
+  "Kiyiboodi eyingiza ennukuta mu kompyuta.",
+  "CPU ekola ku biragiro by’ogiwadde.",
+  "Olutimbe lulaga ebivudde mu mulimu.",
+  "Tereka fayiro era oddemu okugiggulawo."
+ ],
+ [
+  "Kozesa $A$1 okutangira endagiriro okukyuka ng’okoppa.",
+  "SUMIFS egatta emiwendo egituukiriza obukwakkulizo.",
+  "XLOOKUP enoonya ekintu n’ezzaayo ekikwatagana nakyo.",
+  "PivotTable ekunganya emiwendo mu bibinja."
+ ],
+ [
+  "Sooka okulaga obubaka obusinga obukulu.",
+  "Teeka ebintu ku lunyiriri olumu bisomeke bulungi.",
+  "Yawula langi y’ennukuta ku y’emabega.",
+  "Kebera obunene n’omutindo gwa fayiro gy’ofulumizza."
+ ],
+ [
+  "Kozesa erinnya okutereka omuwendo.",
+  "Kozesa if okulonda eky’okukola okusinziira ku kakwakkulizo.",
+  "Loop eddamu okukola omulimu ku buli kintu mu lukalala.",
+  "Function ekuŋŋaanya ebiragiro by’oyinza okuddamu okukozesa."
+ ],
+ [
+  "HTML esengeka ebiri ku lupapula.",
+  "CSS efuga langi n’ensengeka.",
+  "JavaScript ekola ku bikolwa by’omukozesa.",
+  "Kebera ebiyingiziddwa ku mukutu ne ku seva."
+ ],
+ [
+  "Kuba pulaani eraga kamera we ziraba era okuume eby’ekyama.",
+  "Gatta amaanyi kamera ze zeetaaga ogagerageranye ne PoE.",
+  "Bala obungi bwa vidiyo eterekebwa buli lunaku.",
+  "Ddamu ozannye vidiyo okakase olunaku n’essaawa."
+ ],
+ [
+  "CPU etuukiriza ebiragiro bya pulogulaamu.",
+  "RAM etereka ebikozesebwa mu kiseera ekyo.",
+  "SSD ekuuma fayiro n’ebyuma bwe biggibwako amasannyalaze.",
+  "Kebera amaanyi agalagiddwa ku kyuma awatali kuggulawo sanduuko ya masannyalaze."
+ ],
+ [
+  "Yawula ensimbi eziyingira ku nsaasaanya.",
+  "Invoice eraga ebibanjibwa kasitoma.",
+  "Kwata ensimbi ezifunye ku invoice entuufu.",
+  "Geraageranya ebitabo byo n’ekiwandiiko kya bbanka."
+ ],
+ [
+  "Manya abantu b’oyagala okutuukako.",
+  "Nyonyola omugaso gwa ky’otunda eri kasitoma.",
+  "Laga omutendera oguddako mu bigambo ebitono.",
+  "Gabanya abaguze ku bonna abaakyalidde omukutu."
+ ],
+ [
+  "Wandiika ekiragiro ekitegeerekeka.",
+  "Wa ekyokulabirako nga tolaga bya kyama.",
+  "Geraageranya ebiddibwamu n’ensibuko eyesigika.",
+  "Longoosa ekiragiro era oddemu okugezesa."
+ ],
+ [
+  "Hardware bye bitundu bya kompyuta by’osobola okukwatako.",
+  "Software ze pulogulaamu eziragira ebyuma.",
+  "Mu spreadsheet wandiika obubonero obale average.",
+  "Saba olukusa nga tonnasaasaanya bifaananyi bya balala."
+ ],
+ [
+  "Kuba ekifaananyi ky’engeri ebyuma gye biyungiddwamu.",
+  "Wa buli kyuma endagiriro yaakyo.",
+  "Gezesa enkolagana wakati w’ebyuma ebibiri byo.",
+  "Kebera ekitundu kimu buli mulundi okuzuula ensobi."
+ ],
+ [
+  "Kebera oba buli mukozi akyalina olukusa lw’etaaga lwokka.",
+  "Wandiika ekibaddewo n’essaawa era otegeeze avunaanyizibwa.",
+  "Salawo ekiseera omulimu kye guyinza okumala nga guyimiridde.",
+  "Gezesa okuzzaawo kkopi mu kifo eky’enjawulo."
+ ],
+ [
+  "Londa omulimu ogw’okuwoomereza ogusobola okupimibwa.",
+  "Ggyamu amannya n’ebikwata ku bakasitoma nga tonnabaako ky’oweereza.",
+  "Kebera buli muwendo n’olunaku ebiddibwamu.",
+  "Ggyako obudde bw’okukebera ku budde bw’owonye."
+ ],
+ [
+  "Tandika pulojekiti empya mu Android Studio ogigezese.",
+  "Column esengeka ebintu okuva waggulu okudda wansi.",
+  "Kebera oba omuwendo mutuufu era okuume ebiyingiziddwa.",
+  "Gezesa pulogulaamu ku ntimbe ez’obunene obw’enjawulo."
+ ],
+ [
+  "Salawo obunene bw’ekifaananyi nga tonnatandika.",
+  "Mask ekweka ekitundu ky’ekifaananyi awatali kukisangula.",
+  "Laga omutwe, olunaku n’engeri y’okutuukirira omuteesiteesi.",
+  "Tereka PSD ey’okukyusa n’ekifaananyi eky’okugabana."
+ ],
+ [
+  "Yawula pulogulaamu etegekeddwa ku seva gye weesalirawo.",
+  "Tereka vidiyo n’ebikwata ku bayizi mu bifo eby’enjawulo.",
+  "Buli mukozesa afune olukusa lw’etaaga lwokka.",
+  "Bala obungi bwa data ekozesebwa buli mwezi."
+ ],
+ [
+  "Sengeka vidiyo, amaloboozi n’ennyimba mu bifo eby’enjawulo.",
+  "Sala ebiseera ebitayamba kulaga mulimu.",
+  "Kendeeza oluyimba amaloboozi gawulirwe bulungi.",
+  "Kebera vidiyo ku ssimu ng’omaze okugifulumya."
+ ],
+ [
+  "Nyonyola omuntu gw’oyamba n’omulimu gw’omuziimbira.",
+  "Laga omulimu gwe wakola ng’ofunye olukusa.",
+  "Wandiika ebinaakolebwa, omuwendo n’ebitali mu ndagaano.",
+  "Laga kasitoma enkozesa y’omulimu era okakase nti agukkirizza."
+ ]
+]

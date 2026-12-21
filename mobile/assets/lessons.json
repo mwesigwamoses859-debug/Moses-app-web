@@ -1,0 +1,147 @@
+[
+ [
+  "Complete OSI Model",
+  "Physical layer\n\nA network cable carries signals. An unlit link indicator can point to a disconnected cable, a disabled port or a power problem. Establish a working link before changing IP settings.\n\nDraw the path from a laptop to its switch. Mark a place where a loose plug could interrupt it.",
+  "Kebera waya n’ettaala eziraga oba kompyuta eyungiddwa.\n\nSwitch esindika fuleemu ng’ekozesa endagiriro ya MAC.\n\nRouter eronda ekkubo ery’okuyisa obubaka bwa IP.\n\nTCP eddamu okusengeka obutundutundu bw’obubaka."
+ ],
+ [
+  "IP Addressing and Subnetting",
+  "IPv4 address\n\nFour octets written in decimal represent 32 bits. Each octet runs from 0 to 255. A device also needs a prefix to decide which destinations are local.\n\nWrite 192.168.8.12 as four octets and explain why 192.168.8.300 is invalid.",
+  "IP ye ndagiriro y’ekyuma ku mutimbagano.\n\nSubnet mask eyawula ekitundu ky’omukutu ku ky’ekyuma.\n\nEndagiriro y’omukutu etegeeza ekibinja ky’ebyuma.\n\nGateway ye nzira ey’okutuuka ku mikutu emirala."
+ ],
+ [
+  "Computer Networking",
+  "Switch\n\nA switch connects wired devices on a local network. Its forwarding table associates learned MAC addresses with ports. A local printer can work even when the internet is down.\n\nDraw a school office with three PCs and a printer. Count the ports including the router uplink.",
+  "Switch egatta ebyuma ku mukutu gumu.\n\nRouter egatta emikutu egy’enjawulo.\n\nDHCP egaba endagiriro za IP okumala ekiseera.\n\nDNS ekyusa erinnya ly’omukutu okufuna endagiriro ya IP."
+ ],
+ [
+  "Cybersecurity Fundamentals",
+  "Confidentiality\n\nLimit records to people who need them. A school register shared with anyone who has a link can expose every pupil. Restrict access to named staff and review sharing regularly.\n\nUsing imaginary records, list who should see marks and who only needs attendance.",
+  "Kkiriza abo bokka abalina olukusa okulaba ebikwata ku bantu.\n\nKuuma ebikwata ku bantu bireme okukyusibwa awatali lukusa.\n\nKakasa nti abakozesa basobola okufuna bye beetaaga mu budde.\n\nKozesa engeri bbiri ez’enjawulo okukakasa omuntu ayingira."
+ ],
+ [
+  "Computer Repair and Maintenance",
+  "Intake record\n\nA symptom is what the user observes. A cause is an explanation to test. Record the exact symptom, recent changes and permission to handle files before repair.\n\nWrite a ticket for a laptop that starts but has a blank screen. Separate observations from guesses.",
+  "Wandiika ekika ky’ekyuma n’ekizibu nnannyini kyo ky’alabye.\n\nTunuulira waya n’ebiyungibwa ku kyuma okuva ebweru.\n\nKyusa ensonga emu yokka buli lw’ogezaako.\n\nNyonyola omulimu ogukoleddwa n’ebyo by’ozzeemu okugezesa."
+ ],
+ [
+  "Microsoft Office 365",
+  "Word\n\nStyles distinguish headings from paragraphs and make long documents easier to reorganise. A PDF preserves the layout for a reader while the editable original remains available.\n\nCreate an invitation with a date, venue and heading. Export it and check the page break.",
+  "Mu Word kozesa emitwe okusengeka ekiwandiiko.\n\nMu Excel gatta emiwendo n’enkola ya SUM.\n\nMu PowerPoint teeka ekirowoozo kimu ekikulu ku buli lupapula.\n\nMu OneDrive kebera ani asobola okulaba oba okukyusa fayiro."
+ ],
+ [
+  "Website Development",
+  "Site map\n\nEach page should help a visitor complete a task. Organise a small service website around the offer, evidence and one clear enquiry path.\n\nDraw a home page, service page and contact page. Mark the shortest path to a quote.",
+  "Wandiika empapula z’omukutu n’engeri gye zigattibwamu.\n\nSooka okukuba ekifaananyi ekiraga ebintu we binaabeera.\n\nKozesa emitwe n’obubonero bwa HTML obutuukana n’amakulu.\n\nGezesa foomu ku ssimu nga tonnafulumya mukutu."
+ ],
+ [
+  "Windows 10 and 11",
+  "File Explorer\n\nA folder path identifies where a file lives. File extensions identify formats. Renaming an extension alone does not convert a document.\n\nCreate a Practice folder with Draft and Final subfolders. Copy a text document and display its extension.",
+  "Kozesa File Explorer okunoonya n’okusengeka fayiro.\n\nTask Manager eraga pulogulaamu ezikozesa amaanyi ga kompyuta.\n\nSooka okutereka omulimu nga tonnatuukanya Windows na mulembe.\n\nTeeka kkopi mu kifo ekirala era ogezeeko okugizzaawo."
+ ],
+ [
+  "Database Management",
+  "Primary key\n\nA table needs a stable identifier for each row. People can share a name, so assign each fictional student a different StudentID.\n\nMake a Students table with two identical names and distinct IDs.",
+  "Primary key eyawula buli lunyiriri ku lulala.\n\nForeign key eyunga olukalala ku lulala.\n\nSELECT eronda ebikwata ku nsonga gy’onoonya.\n\nJOIN egatta ennyiriri ezikwatagana okuva mu bipande ebibiri."
+ ],
+ [
+  "Introduction to Artificial Intelligence",
+  "Training set\n\nA model learns patterns from examples. If every example comes from one school, performance elsewhere is uncertain. Choose inputs that would exist at prediction time.\n\nInvent ten messages labelled enquiry or other. Keep two aside before choosing any rules.",
+  "Ebyokulabirako biyigiriza ekyuma okuyawula ebintu.\n\nLonda akabonero akayamba okwawula ebintu.\n\nKozesa ebyokulabirako ebipya okugezesa enkola.\n\nFalse positive ebaawo ng’ekintu ekituufu kitwalibwa nti kikyamu."
+ ],
+ [
+  "Computer Basics for Beginners",
+  "Input\n\nA computer accepts instructions through devices such as a keyboard, touch screen or microphone. A single tap selects an item while typing inserts text into the active field.\n\nOpen a text editor. Type a shopping list, move the cursor and correct one word without deleting the rest.",
+  "Kiyiboodi eyingiza ennukuta mu kompyuta.\n\nCPU ekola ku biragiro by’ogiwadde.\n\nOlutimbe lulaga ebivudde mu mulimu.\n\nTereka fayiro era oddemu okugiggulawo."
+ ],
+ [
+  "Advanced Microsoft Excel",
+  "Absolute reference\n\nCopying =B2*C2 down a row changes both row numbers. In =B2*$F$1 the dollar signs hold the rate fixed. Keep shared assumptions in labelled cells.\n\nPut 0.1 in F1 and amounts 20000 and 40000 in B2:B3. Copy the formula down. Expect 2000 and 4000.",
+  "Kozesa $A$1 okutangira endagiriro okukyuka ng’okoppa.\n\nSUMIFS egatta emiwendo egituukiriza obukwakkulizo.\n\nXLOOKUP enoonya ekintu n’ezzaayo ekikwatagana nakyo.\n\nPivotTable ekunganya emiwendo mu bibinja."
+ ],
+ [
+  "Graphic Design and Canva",
+  "Visual hierarchy\n\nThe largest, clearest element should communicate the main offer. A viewer scanning a phone needs a headline, one benefit and a clear action before secondary details.\n\nSketch a square poster for a computer class. Pick the first three things a viewer should notice.",
+  "Sooka okulaga obubaka obusinga obukulu.\n\nTeeka ebintu ku lunyiriri olumu bisomeke bulungi.\n\nYawula langi y’ennukuta ku y’emabega.\n\nKebera obunene n’omutindo gwa fayiro gy’ofulumizza."
+ ],
+ [
+  "Python Programming",
+  "Variable\n\nA name refers to a value. In Python, units = 3 and price = 2500 let you compute print(units * price). Strings need conversion before numeric arithmetic.\n\nRun the example. Change units to 5 and check that the result becomes 12500.",
+  "Kozesa erinnya okutereka omuwendo.\n\nKozesa if okulonda eky’okukola okusinziira ku kakwakkulizo.\n\nLoop eddamu okukola omulimu ku buli kintu mu lukalala.\n\nFunction ekuŋŋaanya ebiragiro by’oyinza okuddamu okukozesa."
+ ],
+ [
+  "HTML, CSS and JavaScript",
+  "HTML\n\nMarkup describes content. A label connected by for to an input id helps visitors understand a field. Buttons provide keyboard interaction without extra scripting.\n\nCreate a local page with a heading, a labelled quantity field and a button. Move through it using Tab.",
+  "HTML esengeka ebiri ku lupapula.\n\nCSS efuga langi n’ensengeka.\n\nJavaScript ekola ku bikolwa by’omukozesa.\n\nKebera ebiyingiziddwa ku mukutu ne ku seva."
+ ],
+ [
+  "CCTV Installation and Maintenance",
+  "Coverage plan\n\nBegin with the authorised purpose and draw only the necessary field of view. Avoid private areas, neighbouring windows and unnecessary audio. Use a mock room for practice.\n\nSketch a training room entrance. Mark the target area and two areas that should stay out of view.",
+  "Kuba pulaani eraga kamera we ziraba era okuume eby’ekyama.\n\nGatta amaanyi kamera ze zeetaaga ogagerageranye ne PoE.\n\nBala obungi bwa vidiyo eterekebwa buli lunaku.\n\nDdamu ozannye vidiyo okakase olunaku n’essaawa."
+ ],
+ [
+  "Computer Hardware Engineering",
+  "CPU\n\nA processor runs instructions. A matching socket alone does not guarantee compatibility. Check the board support list, firmware version and cooling requirements before choosing parts.\n\nCompare two fictional processors against a board specification and list what remains unknown.",
+  "CPU etuukiriza ebiragiro bya pulogulaamu.\n\nRAM etereka ebikozesebwa mu kiseera ekyo.\n\nSSD ekuuma fayiro n’ebyuma bwe biggibwako amasannyalaze.\n\nKebera amaanyi agalagiddwa ku kyuma awatali kuggulawo sanduuko ya masannyalaze."
+ ],
+ [
+  "QuickBooks Accounting",
+  "Chart of accounts\n\nA consistent list of accounts groups transactions for reporting. In a practice company, separate sales income, office expenses and the bank balance. Avoid duplicate categories.\n\nSet up a paper ledger for a fictional repair shop and classify a service sale, stationery and a bank deposit.",
+  "Yawula ensimbi eziyingira ku nsaasaanya.\n\nInvoice eraga ebibanjibwa kasitoma.\n\nKwata ensimbi ezifunye ku invoice entuufu.\n\nGeraageranya ebitabo byo n’ekiwandiiko kya bbanka."
+ ],
+ [
+  "Digital Marketing",
+  "Audience\n\nA useful campaign identifies who needs help and why. A school administrator organising term records has a different need from a student seeking revision lessons.\n\nWrite two one-sentence profiles. Identify one problem and a suitable offer for each.",
+  "Manya abantu b’oyagala okutuukako.\n\nNyonyola omugaso gwa ky’otunda eri kasitoma.\n\nLaga omutendera oguddako mu bigambo ebitono.\n\nGabanya abaguze ku bonna abaakyalidde omukutu."
+ ],
+ [
+  "Artificial Intelligence and ChatGPT",
+  "Prompt\n\nDescribe the task, audience, constraints and expected output. A specific instruction such as drafting a 60-word reminder for adult learners is easier to evaluate than a vague request.\n\nWrite a prompt using an imaginary workshop date and fee. Ask for a subject and short reminder.",
+  "Wandiika ekiragiro ekitegeerekeka.\n\nWa ekyokulabirako nga tolaga bya kyama.\n\nGeraageranya ebiddibwamu n’ensibuko eyesigika.\n\nLongoosa ekiragiro era oddemu okugezesa."
+ ],
+ [
+  "ICT for Secondary School Students",
+  "Hardware\n\nPhysical devices include the keyboard, monitor and storage drive. A touch screen combines input with output, so classification depends on the task.\n\nLabel five classroom devices. Describe the information entering and leaving each one.",
+  "Hardware bye bitundu bya kompyuta by’osobola okukwatako.\n\nSoftware ze pulogulaamu eziragira ebyuma.\n\nMu spreadsheet wandiika obubonero obale average.\n\nSaba olukusa nga tonnasaasaanya bifaananyi bya balala."
+ ],
+ [
+  "Computer Networking Practicals",
+  "Topology\n\nA network drawing shows devices and their connections. In a simulator create two PCs connected to a switch. Label each endpoint and port before configuring addresses.\n\nDraw PC-A and PC-B on separate switch ports and save the initial simulation.",
+  "Kuba ekifaananyi ky’engeri ebyuma gye biyungiddwamu.\n\nWa buli kyuma endagiriro yaakyo.\n\nGezesa enkolagana wakati w’ebyuma ebibiri byo.\n\nKebera ekitundu kimu buli mulundi okuzuula ensobi."
+ ],
+ [
+  "Advanced Cybersecurity Fundamentals",
+  "Access reviews\n\nList each role, its business purpose and the least access needed. A receptionist can register visitors without viewing payroll. Review group memberships as well as individual grants.\n\nMap three school roles to read, edit and approve permissions.",
+  "Kebera oba buli mukozi akyalina olukusa lw’etaaga lwokka.\n\nWandiika ekibaddewo n’essaawa era otegeeze avunaanyizibwa.\n\nSalawo ekiseera omulimu kye guyinza okumala nga guyimiridde.\n\nGezesa okuzzaawo kkopi mu kifo eky’enjawulo."
+ ],
+ [
+  "Artificial Intelligence for Business",
+  "Task selection\n\nChoose a repetitive task with measurable results. Drafting stock replies allows human review. Making a financial commitment for a customer requires the owner.\n\nRank three shop tasks by frequency and consequence of error.",
+  "Londa omulimu ogw’okuwoomereza ogusobola okupimibwa.\n\nGgyamu amannya n’ebikwata ku bakasitoma nga tonnabaako ky’oweereza.\n\nKebera buli muwendo n’olunaku ebiddibwamu.\n\nGgyako obudde bw’okukebera ku budde bw’owonye."
+ ],
+ [
+  "Android Application Development",
+  "Project setup\n\nCreate an Empty Activity in Android Studio with Kotlin. Select a test emulator and run the unchanged app first so build issues can be separated from later edits.\n\nRecord the target device and replace the welcome text with a business name.",
+  "Tandika pulojekiti empya mu Android Studio ogigezese.\n\nColumn esengeka ebintu okuva waggulu okudda wansi.\n\nKebera oba omuwendo mutuufu era okuume ebiyingiziddwa.\n\nGezesa pulogulaamu ku ntimbe ez’obunene obw’enjawulo."
+ ],
+ [
+  "Graphic Design and Photoshop",
+  "Document setup\n\nStart with the final dimensions. A square social image might use 1080 by 1080 pixels. For a print job confirm physical size, bleed and colour profile with the printer.\n\nPrepare a square artboard and a separate print brief.",
+  "Salawo obunene bw’ekifaananyi nga tonnatandika.\n\nMask ekweka ekitundu ky’ekifaananyi awatali kukisangula.\n\nLaga omutwe, olunaku n’engeri y’okutuukirira omuteesiteesi.\n\nTereka PSD ey’okukyusa n’ekifaananyi eky’okugabana."
+ ],
+ [
+  "Cloud Computing",
+  "Service models\n\nHosted software supplies a finished application. A managed platform runs your code. A virtual machine gives you operating system control and more maintenance duties.\n\nCompare a hosted mailbox, an app platform and a virtual server.",
+  "Yawula pulogulaamu etegekeddwa ku seva gye weesalirawo.\n\nTereka vidiyo n’ebikwata ku bayizi mu bifo eby’enjawulo.\n\nBuli mukozesa afune olukusa lw’etaaga lwokka.\n\nBala obungi bwa data ekozesebwa buli mwezi."
+ ],
+ [
+  "Professional Video Editing",
+  "Media organisation\n\nKeep original files intact. Sort footage, narration and music into bins, record usage rights and mark strong takes. Use proxy copies if playback stutters.\n\nMake a shot list and label six clips you own.",
+  "Sengeka vidiyo, amaloboozi n’ennyimba mu bifo eby’enjawulo.\n\nSala ebiseera ebitayamba kulaga mulimu.\n\nKendeeza oluyimba amaloboozi gawulirwe bulungi.\n\nKebera vidiyo ku ssimu ng’omaze okugifulumya."
+ ],
+ [
+  "Freelancing and Online Business",
+  "Offer design\n\nName a specific buyer and a deliverable they can inspect. A one-page menu for a restaurant is easier to assess than a general promise of online growth.\n\nWrite an offer for a local business with a measurable outcome.",
+  "Nyonyola omuntu gw’oyamba n’omulimu gw’omuziimbira.\n\nLaga omulimu gwe wakola ng’ofunye olukusa.\n\nWandiika ebinaakolebwa, omuwendo n’ebitali mu ndagaano.\n\nLaga kasitoma enkozesa y’omulimu era okakase nti agukkirizza."
+ ]
+]
