@@ -26,6 +26,8 @@ async function read([company,key,smart]){
 }
 // Check the employer's public hiring signals on every refresh. Never infer jobs from talent pools.
 const pages=[
+ ['GoldPlus Uganda','Wilson Road, Kampala','Small shops & retail','https://shopgoldplus.com/careers','goldplus'],
+ ['Dorndadda','Kisementi, Kampala','Small shops & retail','https://dorndadda.com/careers/','dorndadda'],
  ['K Hotels','Entebbe, Wakiso','Hotels','https://khotels.ug/careers/','khotels'],
  ['Horizon International School','Jinja','Schools','https://horizon.ac.ug/careers','horizon'],
  ['Corporate Security Services (U) Ltd','Kampala','Security companies','https://corporatesecug.com/careers','cssl'],
@@ -40,6 +42,14 @@ async function publicPage([company,area,category,apply,key]){
  function add(role,id,kind='Employer listing'){
  out.push({company,area,category,apply,role,ref:key+'-'+id,kind,external:true,entry:'',closes:''})
  }
+ if(key==='goldplus'&&/Applications close at 5 PM Kampala time on Monday, 4 January 2027/i.test(s)&&Date.now()<Date.parse('2027-01-04T17:00:00+03:00')){
+ for(const [id,role] of ['Brand Creator','Showroom Executive','Cashier','Business Development Manager'].entries()){
+ if(!s.includes(role))continue
+ add(role,'jan27-'+id)
+ Object.assign(out.at(-1),{closes:'2027-01-04',until:'2027-01-04T17:00:00+03:00',deadlineTime:'17:00'})
+ }
+ }
+ if(key==='dorndadda'&&s.split(/Closed Positions/i)[0].split(/Open Positions/i)[1]?.includes('Corporate Sales Assistant'))add('Corporate Sales Assistant','sales')
  if(key==='khotels'){
  const section=s.split(/Open roles/i).slice(1).join(' ').split(/Not the role/i)[0]
  for(const [id,role] of ['Front Office Receptionist','F&B Assistant Manager','Assistant Accountant','HR Assistant','Security Officer'].entries()){
@@ -53,7 +63,7 @@ async function publicPage([company,area,category,apply,key]){
  return out
 }
 export async function onRequestGet({request,waitUntil}){
- const key=new Request(new URL('/api/openings?v=network2',request.url))
+ const key=new Request(new URL('/api/openings?v=network3',request.url))
  const cache=globalThis.caches?.default
  const hit=await cache?.match(key)
  if(hit)return hit
