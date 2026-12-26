@@ -88,3 +88,21 @@ document.addEventListener('click',e=>{const a=e.target.closest('a');if(a&&a.orig
  const link=document.createElement('a');link.href='/'+slug;link.textContent=label;services.prepend(link)
  }
 })()
+
+;(()=>{
+ const menu=document.querySelector('#mtSub>div')
+ if(menu){
+ const work=menu.querySelector('[href="/#selected-projects"]')
+ if(work){work.href='/portfolio';work.textContent='Project portfolio'}
+ }
+ const service=document.querySelector('#service')
+ if(service&&!document.querySelector('#mtDock')){
+ const bar=document.createElement('div')
+ bar.id='mtDock'
+ for(const [label,href,icon] of [['Call now','tel:+256708262179','☎'],['WhatsApp','https://wa.me/256708262179?text='+encodeURIComponent('Hello Moses, I would like help with '+service.querySelector('h1').textContent+'.'),'WA']]){
+ const a=document.createElement('a'),span=document.createElement('span')
+ a.href=href;a.title=label;a.setAttribute('aria-label',label);a.append(icon);span.textContent=label;a.append(span);bar.append(a)
+ }
+ document.body.append(bar)
+ }
+})()

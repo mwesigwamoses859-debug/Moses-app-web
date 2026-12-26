@@ -1349,8 +1349,17 @@ if(a==='withdraw'&&!owner){
  await run('DELETE FROM campus_reviews WHERE student=?',id)
  return reply({ok:true})
 }
-if(owner&&['dashboard','snapshot','recover','exportRecords','businessEntry'].includes(a)){
+if(owner&&['dashboard','snapshot','recover','exportRecords','businessEntry','trackWork'].includes(a)){
+ await run("CREATE TABLE IF NOT EXISTS service_work(ref TEXT PRIMARY KEY,category TEXT,due TEXT,note TEXT,updated INTEGER)")
  await run("CREATE TABLE IF NOT EXISTS business_records(id TEXT PRIMARY KEY,ref TEXT,kind TEXT,description TEXT,amount INTEGER,created INTEGER)")
+}
+if(a==='trackWork'&&owner){
+ const due=clean(b.due,10,0),category=clean(b.category,30),note=clean(b.note,400,0)
+ check(['Website','Computer repair','CCTV','TV decoder','Training','Other'].includes(category))
+ check(!due||(/^\d{4}-\d{2}-\d{2}$/.test(due)&&Number.isFinite(Date.parse(due))&&new Date(due).toISOString().slice(0,10)===due),'Enter a valid follow-up date.')
+ check(await one('SELECT ref FROM desk WHERE ref=?',b.ref),'Request not found.')
+ await run('INSERT INTO service_work VALUES(?,?,?,?,?) ON CONFLICT(ref) DO UPDATE SET category=excluded.category,due=excluded.due,note=excluded.note,updated=excluded.updated',b.ref,category,due,note,now)
+ return reply({ok:true})
 }
 if(a==='businessEntry'&&owner){
  const ref=clean(b.ref,32,0),kind=b.kind,amount=Number(b.amount),description=clean(b.description,140,3)
@@ -1368,7 +1377,7 @@ if(a==='businessEntry'&&owner){
  return reply({ok:true})
 }
 if(owner&&['snapshot','recover','exportRecords'].includes(a)){
- const tables=['business_records','campus_metrics','campus_classes','campus_roll','campus_video','academy_progress','practical','academy_people','desk','mtfa_pay','mtfa_awards','academy_names','campus_groups','campus_seats']
+ const tables=['service_work','business_records','campus_metrics','campus_classes','campus_roll','campus_video','academy_progress','practical','academy_people','desk','mtfa_pay','mtfa_awards','academy_names','campus_groups','campus_seats']
  if(a==='recover'){
  check(b.confirm==='RESTORE MISSING','Type RESTORE MISSING to confirm.')
  const snap=await one('SELECT content FROM campus_archive WHERE created=?',Number(b.created))
@@ -1404,7 +1413,8 @@ if(a==='claim'&&!owner){
 }
 if(a==='deskUpdate'&&owner){
  const fields=['status','message','quote','invoice','receipt'].map(k=>clean(b[k],k==='status'?80:1500,k==='status'?1:0))
- check(await run('UPDATE desk SET status=?,message=?,quote=?,invoice=?,receipt=? WHERE ref=?',...fields,b.ref))
+ await run("CREATE TABLE IF NOT EXISTS business_records(id TEXT PRIMARY KEY,ref TEXT,kind TEXT,description TEXT,amount INTEGER,created INTEGER)")
+ check(await run("UPDATE desk SET status=?,message=?,quote=?,invoice=CASE WHEN EXISTS(SELECT 1 FROM business_records WHERE ref=desk.ref AND kind='Invoice') THEN invoice ELSE ? END,receipt=CASE WHEN EXISTS(SELECT 1 FROM business_records WHERE ref=desk.ref AND kind='Receipt') THEN receipt ELSE ? END WHERE ref=?",...fields,b.ref))
  return reply({ok:true})
 }
 if(a==='refer'&&!owner){
@@ -1496,6 +1506,7 @@ const campus={classes,teams,roster,paidTeams,signer:settings.signer||'',direct:!
  roll:await all('SELECT * FROM campus_roll WHERE ? OR student=? ORDER BY starts DESC LIMIT 500',owner?1:0,id),
  reviews:await all('SELECT * FROM campus_reviews WHERE ? OR student=?',owner?1:0,id)}
 if(owner)Object.assign(campus,{
+ tracking:await all("SELECT w.*,d.contact,d.status FROM service_work w JOIN desk d ON w.ref=d.ref ORDER BY (w.due=''),w.due,w.updated DESC"),
  ledger:await all('SELECT * FROM business_records ORDER BY created DESC'),
  traffic:await all("SELECT substr(day,1,7) month,sum(views) total FROM campus_metrics GROUP BY month ORDER BY month DESC LIMIT 12"),
  enquiryMonths:await all("SELECT strftime('%Y-%m',created,'unixepoch','+3 hours') month,count(*) total FROM desk GROUP BY month ORDER BY month DESC LIMIT 12"),

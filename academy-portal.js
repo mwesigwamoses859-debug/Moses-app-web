@@ -121,6 +121,7 @@ await api(a,b);await dashboard();if(a==='pay'){statusLine.textContent='Pending a
 })}
 root.onclick=e=>{const {act,i}=e.target.dataset;if(!act)return
 handle(async()=>{
+if(state.owner&&act==='workExcel')return CampusFiles.workbook([['Reference','Customer contact','Category','Stage','Follow-up EAT','Office notes'],...state.campus.tracking.map(x=>[x.ref,x.contact,x.category,x.status,x.due,x.note])],'Private-work-list')
 if(state.owner&&act==='businessExcel')return CampusFiles.workbook([['Month EAT','Academy UGX','Other receipts and income UGX','Expenses UGX','Net UGX','Page views','Requests'],...businessRows(),[],['Reference','Type','Description','Amount UGX','Date EAT'],...state.campus.ledger.map(x=>[x.ref,x.kind,x.description,x.amount,date(x.created)])],'Business-report')
 if(state.owner&&act==='businessPDF')return CampusFiles.pdf('Business report',date(state.now)+' EAT',businessRows().map(([month,a,b,c,d,v,n])=>[month,'Academy '+money(a)+' / Other income '+money(b)+' / Expenses '+money(c)+' / Net '+money(d)+' / Views '+v+' / Requests '+n]),'Private office copy','Business-report')
 if(act==='room')return showRoom(i)
@@ -140,7 +141,7 @@ const campus=state.campus,team=campus.teams[i]
 const group=team?campus.roster.filter(x=>x.team===team.code):[]
 if(act==='teamAwards')return printGroup(group)
 if(act==='teamReport')return CampusFiles.workbook([['Roster ID','Account','Course','Chapters of 4','Pass score','Certificate'],...group.map(x=>[x.label,x.student,x.course,x.done||0,x.score,x.serial])],team.code)
-if(act==='deskReport'&&state.owner)return CampusFiles.workbook([['Reference','Received EAT','Account','Stage','Request','Progress'],...state.desk.map(x=>[x.ref,date(x.created),x.customer,x.status,x.brief,x.message])],'Service-requests')
+if(act==='deskReport'&&state.owner)return CampusFiles.workbook([['Reference','Received EAT','Account','Contact','Stage','Request','Progress'],...state.desk.map(x=>[x.ref,date(x.created),x.customer,x.contact,x.status,x.brief,x.message])],'Service-requests')
 if(act==='report'&&state.owner)return CampusFiles.workbook([['MTN ID','Account','Course or group','UGX','State','Submitted EAT','Approved EAT','Expires EAT','Payer phone'],...state.payments.map(x=>[x.tx,x.student,x.course,x.amount,x.state,date(x.submitted),date(x.approved),date(x.expiry),x.phone])],'MTN-reconciliation')
 if(act==='exportRecords'&&state.owner){
  const res=await api('exportRecords')
@@ -305,7 +306,7 @@ function hubView(){
  let h=''
  const jobs=desk.map((j,i)=>panel(j.ref+' · '+j.status,
  '<p>'+date(j.created)+' EAT</p><p class="lines">'+esc(j.brief)+'</p>'+
- (owner?['invoice','receipt'].filter(k=>j[k]).map(k=>'<button data-act="document" data-i="'+i+'" data-kind="'+k+'">PDF '+k+'</button>').join('')+'<b>'+esc(j.contact)+'</b>'+formHub('deskUpdate','Save customer update',item('ref',j.ref)+'<label>Stage or appointment<input name="status" required maxlength="80" value="'+esc(j.status)+'" placeholder="Under repair / Ready for collection / Website delivered"></label>'+field('Progress and next step','message',j.message)+['quote','invoice','receipt'].map(k=>field('Customer '+k,k,j[k])).join('')+'<small>Only record receipts after confirming payment. All updates appear in the linked account.</small>'):
+ (owner?['invoice','receipt'].filter(k=>j[k]).map(k=>'<button data-act="document" data-i="'+i+'" data-kind="'+k+'">PDF '+k+'</button>').join('')+'<b>'+esc(j.contact)+'</b>'+formHub('deskUpdate','Save customer update',item('ref',j.ref)+'<label>Stage or appointment<input name="status" required maxlength="80" value="'+esc(j.status)+'" placeholder="Under repair / Ready for collection / Website delivered"></label>'+field('Progress and next step','message',j.message)+['quote','invoice','receipt'].map(k=>field('Customer '+k,k,j[k]).replace('<textarea ',(state.campus.ledger||[]).some(x=>x.ref===j.ref&&x.kind.toLowerCase()===k)?'<textarea readonly ':'<textarea ')).join('')+'<small>Only record receipts after confirming payment. All updates appear in the linked account.</small>'):
  '<p class="lines">'+esc(j.message)+'</p>'+['quote','invoice','receipt'].filter(k=>j[k]).map(k=>'<button data-act="document" data-i="'+i+'" data-kind="'+k+'">Download '+k+'</button>').join('')))).join('')
  h+=panel((owner?'Service requests & bookings':'My service requests')+' · '+desk.length,
  '<a href="/appointments">Request a quote or repair</a>'+(owner?'<p>Latest 150 requests. Confirm the contact and agreed scope before sending documents.</p>':formHub('claim','Link request','<label>Private tracking code<input required autocomplete="off" maxlength="48" name="secret"></label>'))+jobs,desk.length>0)
@@ -392,8 +393,18 @@ function businessRows(){
 }
 function businessPanel(){
  const rows=businessRows(),d=state.campus
- const follow=state.desk.filter(j=>j.status==='Received'&&state.now-j.created>=86400)
+ const tracking=d.tracking||[],today=new Date((state.now+10800)*1000).toISOString().slice(0,10)
+ const follow=[...tracking.filter(j=>j.due&&j.due<=today),...state.desk.filter(j=>j.status==='Received'&&state.now-j.created>=86400&&!tracking.some(t=>t.ref===j.ref))]
+ const workForm=(j,t)=>formHub('trackWork','Save private tracking',item('ref',j.ref)+'<label>Work type<select name="category">'+['Website','Computer repair','CCTV','TV decoder','Training','Other'].map(k=>'<option'+(t.category===k?' selected':'')+'>'+k+'</option>').join('')+'</select></label><label>Follow up on (Uganda) · clear when done<input type="date" name="due" value="'+esc(t.due||'')+'"></label>'+field('Office notes · never enter passwords','note',t.note||'',400))
+ const recent=state.desk.filter(j=>!tracking.some(t=>t.ref===j.ref))
+ const work=panel('Projects and repairs · '+tracking.length+' tracked','<p>Select a request below to assign a work type and reminder. Private notes are visible only to the office. Update customer-facing progress under Service requests.</p>'+cb('workExcel','Export tracked work')+'<label>Find by name, reference or type<input id="workSearch" type="search"></label><div id="workRows">'+[...tracking,...recent].map(j=>panel((j.category||'Unassigned')+' · '+j.ref+' · '+j.contact+' · '+j.status+(j.due?' · '+j.due:''),'<p>'+esc(j.brief||j.note||'')+'</p>'+workForm(j,j))).join('')+'</div>')
  const summary=rows.slice(0,12).map(([m,a,b,c,n,v,r])=>'<p><b>'+m+'</b> · '+v+' page views · '+r+' enquiries<br>Approved Academy '+money(a)+' · Other income '+money(b)+' · Expenses '+money(c)+' · Net '+money(n)+'</p>').join('')
  const form=formHub('businessEntry','Record entry',item('entry',crypto.randomUUID().replaceAll('-',''))+choice('Entry type','kind',[['Expense','Expense'],['Income','Other income'],['Invoice','Issue invoice'],['Receipt','Issue receipt and record income']])+choice('Service request','ref',[['','No linked request'],...state.desk.map(j=>[j.ref,j.ref+' · '+j.contact])])+inp('Description visible on document','description','text','minlength="3" maxlength="140"')+inp('Amount UGX','amount','number','min="1" max="999999999" step="1"')+'<label><input type="checkbox" name="confirm" value="yes"> I checked the request and amount. For receipts I verified payment.</label>')
- return '<h2>Business office</h2>'+panel('Follow up · '+follow.length,'<p>Requests still marked Received after 24 hours, among the latest 150. Update the stage under Service requests.</p>'+follow.map(j=>'<p>'+esc(j.ref)+' · '+esc(j.contact)+' · '+date(j.created)+'</p>').join(''))+panel('Income, expenses and service documents','<p>Choose a request to issue one invoice or one full payment receipt. Receipts count as income. Do not enter the same payment twice or re-enter Academy income. Entries use today’s Uganda date.</p>'+form+d.ledger.slice(0,40).map(x=>'<p>'+date(x.created)+' · '+esc(x.ref)+' '+esc(x.kind)+' '+money(x.amount)+' · '+esc(x.description)+'</p>').join(''))+panel('Monthly business reports',cb('businessExcel','Excel')+cb('businessPDF','PDF')+'<p>Page views include repeat visits. Traffic and enquiry data cover up to 12 active months. Older missing counts appear as zero.</p>'+summary)
+ return '<h2>Business office</h2>'+panel('Follow up · '+follow.length,'<p>Scheduled follow-ups due today or earlier, plus unassigned requests still marked Received after 24 hours among the latest 150.</p>'+follow.map(j=>'<p>'+esc(j.ref)+' · '+esc(j.contact)+' · '+esc(j.due||date(j.created))+'</p>').join(''))+work+panel('Income, expenses and service documents','<p>Choose a request to issue one invoice or one full payment receipt. Receipts count as income. Do not enter the same payment twice or re-enter Academy income. Entries use today’s Uganda date.</p>'+form+d.ledger.slice(0,40).map(x=>'<p>'+date(x.created)+' · '+esc(x.ref)+' '+esc(x.kind)+' '+money(x.amount)+' · '+esc(x.description)+'</p>').join(''))+panel('Monthly business reports',cb('businessExcel','Excel')+cb('businessPDF','PDF')+'<p>Page views include repeat visits. Traffic and enquiry data cover up to 12 active months. Older missing counts appear as zero.</p>'+summary)
 }
+
+root.addEventListener('input',e=>{
+ if(e.target.id!=='workSearch')return
+ const term=e.target.value.toLowerCase().trim()
+ for(const row of root.querySelectorAll('#workRows > details'))row.hidden=!row.querySelector('summary').textContent.toLowerCase().includes(term)
+})
