@@ -21,6 +21,12 @@ let {courses,owner,payments,students,reports,id,open}=state
 let h='<button data-act="refresh">Refresh</button> <button data-act="logout">Sign out</button>'
 
 clearInterval(examTimer)
+if(owner&&state.campus.ledger){
+ h+=businessPanel()
+ if(!state.campus.archives.some(x=>x.created>state.now-86400)){
+ try{await api('snapshot');h+='<p>Daily office snapshot saved.</p>'}catch{h+='<p>Snapshot unavailable. Export private records from Backup & recovery.</p>'}
+ }
+}
 h+=campusView()+hubView()
 if(state.announcement)h+='<p class="msg">'+esc(state.announcement)+'</p>'
 if(owner){
@@ -115,6 +121,8 @@ await api(a,b);await dashboard();if(a==='pay'){statusLine.textContent='Pending a
 })}
 root.onclick=e=>{const {act,i}=e.target.dataset;if(!act)return
 handle(async()=>{
+if(state.owner&&act==='businessExcel')return CampusFiles.workbook([['Month EAT','Academy UGX','Other receipts and income UGX','Expenses UGX','Net UGX','Page views','Requests'],...businessRows(),[],['Reference','Type','Description','Amount UGX','Date EAT'],...state.campus.ledger.map(x=>[x.ref,x.kind,x.description,x.amount,date(x.created)])],'Business-report')
+if(state.owner&&act==='businessPDF')return CampusFiles.pdf('Business report',date(state.now)+' EAT',businessRows().map(([month,a,b,c,d,v,n])=>[month,'Academy '+money(a)+' / Other income '+money(b)+' / Expenses '+money(c)+' / Net '+money(d)+' / Views '+v+' / Requests '+n]),'Private office copy','Business-report')
 if(act==='room')return showRoom(i)
 if(act==='download'&&!state.owner){
  const p=state.payments[i]
@@ -123,7 +131,7 @@ if(act==='download'&&!state.owner){
 }
 if(act==='document'){
  const job=state.desk[i],kind=e.target.dataset.kind
- return downloadRecord(job.ref+'-'+kind,[job.ref,kind,job[kind]].join('\n'))
+ return CampusFiles.pdf(kind[0].toUpperCase()+kind.slice(1)+' '+job.ref,'MosesTechFix Solutions / 0708 262 179',[[job.ref,job[kind]]],'Nansana, Uganda',job.ref+'-'+kind)
 }
 if(act==='logout'){await api(act);state=null;clearInterval(examTimer);login();return}
 if(act==='refresh')return dashboard()
@@ -297,7 +305,7 @@ function hubView(){
  let h=''
  const jobs=desk.map((j,i)=>panel(j.ref+' · '+j.status,
  '<p>'+date(j.created)+' EAT</p><p class="lines">'+esc(j.brief)+'</p>'+
- (owner?'<b>'+esc(j.contact)+'</b>'+formHub('deskUpdate','Save customer update',item('ref',j.ref)+'<label>Stage or appointment<input name="status" required maxlength="80" value="'+esc(j.status)+'" placeholder="Under repair / Ready for collection / Website delivered"></label>'+field('Progress and next step','message',j.message)+['quote','invoice','receipt'].map(k=>field('Customer '+k,k,j[k])).join('')+'<small>Only record receipts after confirming payment. All updates appear in the linked account.</small>'):
+ (owner?['invoice','receipt'].filter(k=>j[k]).map(k=>'<button data-act="document" data-i="'+i+'" data-kind="'+k+'">PDF '+k+'</button>').join('')+'<b>'+esc(j.contact)+'</b>'+formHub('deskUpdate','Save customer update',item('ref',j.ref)+'<label>Stage or appointment<input name="status" required maxlength="80" value="'+esc(j.status)+'" placeholder="Under repair / Ready for collection / Website delivered"></label>'+field('Progress and next step','message',j.message)+['quote','invoice','receipt'].map(k=>field('Customer '+k,k,j[k])).join('')+'<small>Only record receipts after confirming payment. All updates appear in the linked account.</small>'):
  '<p class="lines">'+esc(j.message)+'</p>'+['quote','invoice','receipt'].filter(k=>j[k]).map(k=>'<button data-act="document" data-i="'+i+'" data-kind="'+k+'">Download '+k+'</button>').join('')))).join('')
  h+=panel((owner?'Service requests & bookings':'My service requests')+' · '+desk.length,
  '<a href="/appointments">Request a quote or repair</a>'+(owner?'<p>Latest 150 requests. Confirm the contact and agreed scope before sending documents.</p>':formHub('claim','Link request','<label>Private tracking code<input required autocomplete="off" maxlength="48" name="secret"></label>'))+jobs,desk.length>0)
@@ -370,4 +378,22 @@ else{
 login()
 dashboard().catch(login)
 setInterval(async()=>{if(state?.owner&&root.querySelector('#publish')&&!document.hidden){try{let d=await api('dashboard');let n=d.payments.filter(p=>p.state==='Pending').length;if(n!==previous)statusLine.textContent=n+' pending payments. Refresh to review.'}catch{statusLine.textContent='Sign in again to check payments.'}}},60000)
+}
+
+function businessRows(){
+ const d=state.campus,months=new Map(),month=t=>new Date((t+10800)*1000).toISOString().slice(0,7)
+ function row(m){if(!months.has(m))months.set(m,[m,0,0,0,0,0,0]);return months.get(m)}
+ row(month(state.now))
+ for(const p of state.payments)if(p.state==='Approved'&&p.approved)row(month(p.approved))[1]+=Number(p.amount)
+ for(const x of d.ledger)if(x.kind!=='Invoice')row(month(x.created))[x.kind==='Expense'?3:2]+=x.amount
+ for(const x of d.traffic)row(x.month)[5]=x.total
+ for(const x of d.enquiryMonths)row(x.month)[6]=x.total
+ return [...months.values()].sort((a,b)=>b[0].localeCompare(a[0])).map(r=>{r[4]=r[1]+r[2]-r[3];return r})
+}
+function businessPanel(){
+ const rows=businessRows(),d=state.campus
+ const follow=state.desk.filter(j=>j.status==='Received'&&state.now-j.created>=86400)
+ const summary=rows.slice(0,12).map(([m,a,b,c,n,v,r])=>'<p><b>'+m+'</b> · '+v+' page views · '+r+' enquiries<br>Approved Academy '+money(a)+' · Other income '+money(b)+' · Expenses '+money(c)+' · Net '+money(n)+'</p>').join('')
+ const form=formHub('businessEntry','Record entry',item('entry',crypto.randomUUID().replaceAll('-',''))+choice('Entry type','kind',[['Expense','Expense'],['Income','Other income'],['Invoice','Issue invoice'],['Receipt','Issue receipt and record income']])+choice('Service request','ref',[['','No linked request'],...state.desk.map(j=>[j.ref,j.ref+' · '+j.contact])])+inp('Description visible on document','description','text','minlength="3" maxlength="140"')+inp('Amount UGX','amount','number','min="1" max="999999999" step="1"')+'<label><input type="checkbox" name="confirm" value="yes"> I checked the request and amount. For receipts I verified payment.</label>')
+ return '<h2>Business office</h2>'+panel('Follow up · '+follow.length,'<p>Requests still marked Received after 24 hours, among the latest 150. Update the stage under Service requests.</p>'+follow.map(j=>'<p>'+esc(j.ref)+' · '+esc(j.contact)+' · '+date(j.created)+'</p>').join(''))+panel('Income, expenses and service documents','<p>Choose a request to issue one invoice or one full payment receipt. Receipts count as income. Do not enter the same payment twice or re-enter Academy income. Entries use today’s Uganda date.</p>'+form+d.ledger.slice(0,40).map(x=>'<p>'+date(x.created)+' · '+esc(x.ref)+' '+esc(x.kind)+' '+money(x.amount)+' · '+esc(x.description)+'</p>').join(''))+panel('Monthly business reports',cb('businessExcel','Excel')+cb('businessPDF','PDF')+'<p>Page views include repeat visits. Traffic and enquiry data cover up to 12 active months. Older missing counts appear as zero.</p>'+summary)
 }

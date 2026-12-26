@@ -1,6 +1,6 @@
 (()=>{
 const page=location.pathname
-if(!navigator.globalPrivacyControl&&navigator.doNotTrack!=='1'&&location.hostname==='mosestechfixsolution.com'){
+if(!navigator.globalPrivacyControl&&navigator.doNotTrack!=='1'&&['mosestechfixsolution.com','www.mosestechfixsolution.com'].includes(location.hostname)){
  fetch('/api/academy',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'view',page}),credentials:'omit',referrerPolicy:'no-referrer'}).catch(()=>{})
 }
 const voices=document.querySelector('#voices')

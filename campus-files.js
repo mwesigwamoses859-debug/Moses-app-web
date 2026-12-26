@@ -13,7 +13,7 @@ function pdf(title,subtitle,sections,footer,filename){
  const put=(s,x,z,size,bold=false,color='0.09 0.18 0.28')=>stream+='BT /F'+(bold?2:1)+' '+size+' Tf '+color+' rg '+x+' '+z+' Td ('+safe(s)+') Tj ET\n'
  function start(){
  stream='0.04 0.17 0.29 rg 0 730 595 112 re f\n0.03 0.61 0.54 rg 0 724 595 6 re f\n'
- put('MOSESTECHFIX    /    ACADEMY',42,811,11,true,'0.48 0.95 0.84')
+ put(/^(Estimate|Invoice|Receipt|Business)/.test(title)?'MOSESTECHFIX    /    SOLUTIONS':'MOSESTECHFIX    /    ACADEMY',42,811,11,true,'0.48 0.95 0.84')
  put(title,42,775,Math.min(20,840/title.length),true,'1 1 1')
  put(subtitle,42,746,10,false,'1 1 1');y=689
  }

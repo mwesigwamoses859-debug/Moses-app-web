@@ -1150,6 +1150,8 @@ if(['vacancy','outcome','flagJob'].includes(a)){
  return reply({ref})
 }
 if(a==='enquire'){
+ check(!b.website,'Please retry.')
+ check(!/[\r\n]/.test(b.contact)&&!/^https?:/i.test(b.contact),'Enter a contact number or email.')
  const contact=clean(b.contact,110,6),brief=clean(b.brief,1100,8)
  check(/^[a-f0-9]{48}$/.test(b.secret)&&/^MTF-[A-F0-9]{10}$/.test(b.ref),'Refresh the page and try again.')
  await limit('desk',12)
@@ -1347,8 +1349,26 @@ if(a==='withdraw'&&!owner){
  await run('DELETE FROM campus_reviews WHERE student=?',id)
  return reply({ok:true})
 }
+if(owner&&['dashboard','snapshot','recover','exportRecords','businessEntry'].includes(a)){
+ await run("CREATE TABLE IF NOT EXISTS business_records(id TEXT PRIMARY KEY,ref TEXT,kind TEXT,description TEXT,amount INTEGER,created INTEGER)")
+}
+if(a==='businessEntry'&&owner){
+ const ref=clean(b.ref,32,0),kind=b.kind,amount=Number(b.amount),description=clean(b.description,140,3)
+ check(['Income','Expense','Invoice','Receipt'].includes(kind)&&Number.isSafeInteger(amount)&&amount>0&&amount<=999999999,'Check type and amount.')
+ check(/^[a-f0-9]{32}$/.test(b.entry),'Refresh your office.')
+ if(ref)check(await one('SELECT ref FROM desk WHERE ref=?',ref),'Unknown request.')
+ const doc=['Invoice','Receipt'].includes(kind)
+ if(doc){
+ check(ref&&b.confirm==='yes','Confirm the amount and request before issuing.')
+ const field=kind==='Invoice'?'invoice':'receipt'
+ const number=kind+' '+ref+' · UGX '+amount.toLocaleString('en-US')+' · '+new Date((now+10800)*1000).toISOString().slice(0,10)
+ const result=await db.batch([q("INSERT OR IGNORE INTO business_records SELECT ?,?,?,?,?,? WHERE EXISTS(SELECT 1 FROM desk WHERE ref=? AND COALESCE("+field+",'')='')",b.entry,ref,kind,description,amount,now,ref),q("UPDATE desk SET "+field+"=? WHERE ref=? AND COALESCE("+field+",'')='' AND EXISTS(SELECT 1 FROM business_records WHERE id=? AND ref=?)",number+'\n'+description,ref,b.entry,ref)])
+ check(result[0].meta.changes,'Already issued. Review the existing document.')
+ }else check(await run('INSERT OR IGNORE INTO business_records VALUES(?,?,?,?,?,?)',b.entry,ref,kind,description,amount,now),'Already saved.')
+ return reply({ok:true})
+}
 if(owner&&['snapshot','recover','exportRecords'].includes(a)){
- const tables=['campus_classes','campus_roll','campus_video','academy_progress','practical','academy_people','desk','mtfa_pay','mtfa_awards','academy_names','campus_groups','campus_seats']
+ const tables=['business_records','campus_metrics','campus_classes','campus_roll','campus_video','academy_progress','practical','academy_people','desk','mtfa_pay','mtfa_awards','academy_names','campus_groups','campus_seats']
  if(a==='recover'){
  check(b.confirm==='RESTORE MISSING','Type RESTORE MISSING to confirm.')
  const snap=await one('SELECT content FROM campus_archive WHERE created=?',Number(b.created))
@@ -1476,6 +1496,9 @@ const campus={classes,teams,roster,paidTeams,signer:settings.signer||'',direct:!
  roll:await all('SELECT * FROM campus_roll WHERE ? OR student=? ORDER BY starts DESC LIMIT 500',owner?1:0,id),
  reviews:await all('SELECT * FROM campus_reviews WHERE ? OR student=?',owner?1:0,id)}
 if(owner)Object.assign(campus,{
+ ledger:await all('SELECT * FROM business_records ORDER BY created DESC'),
+ traffic:await all("SELECT substr(day,1,7) month,sum(views) total FROM campus_metrics GROUP BY month ORDER BY month DESC LIMIT 12"),
+ enquiryMonths:await all("SELECT strftime('%Y-%m',created,'unixepoch','+3 hours') month,count(*) total FROM desk GROUP BY month ORDER BY month DESC LIMIT 12"),
  jobs:await all("SELECT * FROM ug_jobs ORDER BY (status='Pending') DESC,created DESC LIMIT 250"),
  outcomes:await all("SELECT * FROM ug_feedback ORDER BY (status='Pending') DESC,created DESC LIMIT 250"),
  deliveries:await all('SELECT event,student,kind,sent,status FROM campus_mail ORDER BY sent DESC LIMIT 60'),

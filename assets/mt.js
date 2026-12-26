@@ -80,3 +80,11 @@ new MutationObserver(render).observe(box,{childList:true,subtree:true});render()
 window.addEventListener('pageshow',()=>document.body.classList.remove('mtLoading'))
 document.addEventListener('click',e=>{const a=e.target.closest('a');if(a&&a.origin===location.origin&&a.pathname!==location.pathname&&!a.target&&!a.download&&!e.ctrlKey&&!e.metaKey){document.body.classList.add('mtLoading');setTimeout(()=>document.body.classList.remove('mtLoading'),4000)}})
 })()
+
+;(()=>{
+ const services=document.querySelector('#mtSub>div')
+ if(!services||services.querySelector('[href="/instant-quote"]'))return
+ for(const [slug,label] of [['cctv-cameras-uganda','CCTV cameras'],['dstv-tv-decoders-uganda','DStv & TV decoders'],['instant-quote','Instant quotation']]){
+ const link=document.createElement('a');link.href='/'+slug;link.textContent=label;services.prepend(link)
+ }
+})()
