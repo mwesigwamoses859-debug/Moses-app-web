@@ -49,13 +49,13 @@ body[data-mt] .mc:hover{transform:translateY(-2px);background:#1946d4}
 .visual>a{display:flex;justify-content:center;gap:10px;color:#bdd6ff;font-size:13px;margin:32px 0 0}
 .visual>a b{color:white}
 .device{position:relative;width:100%;filter:drop-shadow(0 22px 19px #04122e55)}
-.laptop,.phone{background:#091322;padding:1.5%;border:2px solid #8092a7;border-radius:4% 4% 1% 1%/6% 6% 1% 1%;position:relative;width:89%;margin-left:4%;aspect-ratio:1.59}
+.laptop,.device .phone{background:#091322;padding:1.5%;border:2px solid #8092a7;border-radius:4% 4% 1% 1%/6% 6% 1% 1%;position:relative;width:89%;margin-left:4%;aspect-ratio:1.59}
 .laptop:after{content:"";position:absolute;top:100%;height:5%;left:-7%;right:-7%;background:linear-gradient(#f5f7ff,#95a4b7 60%,#415875);border-radius:2px 2px 5% 5%/2px 2px 100% 100%}
 .laptop:before{content:"";position:absolute;top:100%;left:40%;width:20%;height:1.8%;background:#687c97;z-index:1;border-radius:0 0 7px 7px}
 .device img{position:absolute;inset:3%;width:94%;height:94%;display:block;object-fit:cover;object-position:top;border-radius:3px}
-.phone{position:absolute;bottom:-8%;right:0;width:22%;aspect-ratio:.51;border-radius:16%/8%;overflow:hidden;box-shadow:-5px 10px 20px #06112555}
+.device .phone{position:absolute;bottom:-8%;right:0;width:22%;aspect-ratio:.51;border-radius:16%/8%;overflow:hidden;box-shadow:-5px 10px 20px #06112555}
 .phone img{border-radius:14%/7%;object-position:12% 0}
-.phone:after{content:"";position:absolute;top:4%;left:35%;width:30%;height:4%;border-radius:30px;background:#08111e}
+.device .phone:after{content:"";position:absolute;top:4%;left:35%;width:30%;height:4%;border-radius:30px;background:#08111e}
 .band{padding-block:clamp(52px,6vw,90px)}
 .pale{background:var(--pale)}
 .msgrid,.mtCatalog,.mtStudy,.mwork,.plans,.mf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
@@ -233,7 +233,7 @@ body[data-mt=index] .mk{letter-spacing:.11em}
 [data-mt=academy-office] #portal #login button[value=login]{background:#2051eb}
 @media(max-width:480px){[data-mt=academy-office] #portal #login button[value=office]{display:block;width:calc(100% - 8px);margin-top:14px}}
 .phone img{object-position:top left}
-.phone:after{display:none}
+.device .phone:after{display:none}
 .laptop img{object-position:top left}
 .mproject:nth-child(n+3) .laptop img{object-fit:contain;background:#f1f6fc;object-position:center}
 .mproject:nth-child(3) .laptop img{background:#122644}
@@ -247,3 +247,49 @@ body[data-mt=index] .mk{letter-spacing:.11em}
 @media(max-width:385px){#mtNav .mtLogo{font-size:15px;gap:3px}#mtNav .mtLogo img{width:39px;height:31px}}
 #award img{display:block;width:112px;height:auto;margin:0 auto 10px;background:white}
 @media print{body:has(#award) #award{background:white!important;color:black!important}}
+
+/* Shared circuit artwork. Keep forms, controls and printed documents opaque. */
+@media screen {
+ body[data-mt]{
+  --circuit:url("/assets/circuit-field.webp");
+  --paper:linear-gradient(90deg,#f5fbffdf,#f9fcfffa 19%,#fffffffc 52%,#f9fcfffa 81%,#f5fbffdf);
+  --veil:linear-gradient(95deg,#05183f50 0%,#0b37652e 55%,#00696b22);
+  background-image:var(--paper),var(--circuit)!important;
+  background-position:center top!important;
+  background-repeat:repeat-y!important;
+  background-size:100% clamp(360px,41vw,720px)!important
+ }
+ html.mtDark body[data-mt]{--paper:linear-gradient(90deg,#081a3270,#091a32f7 20%,#091a32f7 80%,#081a3270)}
+ html body[data-mt] :is(.mh,.page-hero,#mtEnd),html body[data-mt] main>section.intro:not(:has(form)),html body[data-mt] #service>header,html body[data-mt=jobs]>header{
+  background-color:#071934!important;
+  background-image:var(--veil),var(--circuit)!important;
+  background-repeat:no-repeat!important;
+  background-size:100% 100%!important;
+  background-position:center!important
+ }
+ body[data-mt] .mh:before{display:none}
+ body[data-mt] #mtEnd{--veil:linear-gradient(#06183462,#061630a8)}
+ @media(max-width:720px){
+  body[data-mt]{--veil:linear-gradient(90deg,#0718346b,#071834b8 35%,#07183444)}
+  html body[data-mt] :is(.mh,.page-hero,#mtEnd),html body[data-mt] main>section.intro:not(:has(form)),html body[data-mt] #service>header,html body[data-mt=jobs]>header{
+   background-size:100% 100%,auto 100%!important;background-position:center,right center!important
+  }
+ }
+}
+#service header .tvShowcase,.tvSpot{display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:clamp(22px,4vw,60px)}
+#service .tvShowcase h1{font-size:clamp(33px,4vw,54px)}
+.tvShowcase figure{margin:0;border-radius:18px;background:#031329;box-shadow:0 15px 40px #00123459;overflow:hidden;border:1px solid #c7faff42}
+.tvShowcase img,.tvSpot img{display:block;width:100%;height:auto}
+.tvShowcase figcaption{color:#cdfff5;font-weight:650;display:grid;grid-template-columns:1fr 1fr;text-align:center;font-size:14px;padding:10px 0}
+.tvShowcase figcaption span+span{border-left:1px solid #d2f1ff42}
+#service p.tvNote{font-size:14px;max-width:none;margin-top:0}
+body[data-mt=index] .tvSpot{background:#071d39;color:white;border-radius:19px;padding:clamp(22px,4vw,50px);margin-bottom:48px}
+body[data-mt=index] .tvSpot h2{font-size:clamp(26px,3vw,40px);color:white;line-height:1.13;letter-spacing:-.035em;margin:12px 0}
+body[data-mt=index] .tvSpot p{color:#d8e6fa;margin:14px 0 22px}
+body[data-mt=index] .tvSpot .mk{color:#86fbd6}
+body[data-mt=index] .tvSpot .mc{background:#89f7d6;color:#071d39}
+.tvSpot img{border-radius:12px}
+@media(max-width:810px){#service header .tvShowcase,.tvSpot{grid-template-columns:1fr}.tvShowcase figure,.tvSpot>a{width:min(100%,510px);margin-inline:auto}}
+
+@media(min-width:801px){#service~#mtDock a{width:44px;height:44px}body[data-mt=supply] #mtList .mobileBook{display:none}}
+@media(max-width:720px){body[data-mt] :is(#service>header,.mh,.page-hero){--veil:linear-gradient(90deg,#07183489,#071834ab 36%,#07183485)}}
