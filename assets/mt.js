@@ -88,3 +88,21 @@ document.addEventListener('click',e=>{const a=e.target.closest('a');if(a&&a.orig
  const link=document.createElement('a');link.href='/'+slug;link.textContent=label;services.prepend(link)
  }
 })()
+
+;(()=>{
+ const menu=document.querySelector('#mtSub>div')
+ if(menu){
+ const work=menu.querySelector('[href="/#selected-projects"]')
+ if(work){work.href='/portfolio';work.textContent='Project portfolio'}
+ }
+ const service=document.querySelector('#service')
+ if(service&&!document.querySelector('#mtDock')){
+ const bar=document.createElement('div')
+ bar.id='mtDock'
+ for(const [label,href,icon] of [['Call now','tel:+256708262179','<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"><path d="M5 3l4 1 1 5-3 2q2 4 6 6l2-3 5 1 1 4q-1 4-7 1Q4 16 3 7q-1-3 2-4z"/></svg>'],['WhatsApp','https://wa.me/256708262179?text='+encodeURIComponent('Hello Moses, I would like help with '+service.querySelector('h1').textContent+'.'),'<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"><path d="M3 21l1-5a9 9 0 1 1 4 4z M8 9q1 5 6 6l2-2 M8 9l1-2"/></svg>']]){
+ const a=document.createElement('a'),span=document.createElement('span')
+ a.href=href;a.title=label;a.setAttribute('aria-label',label);a.innerHTML=icon;span.textContent=label;a.append(span);bar.append(a)
+ }
+ document.body.append(bar)
+ }
+})()

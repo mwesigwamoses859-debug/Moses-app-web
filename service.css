@@ -27,3 +27,11 @@
 #service #pdf{background:transparent;color:var(--sea);border:1px solid}
 #service #result{white-space:pre-wrap;overflow-wrap:anywhere}
 @media(max-width:760px){#service .layout{display:block}#service article{grid-template-columns:36px 1fr}#service .phone{padding-left:6px}#service button{width:100%}}
+#service #workList article{grid-template-columns:1fr 1fr;align-items:center;gap:clamp(22px,5vw,64px);padding:40px 0}
+#workList img{display:block;width:100%;border-radius:12px;border:1px solid var(--edge);box-shadow:0 12px 36px #08193317}
+#workList .similar,#service #askLink{display:inline-block;color:var(--sea);font-weight:700;text-decoration:underline;padding:12px 5px}
+#service button[hidden]{display:none}
+#service #adviser{scroll-margin-top:90px}
+#service #transfer{background:var(--sea);color:var(--bg)}
+#service footer{padding-bottom:68px}
+@media(max-width:760px){#service #workList article{grid-template-columns:1fr;gap:14px;padding:24px 0}}

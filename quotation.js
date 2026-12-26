@@ -10,6 +10,13 @@ const items=[
  ['cctv','CCTV cameras',0,'Supply or installation'],
  ['visit','Other IT support',0,'Scope to confirm']]
 const param=new URLSearchParams(location.search).get('service')||'web'
+const options=new URLSearchParams(location.search)
+const towns={'it-nansana':'Nansana','it-kampala':'Kampala','it-wakiso':'Wakiso','it-entebbe':'Entebbe'}
+if(Object.hasOwn(towns,options.get('area')))$('town').value=towns[options.get('area')]
+if(/^[0-3]$/.test(options.get('project')))$('notes').value='I would like a website similar to '+['Augur Tours & Travel','PID Uganda','Mädchen Sports Foundation','V-Learning Uganda'][options.get('project')]+'. '
+function openAdviser(){$('adviser').open=true;$('question').focus()}
+$('askLink').onclick=openAdviser
+if(location.hash==='#adviser')openAdviser()
 const hex=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),v=>v.toString(16).padStart(2,'0')).join('')
 let ref,secret,attempted=false
 function reset(){ref='MTF-'+hex(5).toUpperCase();secret=hex(24);attempted=false}
@@ -61,6 +68,22 @@ $('ask').onsubmit=async e=>{
  e.preventDefault();const q=$('question').value.trim(),out=$('answer')
  if(!q||/[@]|\d{7}|password|\bpin\b/i.test(q)){out.textContent='Remove personal or payment details first.';return}
  out.textContent='Checking…'
+ $('transfer').hidden=false
+ $('transfer').onclick=()=>{
+ if($('send').disabled&&$('send').textContent==='Request received')return
+ if($('send').disabled&&$('result').textContent==='Sending…')return
+ const parts=[$('notes').value.trim(),q].filter(Boolean).join(' ')
+ if(parts.length>250){out.textContent='Your notes and question exceed 250 characters. Shorten them first.';return}
+ const match=[['course',/learn|course|training/i],['cctv',/camera|cctv|recorder/i],['tv',/decoder|dstv|star.?times|gotv|dish|aerial/i],['school',/school management/i],['repair',/repair|broken/i],['basic',/monthly/i],['web',/website/i]].find(([,re])=>re.test(q))
+ const selected=items.filter(([id])=>Number($(id).value)>0)
+ if(match&&!Number($(match[0]).value)){
+ if(!options.has('service')&&!$('notes').value.trim()&&selected.length===1&&$('web').value==='1')$('web').value=0
+ $(match[0]).value=1
+ }
+ $('notes').value=parts;$('notes').dispatchEvent(new Event('input',{bubbles:true}))
+ $('transfer').hidden=true;$('town').focus();$('total').scrollIntoView({block:'center'})
+ $('result').textContent='Review the selected services and quantity before sending. Nothing has been submitted.'
+ }
  try{const r=await fetch('/api/assistant',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({questions:[q]})});const a=await r.json();if(!r.ok||!a.answer)throw Error();out.textContent=a.answer}
  catch{out.textContent=/course|training/i.test(q)?'Live courses start at UGX 200,000 each. Visit Academy for course topics.':/decoder|cctv|camera|dstv/i.test(q)?'Select the equipment above and include your town, quantity and installation needs. Moses will confirm pricing.':'Use the service list for starting prices or request a callback below.'}
 }
