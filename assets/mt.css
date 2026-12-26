@@ -293,3 +293,12 @@ body[data-mt=index] .tvSpot .mc{background:#89f7d6;color:#071d39}
 
 @media(min-width:801px){#service~#mtDock a{width:44px;height:44px}body[data-mt=supply] #mtList .mobileBook{display:none}}
 @media(max-width:720px){body[data-mt] :is(#service>header,.mh,.page-hero){--veil:linear-gradient(90deg,#07183489,#071834ab 36%,#07183485)}}
+
+/* Compact decoder preview on the homepage only. */
+@media (min-width:811px){
+ body[data-mt=index] .tvSpot{grid-template-columns:minmax(0,1fr) min(34%,320px)}
+ body[data-mt=index] .tvSpot p{max-width:56ch}
+}
+@media (max-width:810px){
+ body[data-mt=index] .tvSpot>a{width:min(74%,260px)}
+}
