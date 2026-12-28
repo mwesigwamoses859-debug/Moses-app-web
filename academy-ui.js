@@ -16,6 +16,9 @@ if(d.announcement)$('#news').textContent=d.announcement
 if(!d.payments)$('#news').textContent+=' Payments closed. Do not pay.'
 const go=id=>'<a class="enrol" href="/academy-office?course='+encodeURIComponent(id)+'">Choose '+html(id)+'</a>'
 $('#plans').innerHTML=Object.entries(d.passes).map(([name,n],i)=>'<article><small>'+['7 DAYS','30 DAYS','3 MONTHS','12 MONTHS'][i]+'</small><h3>'+fee(n)+'</h3>'+go(name)+'</article>').join('')
+const first=['Advanced Microsoft Excel','Microsoft Office 365','Computer Basics for Beginners','Website Development']
+const order=c=>first.includes(c.id)?first.indexOf(c.id):first.length
+d.courses.sort((a,b)=>order(a)-order(b))
 const groups=[...new Set(d.courses.map(x=>x.group))]
 $('#subject').innerHTML+='<option>'+groups.join('</option><option>')+'</option>'
 const slug=id=>'/learn-'+id.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/-$/,'')
