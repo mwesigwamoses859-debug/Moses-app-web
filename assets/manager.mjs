@@ -1,4 +1,5 @@
 import {fees,entry,state,totals,today,clean,key,check} from './books.mjs'
+const preview=location.hostname.endsWith('.pages.dev')
 const $=s=>document.querySelector(s),main=$('#main'),box=$('#box')
 let lug=localStorage.getItem('mt-lang')==='lg',data=null,branch='',page='overview',from=today(),to=from,busy=false,notice='',lastId=null
 const t=(a,b)=>lug?b:a
@@ -29,6 +30,7 @@ async function api(payload,path='manager'){
  return result
 }
 async function load(){
+ if(preview){render();return}
  try{data=await api({action:'load'})}catch(e){if(e.message!=='signin')throw e;data=null}
  branch=data?.branches?.[0]||'';page='overview';render()
 }
@@ -50,7 +52,14 @@ const rowsTable=rows=>rows.length?table(['#',label('day'),label('type'),label('i
 function render(){
  document.documentElement.lang=lug?'lg':'en';$('#lang').textContent=lug?'English':'Luganda'
  $('#account').innerHTML=data?button('exit',data.demo?t('Exit demo','Va mu kugezesa'):t('Sign out','Fuluma')):button('login',label('login'))
- if(!data){main.innerHTML=landing();return}
+ if(!data){
+  main.innerHTML=landing()
+  if(preview){
+   document.querySelectorAll('[data-act="login"],[data-act="register"]').forEach(b=>b.remove())
+   main.insertAdjacentHTML('afterbegin','<div class="callout">'+t('Preview only. Try the sample shop without signing in. No records are saved.','Gezaako edduuka. Ebiwandiiko tebiterekebwa.')+'</div>')
+  }
+  return
+ }
  if(data.office){
   main.innerHTML=`<h1>${t('Plan requests','Okusaba')}</h1><p>${t('Match the business and user ID against your own payment statement before approving. Approval adds 30 days.','Kakasa okusasula ku lukalala lwo nga tonnakkiriza ennaku 30.')}</p>`+(data.queue.map((r,i)=>`<div class="panel"><b>${esc(r.name)} · ${esc(r.uid)}</b> · ${label(r.requested)} · ${money(fees[r.requested])}<div class="buttons">${button('approve:'+i,t('Confirm payment','Kakasa okusasula'))}${button('decline:'+i,t('Decline','Gaana'))}</div></div>`).join('')||noRows());return
  }
@@ -91,7 +100,7 @@ async function mutate(b){
    const n=clean(b.branch);check(!data.branches.some(s=>key(s)===key(n)),'duplicate');data.branches.push(n)
   }else data.rows.push(entry(data.rows,b,data.branches,'trial',data.version+1))
   data.version++
- }else data=await api({version:data.version,...b})
+ }else data=await api({uid:data.uid,version:data.version,...b})
  if(b.action==='branch'){branch=clean(b.branch);page='overview'}
  if(b.action==='entry'){lastId=data.version;notice=t('Saved','Kiterekeddwa')+' · #'+lastId;page='overview'}
  render()
@@ -173,7 +182,7 @@ async function action(id){
  case 'page':page=v;return render()
  case 'login':case 'register':
   return modal(label(k),`<small>${t('Use your Academy ID or create one with 5–30 letters, digits or underscores. Password must have 12–128 characters. Signing in ends your other Academy session.','Kozesa ID ya Academy, oba guno gube mulundi gwo ogusooka. ID ennukuta 5–30, ekigambo eky’ekyama 12–128. Okuyingira kuggalawo olutuula olulala.')}</small>`+field('id','ID','text','required pattern="[A-Za-z0-9_]{5,30}" autocomplete="username"')+`<label>${t('Password','Ekigambo eky’ekyama')}<input name="password" type="password" autocomplete="${k==='register'?'new':'current'}-password" required minlength="12" maxlength="128"></label>`,label(k),async f=>{await api({action:k,...f},'academy');await load()})
- case 'branch':case 'start':return modal(label(k),(k==='start'?field('name',t('Business name','Erinnya lya bizinensi')):'')+field('branch',label('branch')),t('Save','Tereka'),async f=>{if(k==='start'){data=await api({action:'start',...f});branch=data.branches[0];render()}else await mutate({action:'branch',...f})})
+ case 'branch':case 'start':return modal(label(k),(k==='start'?field('name',t('Business name','Erinnya lya bizinensi')):'')+field('branch',label('branch')),t('Save','Tereka'),async f=>{if(k==='start'){data=await api({action:'start',uid:data.uid,...f});branch=data.branches[0];render()}else await mutate({action:'branch',...f})})
  case 'add':return openEntry(v)
  case 'repay':return openEntry('repay',+v)
  case 'void':{

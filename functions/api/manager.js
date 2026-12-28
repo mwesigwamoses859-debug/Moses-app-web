@@ -24,6 +24,7 @@ export async function onRequest({request,env}){
    }else check(b.action==='load')
    return send({office:true,queue:(await q('SELECT uid,name,requested,version FROM bm_accounts WHERE requested IS NOT NULL ORDER BY rowid').all()).results})
   }
+  if(b.action!=='load')check(b.uid===uid,'stale')
   if(b.action==='start'){
    const name=clean(b.name),branch=clean(b.branch)
    await q("INSERT OR IGNORE INTO bm_accounts(uid,name,branches,plan,expires) VALUES(?,?,?,'trial',?)",uid,name,JSON.stringify([branch]),now+14*86400).run()

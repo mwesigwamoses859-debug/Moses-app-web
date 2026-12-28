@@ -36,5 +36,13 @@ $('#subject').onchange=$('#find').oninput=()=>{page=0;draw()}
 $('#prevCourse').onclick=()=>{if(page>0){page--;draw();$('#courses').scrollIntoView()}}
 $('#nextCourse').onclick=()=>{if(!$('#nextCourse').disabled){page++;draw();$('#courses').scrollIntoView()}}
 draw()
-}).catch(()=>{area.textContent='The catalogue could not load. Please refresh before paying.'})
+}).catch(()=>{
+ $('#news').textContent='Only free lessons are available here right now. Please wait for live enrolment before paying.'
+ $('.filters').style.display='none'
+ $('#coursePages').style.display='none'
+ $('#classes').style.display='block'
+ area.innerHTML='<a class="enrol" href="/course-guide">Search all 29 free course guides →</a>'
+ for(const el of [$('#passes'),$('#lessons')]){el.nextElementSibling.style.display='none';el.textContent=el.id==='passes'?'Passes temporarily unavailable':'Start with a free lesson above'}
+ $('#office365').style.display='none'
+ })
 })()
