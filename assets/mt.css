@@ -528,3 +528,9 @@ body[data-mt=index] .tvSpot .mc{background:#89f7d6;color:#071d39}
   body[data-mt] #mtNav :is(a,button,summary,.mtLogo small){color:LinkText!important}
  }
 }
+
+/* Keep product CTA text white against a contrast-safe blue in both themes. */
+@media screen {
+ body[data-mt=index] #software .mlink a.mc{background:#184a9c;color:#fff!important;border:1px solid #184a9c}
+ body[data-mt=index] #software .mlink a.mc:hover{background:#123b80;color:#fff!important;border-color:#123b80}
+}
