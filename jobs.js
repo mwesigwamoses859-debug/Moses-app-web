@@ -1,7 +1,7 @@
 (()=>{
 const find=id=>document.getElementById(id)
 const groups=["Supermarkets", "Hotels", "Schools", "Hospitals", "Factories", "Security companies", "Restaurants", "Small shops & retail"]
-const views={browse:['vacancies'],account:['account'],directory:['directory'],alerts:['alerts'],first:['first','practice','more'],feedback:['feedback','stories'],employers:['employers'],review:['review']}
+const views={browse:['vacancies'],account:['account'],directory:['directory'],alerts:['alerts'],first:['first','practice','more'],feedback:['feedback','stories'],employers:['employers','premium'],review:['review']}
 function route(scroll=true){
  const hash=location.hash.slice(1)||'vacancies'
  const active=Object.keys(views).find(k=>views[k].includes(hash))||'browse'
@@ -9,10 +9,10 @@ function route(scroll=true){
  for(const id of key==='browse'?['browse']:ids)find(id).hidden=key!==active
  }
  for(const a of find('tabs').children){
- if(a.hash==='#'+views[active][0])a.setAttribute('aria-current','page')
+ if(a.hash==='#'+(hash==='premium'?'premium':views[active][0]))a.setAttribute('aria-current','page')
  else a.removeAttribute('aria-current')
  }
- if(scroll)(['more','practice'].includes(hash)?find(hash):find('tabs')).scrollIntoView({block:'start'})
+ if(scroll)(['more','practice','premium'].includes(hash)?find(hash):find('tabs')).scrollIntoView({block:'start'})
 }
 route(false)
 window.addEventListener('hashchange',()=>route())
@@ -57,7 +57,7 @@ function paginate(id,n,page,size,change){
  box.append(prev,el('span',(1+page*size)+'–'+Math.min(n,(page+1)*size)+' of '+n),next)
 }
 function draw(){
- const box=find('matches'),list=[...local,...remote].filter(j=>(!j.until||Date.parse(j.until)>Date.now())&&(!j.closes||j.closes>=date(0)))
+ const box=find('matches'),list=[...local,...remote].sort((a,b)=>Number(!b.external&&!!b.featured)-Number(!a.external&&!!a.featured)).filter(j=>(!j.until||Date.parse(j.until)>Date.now())&&(!j.closes||j.closes>=date(0)))
  const matches=list.filter(j=>[j.role,j.company,j.details].join(' ').toLowerCase().includes(find('query').value.toLowerCase().trim())&&j.area.toLowerCase().includes(find('area').value.toLowerCase().trim())&&(!find('sector').value||find('sector').value===j.category||({'Shops & retail':['Supermarkets','Small shops & retail'],Hospitality:['Hotels','Restaurants'],Health:['Hospitals'],Education:['Schools'],Manufacturing:['Factories']}[find('sector').value]||[]).includes(j.category))&&(!find('entry').checked||['No degree required','School leavers welcome'].includes(j.entry)))
  box.replaceChildren()
  if(!matches.length)box.append(el('p',find('entry').checked?'No matching roles explicitly welcome school leavers or waive degree requirements right now. Check the apprenticeship portal below.':list.length?'No matches. Try another area or remove a filter.':'No vacancies loaded yet. Check the employer directory below.'))
@@ -67,7 +67,7 @@ function draw(){
  for(const j of matches.slice(jp*6,jp*6+6)){
  const card=el('article',''),actions=el('div','')
  actions.className='actions'
- card.append(el('small',(j.reviewed?'CHECKED '+j.reviewed:j.external?'EMPLOYER SITE':'LOCALLY REVIEWED')+' · '+j.category),el('h3',j.role),el('strong',j.company+' · '+j.area),el('p',[j.kind,j.entry,j.pay,j.reviewed?'Live refresh unavailable. Confirm this vacancy on the employer site.':j.closes?'Closes '+j.closes+(j.deadlineTime?' at '+j.deadlineTime:'')+' EAT':'Check deadline on employer site'].filter(Boolean).join(' · ')))
+ card.append(el('small',(!j.external&&j.featured?'SPONSORED · ':'')+(j.reviewed?'CHECKED '+j.reviewed:j.external?'EMPLOYER SITE':'LOCALLY REVIEWED')+' · '+j.category),el('h3',j.role),el('strong',j.company+' · '+j.area),el('p',[j.kind,j.entry,j.pay,j.reviewed?'Live refresh unavailable. Confirm this vacancy on the employer site.':j.closes?'Closes '+j.closes+(j.deadlineTime?' at '+j.deadlineTime:'')+' EAT':'Check deadline on employer site'].filter(Boolean).join(' · ')))
  if(j.details)card.append(el('p',j.details))
  card.append(j.external?link('View original and apply ↗',j.apply):link('Apply directly · '+j.apply,j.apply.includes('@')?'mailto:'+j.apply:'tel:'+j.apply.replace(/[ -]/g,'')),el('p','Ref '+j.ref+' · Got the job? Tell us below.'))
  actions.append(button('Save job',async()=>{if(!me){pending=j;location.hash='account';tell('Sign in as an applicant to save this job.');return}if(me.kind!=='Applicant')return tell('Use an applicant account to save jobs.');await track(j,'Saved',true)}),button('Feedback',()=>feedback(j)),link('Share via WhatsApp','https://wa.me/?text='+encodeURIComponent(j.role+' · '+j.company+' · '+j.area+' '+(j.external?j.apply:location.origin+'/jobs?q='+encodeURIComponent(j.role)))))
@@ -335,6 +335,12 @@ async function review(){
  }catch(e){box.textContent=e.message}
 }
 window.addEventListener('hashchange',review);review()
+find('featureRequest').onsubmit=e=>{
+ e.preventDefault()
+ const ref=find('featureRef').value.trim().toUpperCase()
+ if(!/^JOB-[A-F0-9]{14}$/.test(ref))return tell('Enter your vacancy reference from the free listing submission.')
+ location.href='https://wa.me/256708262179?text='+encodeURIComponent('Hello Moses, I would like to enquire about the UGX 20,000 featured Uganda Jobs advert for '+ref+'. Please confirm eligibility, availability and payment instructions before I pay.')
+}
 find('ask').onsubmit=e=>{
  e.preventDefault();const d=data(e.target),area=d.district.trim()
  if(!area)return tell('Enter your district.')
@@ -364,6 +370,7 @@ for(const action of ['vacancy','outcome']){
  if(!r.ok||!d.ref)throw Error(d.error||'Submission not confirmed.')
  form.reset();consent();if(action==="vacancy")refresh().catch(()=>{})
  out.textContent='Saved · '+d.ref+(action==='vacancy'?' · Awaiting review. Save your reference.':' · Thank you. Save this reference for corrections.')
+ if(action==='vacancy'){const field=find('featureRef');field.value=d.ref;out.append(document.createTextNode(' · '),link('Optional featured advert','#premium'));}
  }catch(error){out.textContent=error.message+' If unsure, contact Moses before resubmitting.'}
  finally{button.disabled=false}
  }

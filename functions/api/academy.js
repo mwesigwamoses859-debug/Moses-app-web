@@ -1064,13 +1064,14 @@ step='class setup'
 await prepareAcademy(db)
 await expand(db)
 await prepareCampus(db)
+await prepareJobFeatures(db)
 const settings=Object.fromEntries((await db.prepare('SELECT k,v FROM academy_settings').all()).results.map(x=>[x.k,x.v]))
 const passOnly=extension.map(x=>x[0]).filter(x=>!settings["individual:"+x])
 const passes=Object.fromEntries(Object.entries(defaultPasses).map(([k,v])=>[k,Number(settings[k]||v)]))
 const open=env.ACADEMY_OPEN==='yes',announcement=settings.announcement||''
 if(r.method==='GET'){
  if(new URL(r.url).searchParams.has('jobs')){
- const jobs=(await db.prepare("SELECT j.ref,company,role,area,category,kind,pay,details,apply,closes,l.entry FROM ug_jobs j LEFT JOIN ug_links l ON l.ref=j.ref WHERE status='Open' AND closes>=date('now','+3 hours') ORDER BY created DESC LIMIT 500").all()).results
+ const jobs=(await db.prepare("SELECT j.ref,company,role,area,category,kind,pay,details,apply,closes,l.entry,EXISTS(SELECT 1 FROM ug_featured f WHERE f.ref=j.ref AND f.revoked=0 AND f.expires>unixepoch('now')) featured FROM ug_jobs j LEFT JOIN ug_links l ON l.ref=j.ref WHERE status='Open' AND closes>=date('now','+3 hours') ORDER BY featured DESC,created DESC LIMIT 500").all()).results
  const stories=(await db.prepare("SELECT body FROM ug_feedback WHERE status='Public' AND result='Hired' AND share=1 ORDER BY created DESC LIMIT 12").all()).results
  return reply({jobs,stories})
  }
@@ -1196,6 +1197,23 @@ const profile=await one('SELECT name,goal FROM academy_people WHERE student=?',i
 if(a==='profile'&&!owner){
  check(typeof b.name==='string'&&b.name.trim().length>=3&&b.name.length<=80&&typeof b.goal==='string'&&b.goal.length<=160,'Enter a full name and a short goal.')
  await run('INSERT OR REPLACE INTO academy_people VALUES(?,?,?)',id,b.name.trim(),b.goal)
+ return reply({ok:true})
+}
+if(['featureJob','endJobFeature'].includes(a)){
+ check(owner,'Office access required.')
+ const ref=clean(b.ref,40,6)
+ if(a==='endJobFeature'){
+ check(await run("UPDATE ug_featured SET revoked=1 WHERE ref=? AND revoked=0 AND expires>?",ref,now),'No active featured vacancy.')
+ }else{
+ check(b.verified==='yes'&&b.amount==='20000','Confirm UGX 20,000 received in your merchant statement.')
+ const receipt=clean(b.receipt,80,5).toUpperCase()
+ check(/^[A-Z0-9][A-Z0-9.-]{4,46}[A-Z0-9]$/.test(receipt),'Enter the transaction reference exactly as received.')
+ check(await run(`INSERT OR IGNORE INTO ug_featured(tx,ref,started,expires)
+ SELECT ?,j.ref,?,min(?,unixepoch(j.closes||' 23:59:59+03:00')) FROM ug_jobs j
+ WHERE j.ref=? AND j.status='Open' AND j.closes>=date(?,'unixepoch','+3 hours')
+ AND NOT EXISTS(SELECT 1 FROM ug_featured WHERE ref=j.ref AND revoked=0 AND expires>?)
+ AND NOT EXISTS(SELECT 1 FROM mtfa_pay WHERE tx=?)`,receipt,now,now+14*86400,ref,now,now,receipt),'Only an open vacancy with a new payment reference can be featured. Check the listing and receipt.')
+ }
  return reply({ok:true})
 }
 if(['moderateJob','moderateStory'].includes(a)){
@@ -1510,7 +1528,8 @@ if(owner)Object.assign(campus,{
  ledger:await all('SELECT * FROM business_records ORDER BY created DESC'),
  traffic:await all("SELECT substr(day,1,7) month,sum(views) total FROM campus_metrics GROUP BY month ORDER BY month DESC LIMIT 12"),
  enquiryMonths:await all("SELECT strftime('%Y-%m',created,'unixepoch','+3 hours') month,count(*) total FROM desk GROUP BY month ORDER BY month DESC LIMIT 12"),
- jobs:await all("SELECT * FROM ug_jobs ORDER BY (status='Pending') DESC,created DESC LIMIT 250"),
+ jobs:await all("SELECT j.*,(SELECT max(expires) FROM ug_featured WHERE ref=j.ref AND revoked=0 AND expires>?) featuredUntil FROM ug_jobs j ORDER BY (status='Pending') DESC,created DESC LIMIT 250",now),
+ featuredPayments:await all("SELECT tx,ref,started,expires,revoked FROM ug_featured ORDER BY started DESC LIMIT 250"),
  outcomes:await all("SELECT * FROM ug_feedback ORDER BY (status='Pending') DESC,created DESC LIMIT 250"),
  deliveries:await all('SELECT event,student,kind,sent,status FROM campus_mail ORDER BY sent DESC LIMIT 60'),
  completed:await one('SELECT COUNT(DISTINCT student) learners,COUNT(*) certificates FROM mtfa_awards'),
@@ -1629,11 +1648,11 @@ check((groupOrder&&groupOrder.amount===b.amount)||(course?.live&&(liveOrder||!pa
 check(b.network===undefined||b.network==='MTN','Only MTN MoMo payments are accepted.')
 const phone=String(b.phone||'').replace(/[ -]/g,'').replace(/^\+256/,'256')
 check(/^[A-Z0-9][A-Z0-9.-]{4,46}[A-Z0-9]$/.test(tx)&&/^(0|256)7[0-9]{8}$/.test(phone),'Check transaction ID and Uganda phone number.')
-if(await one('SELECT tx FROM mtfa_pay WHERE tx=?',tx)){
+if(await one('SELECT tx FROM mtfa_pay WHERE tx=? UNION SELECT tx FROM ug_featured WHERE tx=?',tx,tx)){
  await run('INSERT INTO repeats VALUES(?,1,?) ON CONFLICT(student) DO UPDATE SET attempts=attempts+1,last=excluded.last',id,now)
  check(false,'Duplicate ID or pending request. Contact Moses before paying again.')
 }
-check(await run("INSERT OR IGNORE INTO mtfa_pay(tx,student,course,amount,phone,submitted) SELECT ?,?,?,?,?,? WHERE NOT EXISTS(SELECT 1 FROM mtfa_pay WHERE student=? AND course IN (?,?) AND state='Pending')",tx,id,c,b.amount,phone,now,id,baseCourse,livePrefix+baseCourse),'Duplicate ID or pending request. Contact Moses before paying again.')
+check(await run("INSERT OR IGNORE INTO mtfa_pay(tx,student,course,amount,phone,submitted) SELECT ?,?,?,?,?,? WHERE NOT EXISTS(SELECT 1 FROM mtfa_pay WHERE student=? AND course IN (?,?) AND state='Pending') AND NOT EXISTS(SELECT 1 FROM ug_featured WHERE tx=?)",tx,id,c,b.amount,phone,now,id,baseCourse,livePrefix+baseCourse,tx),'Duplicate ID or pending request. Contact Moses before paying again.')
 
 if(env.RESEND_API_KEY){
  await later(mailStart(admin,'pending:'+tx,'MTN payment awaiting review','A payment reference was submitted. Match the reference, sender and amount against the merchant statement before approval.').then(ok=>run("INSERT OR REPLACE INTO academy_settings VALUES('mail',?)",ok?'Last alert accepted by provider':'Alert unconfirmed. Check delivery log.')))
@@ -1676,6 +1695,15 @@ async function prepareCampus(db){
  "INSERT OR IGNORE INTO academy_settings VALUES('campusJobs3','ready')"
  ]
  await db.batch(schema.map(t=>db.prepare(t)))
+}
+async function prepareJobFeatures(db){
+ if(await db.prepare("SELECT k FROM academy_settings WHERE k='jobsFeatured1'").first())return
+ await db.batch([
+ "CREATE TABLE IF NOT EXISTS ug_featured(tx TEXT PRIMARY KEY,ref TEXT NOT NULL,started INTEGER NOT NULL,expires INTEGER NOT NULL,revoked INTEGER NOT NULL DEFAULT 0)",
+ "CREATE INDEX IF NOT EXISTS ug_featured_ref ON ug_featured(ref,expires)",
+ "CREATE TRIGGER IF NOT EXISTS ug_featured_close AFTER UPDATE OF status ON ug_jobs WHEN NEW.status<>'Open' BEGIN UPDATE ug_featured SET revoked=1 WHERE ref=NEW.ref; END",
+ "INSERT OR IGNORE INTO academy_settings VALUES('jobsFeatured1','ready')"
+ ].map(s=>db.prepare(s)))
 }
 const lugandaGuides=[
  [
