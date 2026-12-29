@@ -911,11 +911,11 @@ body[data-mt=index] .tvSpot .mc{background:#89f7d6;color:#071d39}
     --sheet-link: #134e9e;
     --text-width: 68ch;
     background-color: var(--canvas)!important;
-    background-image: linear-gradient(transparent 55%,var(--canvas)),var(--wash-top),var(--wave),var(--lower-glow)!important;
-    background-size: 100% 600px,100% 600px,max(1080px,100%) 600px,100% 100%!important;
+    background-image: linear-gradient(transparent 314px,var(--canvas) 598px,transparent 1000px),var(--wash-top),var(--wave),var(--lower-glow)!important;
+    background-size: 100% 100%,100% 600px,max(1080px,100%) 600px,100% 100%,100% 100%!important;
     background-position: top center,top center,center top,top center!important;
     background-repeat: no-repeat!important;
-    min-height: 100vh;
+    display:flow-root;min-height:100vh;
   }
   html.mtDark body:is([data-mt]:not([data-mt=index]),[data-glass-app]) {
     --canvas: #0b2038;
