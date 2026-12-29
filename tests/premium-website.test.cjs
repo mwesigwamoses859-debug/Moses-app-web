@@ -48,3 +48,5 @@ test('Public payment guidance explicitly avoids confusing a contact number for a
  const s=source('connect.html')
  assert.ok(!s.includes('All payments can be made to this number'));assert.match(s,/Do not treat a contact number as a payment destination/);assert.match(s,/\/appointments#payment/)
 })
+
+test('Corporate review keeps existing service paths and uses direct WhatsApp quote',()=>{const h=source('index.html');assert.match(h,/Get a quote on WhatsApp/);assert.match(h,/https:\/\/wa.me\/256708262179\?text=/);assert.match(h,/corpFrame/);assert.equal((h.match(/class="corpProjectImage"/g)||[]).length,4);assert.match(source('assets/mt.css'),/Corporate review variant/);assert.match(source('computer-repair.html'),/Repair appointments and device drop-offs are by arrangement/);assert.doesNotMatch(source('computer-repair.html'),/published contact hours/)});
