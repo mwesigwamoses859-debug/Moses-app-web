@@ -645,3 +645,31 @@ body[data-mt=index] .tvSpot .mc{background:#89f7d6;color:#071d39}
   body[data-mt] #mtNav :is(a,button,summary,.mtLogo small){color:LinkText!important}
  }
 }
+
+/* Liquid Glass tabs: a clear colour response without movement or layout shift. */
+@media screen {
+ body[data-mt] #mtNav :is(#mtList>a,#mtSub>summary,#mtSub>div a){border-radius:999px;transition:color .15s ease,background-color .15s ease,box-shadow .15s ease}
+ body[data-mt] #mtNav #mtSub>div a{border-radius:12px}
+ body[data-mt] #mtNav #mtSub[open]>summary{color:#10456b!important;background:#d9edf8;box-shadow:0 0 0 6px #d9edf8}
+ html.mtDark body[data-mt] #mtNav #mtSub[open]>summary{color:#ecf8ff!important;background:#335c76;box-shadow:0 0 0 6px #335c76}
+ body[data-mt] #mtNav :is(#mtList>a,#mtSub>summary):focus-visible{color:#10456b!important;background:#cceafa!important;box-shadow:0 0 0 6px #cceafa}
+ body[data-mt] #mtNav #mtSub>div a:focus-visible{background:#cceafa!important;color:#10456b!important}
+ html.mtDark body[data-mt] #mtNav :is(#mtList>a,#mtSub>summary):focus-visible{background:#335c76!important;color:#f1fcff!important;box-shadow:0 0 0 6px #335c76}
+ html.mtDark body[data-mt] #mtNav #mtSub>div a:focus-visible{background:#335c76!important;color:#f1fcff!important}
+ @media(hover:hover){
+  body[data-mt] #mtNav :is(#mtList>a,#mtSub>summary):hover{color:#10456b!important;background:#cceafa!important;box-shadow:0 0 0 6px #cceafa}
+  body[data-mt] #mtNav #mtSub>div a:hover{color:#075c4e!important;background:#d1f3e9!important;box-shadow:inset 0 0 0 1px #87cdb9}
+  html.mtDark body[data-mt] #mtNav :is(#mtList>a,#mtSub>summary):hover{color:#f1fcff!important;background:#335c76!important;box-shadow:0 0 0 6px #335c76}
+  html.mtDark body[data-mt] #mtNav #mtSub>div a:hover{color:#e1fff4!important;background:#245e5b!important;box-shadow:inset 0 0 0 1px #6faaa0}
+  body[data-mt] #mtNav a.mc:hover{background:#075c51!important;color:#fff!important;box-shadow:inset 0 2px 0 #c5fff387,0 5px 15px #075c514a}
+  body[data-mt] #mtNav #mtTheme:hover{background:#cceafa;color:#10456b}
+  html.mtDark body[data-mt] #mtNav #mtTheme:hover{background:#335c76!important;color:#f1fcff!important}
+ }
+ @media(hover:none){
+  body[data-mt] #mtNav :is(#mtList>a,#mtSub>summary,#mtSub>div a):active{background:#cceafa!important;color:#10456b!important}
+  html.mtDark body[data-mt] #mtNav :is(#mtList>a,#mtSub>summary,#mtSub>div a):active{background:#335c76!important;color:#f1fcff!important}
+ }
+ @media(max-width:1050px){body[data-mt] #mtNav :is(#mtList>a,#mtSub>summary):is(:hover,:focus-visible),body[data-mt] #mtNav #mtSub[open]>summary{box-shadow:none;border-radius:12px}}
+ @media(prefers-reduced-motion:reduce){body[data-mt] #mtNav *{transition:none!important}}
+ @media(forced-colors:active){body[data-mt] #mtNav :is(#mtList>a,#mtSub>summary,#mtSub>div a):is(:hover,:focus-visible,:active){color:HighlightText!important;background:Highlight!important;box-shadow:none!important}}
+}
