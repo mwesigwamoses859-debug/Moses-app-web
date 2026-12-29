@@ -302,3 +302,36 @@ body[data-mt=index] .tvSpot .mc{background:#89f7d6;color:#071d39}
 @media (max-width:810px){
  body[data-mt=index] .tvSpot>a{width:min(74%,260px)}
 }
+
+/* Premium brand v2 — shared public-page chrome and action states.
+   Keep course, quote, account, jobs and payment controls functioning as before. */
+@media screen {
+ body[data-mt]{--brand-blue:#224ed4;--brand-navy:#071b35;--brand-teal:#06776a;--brand-cyan:#8af0ef;--paper:linear-gradient(90deg,#f4f8fbe8,#fffffffa 25%,#fff 50%,#fffffffa 75%,#f4f8fbe8);--veil:linear-gradient(105deg,#07172bec 0%,#103461db 57%,#08747a99 100%)}
+ html.mtDark body[data-mt]{--paper:linear-gradient(90deg,#091a32c9,#0b1d35f9 24%,#0b1d35f9 76%,#091a32c9)}
+ html body[data-mt] :is(.mh,.page-hero,#mtEnd),html body[data-mt] main>section.intro:not(:has(form)),html body[data-mt] #service>header{background-size:cover,cover!important}
+ body[data-mt] #mtNav{border-bottom:1px solid var(--edge)}
+ body[data-mt] #mtNav .mtLogo img{box-shadow:none;border:1px solid #dfe8f1}
+ body[data-mt] #mtNav a.mc{background:var(--brand-blue)}
+ body[data-mt] #mtNav :is(#mtList>a,#mtSub>summary){line-height:1.35;text-underline-offset:6px}
+ body[data-mt] #mtNav #mtList>a[aria-current]{box-shadow:inset 0 -2px var(--sea)}
+ body[data-mt] #mtNav #mtSub>div{width:min(380px,89vw);padding:12px 14px;border-radius:14px}
+ body[data-mt] #mtNav #mtSub>div a{white-space:normal;min-height:40px;font-size:14px;padding:9px 10px}
+ body[data-mt] #mtNav .mtMenuGroup{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--sea);padding:9px 10px 3px;margin:6px 0 0;border-top:1px solid var(--edge);line-height:1.45}
+ body[data-mt] #mtNav .mtMenuGroup:first-child{border-top:0;margin-top:0}
+ body[data-mt] #mtNav :is(.mc,#mtMenu,#mtTheme),body[data-mt] main :is(.mc,.button.primary,.qbtn,.cta){border-radius:10px}
+ body[data-mt] main :is(.mc,.button,.qbtn,.cta):focus-visible{outline-offset:3px}
+ body[data-mt].inner-page main :is(.card,.growth-card,.portfolio-content,.metric-card):not(.notice,.payment-box){border-color:var(--edge);box-shadow:0 1px 3px #08244108}
+ body[data-mt].inner-page main :is(.card,.growth-card,.portfolio-content):not(.notice,.payment-box){border-radius:12px}
+ body[data-mt].inner-page main :is(.section-heading,.cta-panel) h2{letter-spacing:-.035em}
+ body[data-guide] main .guideOffer{display:grid;gap:9px;border:1px solid var(--edge);border-left:4px solid var(--sea);border-radius:14px;padding:clamp(16px,3vw,25px);background:var(--pale);margin:16px 0 24px}
+ body[data-guide] main .guideOffer h2{margin-bottom:0}
+ body[data-guide] main .guideOffer p{margin:0}
+ .guideOffer .guideActions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+ .guideOffer .guideActions>*{min-height:44px}
+ body[data-mt] #mtEnd{--veil:linear-gradient(100deg,#07172bf7,#102b50eb 68%,#086362cf);border-top:1px solid #8bd3ff26}
+ @media(max-width:1050px){
+  body[data-mt] #mtNav #mtSub>div{width:100%;padding:8px}
+  body[data-mt] #mtNav #mtSub>div a{min-height:44px;padding:11px 8px}
+ }
+}
+@media(prefers-reduced-motion:reduce){body[data-mt] *{transition:none!important;animation:none!important}}

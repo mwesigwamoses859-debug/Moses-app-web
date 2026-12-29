@@ -143,6 +143,7 @@ $('direct').onclick=async()=>{
  out.textContent='Received · '+ref+'. Keep this code private. In My service requests, select Link request using this code — '
  const code=document.createElement('code');code.textContent=secret;out.append(code)
  $('direct').textContent='Request received'
+ document.dispatchEvent(new CustomEvent('mosestechfix:enquiry-received',{detail:{source:'appointments'}}))
  }catch(e){out.textContent='Could not confirm delivery. Retry here with the same details or contact Moses with '+ref+'. '+e.message;$('direct').disabled=false}
 }
 $('online').onclick=()=>{

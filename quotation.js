@@ -4,12 +4,17 @@ const items=[
  ['web','Business website',400000,'per site'],
  ['school','School management system',500000,'per school'],
  ['course','Live online training',200000,'per course'],
+ ['sitecare','Website maintenance',50000,'per month'],
  ['basic','Basic IT support',120000,'per month'],
+ ['business','Business IT support',250000,'per month'],
+ ['pro','Professional IT support',500000,'per month'],
  ['repair','Computer repair',0,'After inspection'],
  ['tv','DStv or other TV decoder',0,'Supply, setup or repair'],
  ['cctv','CCTV cameras',0,'Supply or installation'],
  ['visit','Other IT support',0,'Scope to confirm']]
-const param=new URLSearchParams(location.search).get('service')||'web'
+const selectedParam=new URLSearchParams(location.search).get('service')
+const param=selectedParam===null?'web':selectedParam
+const monthly=new Set(['sitecare','basic','business','pro'])
 const options=new URLSearchParams(location.search)
 const towns={'it-nansana':'Nansana','it-kampala':'Kampala','it-wakiso':'Wakiso','it-entebbe':'Entebbe'}
 if(Object.hasOwn(towns,options.get('area')))$('town').value=towns[options.get('area')]
@@ -32,7 +37,7 @@ function calculate(){
  const n=Number($(id).value)
  if(!Number.isInteger(n)||n<0||n>99||!$(id).validity.valid){valid=false;continue}
  if(n){sum+=cost*n;if(!cost)pending.push(label)
- lines.push(label+' x '+n+(id==='basic'?' months':'')+' — '+(cost?money(n*cost):'price to confirm'))}
+ lines.push(label+' x '+n+(monthly.has(id)?(n===1?' month':' months'):'')+' — '+(cost?money(n*cost):'price to confirm'))}
  }
  const total=!valid?'Use whole numbers 0–99':!lines.length?'Choose a service':sum?'From '+money(sum):'Price on request'
  $('total').textContent=total
@@ -47,7 +52,7 @@ $('service').addEventListener('input',e=>{if(!e.target.closest('#choices,#order'
 $('pdf').onclick=()=>{
  const {lines,total,valid}=calculate();if(!valid)return
  CampusFiles.pdf('Estimate '+ref,new Date().toISOString().slice(0,10)+' UTC   /   0708 262 179   /   mosestechfixsolution.com',[
- ['Prepared for',[$('client').value,$('town').value].filter(Boolean).join(' / ')||'Customer enquiry'],['Requested services',lines.join('\n')],[total,$('scope').textContent],['Requirements',$('notes').value||'To be discussed'],['Terms','Preliminary estimate only. Items awaiting a price are excluded. Equipment, travel, parts and extras require confirmation. Business websites include first-year hosting and domain. Renewals cost extra. No payment or reservation has been made.']],'MosesTechFix Solutions   /   Nansana, Uganda',ref)
+ ['Prepared for',[$('client').value,$('town').value].filter(Boolean).join(' / ')||'Customer enquiry'],['Requested services',lines.join('\n')],[total,$('scope').textContent],['Requirements',$('notes').value||'To be discussed'],['Terms','Preliminary estimate only. Items awaiting a price are excluded. Equipment, travel, parts and extras require confirmation. Business websites include first-year hosting and domain. Renewals cost extra. Monthly support is a starting fee; scope, visits, response times and exclusions must be agreed. No payment or reservation has been made.']],'MosesTechFix Solutions   /   Nansana, Uganda',ref)
 }
 $('order').onsubmit=async e=>{
  e.preventDefault()
@@ -62,6 +67,7 @@ $('order').onsubmit=async e=>{
  if(!r.ok||(await r.json()).ref!==ref)throw Error()
  result.textContent='Received '+ref+'. Save this private code to link your request in My service requests.\n'+secret
  $('send').textContent='Request received'
+ document.dispatchEvent(new CustomEvent('mosestechfix:enquiry-received',{detail:{source:'instant_quote'}}))
  }catch{result.textContent='Delivery unconfirmed. Retry without editing to reuse '+ref+' or call Moses.';controls.forEach(x=>x.disabled=false)}
 }
 $('ask').onsubmit=async e=>{
