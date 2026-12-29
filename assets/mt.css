@@ -673,3 +673,49 @@ body[data-mt=index] .tvSpot .mc{background:#89f7d6;color:#071d39}
  @media(prefers-reduced-motion:reduce){body[data-mt] #mtNav *{transition:none!important}}
  @media(forced-colors:active){body[data-mt] #mtNav :is(#mtList>a,#mtSub>summary,#mtSub>div a):is(:hover,:focus-visible,:active){color:HighlightText!important;background:Highlight!important;box-shadow:none!important}}
 }
+
+/* Homepage interaction layer: glass pictograms and user-controlled project rail. */
+@media screen{
+ body[data-mt=index] .journeyNav .glassJourneyIcon{display:flex;align-items:center;gap:8px;justify-content:flex-start;width:auto;height:32px;margin:0 0 8px;font-style:normal}
+ body[data-mt=index] .journeyNav .glassJourneyIcon svg{width:33px;height:33px;padding:6px;border-radius:12px;border:1px solid #a6d3df;background:linear-gradient(145deg,#f9ffff,#d8efef);color:#087366;box-shadow:inset 0 1px 0 #fff,0 3px 7px #173e5812}
+ body[data-mt=index] .journeyNav .glassJourneyIcon small{font:700 10px/1 Inter,system-ui;color:var(--sea);letter-spacing:.07em}
+ html.mtDark body[data-mt=index] .journeyNav .glassJourneyIcon svg{background:linear-gradient(145deg,#315b6a,#1a3d4f);border-color:#7499ab;color:#a0efe0;box-shadow:inset 0 1px 0 #d5fcff36}
+ html:not(.mtDark) body[data-mt=index] #services .mscard i{background:linear-gradient(145deg,#faffff,#dcedf7);border-color:#bad5e4;color:#0a726f;box-shadow:inset 0 1px 0 #fff,0 4px 10px #1a586815}
+ html.mtDark body[data-mt=index] #services .mscard i{background:linear-gradient(145deg,#30586b,#19374a);color:#a5eee6;border-color:#7498aa}
+ body[data-mt=index] #services .mscard:hover i{border-color:var(--sea)}
+ .galleryToolbar{display:flex;justify-content:space-between;align-items:center;gap:8px 15px;flex-wrap:wrap;margin:8px 0 10px;color:var(--mute);font-size:14px}
+ .galleryControls:not([hidden]){display:flex;align-items:center;gap:8px}
+ .galleryControls[hidden]{display:none!important}
+ .galleryControls button{display:grid;place-items:center;width:46px;min-height:44px;border:1px solid var(--liquid-edge);border-radius:50%;background:var(--liquid-surface);color:var(--liquid-ink);font-size:21px;cursor:pointer;box-shadow:inset 0 1px 0 #fff8}
+ .galleryControls button:hover,.galleryControls button:focus-visible{background:var(--pale);border-color:var(--roy)}
+ .galleryControls button[aria-disabled=true]{opacity:.53;cursor:default}
+ .galleryControls [data-gallery-status]{min-width:72px;text-align:center;font-weight:650;font-variant-numeric:tabular-nums}
+ body[data-mt=index] #selected-projects .projectGallery{
+  display:flex;gap:20px;overflow-x:auto;overscroll-behavior-inline:contain;scroll-snap-type:x mandatory;scroll-padding-inline:6px;padding:6px 6px 20px;
+  scrollbar-color:#8faabe transparent;scrollbar-width:thin;max-width:100%;isolation:isolate
+ }
+ body[data-mt=index] #selected-projects .projectGallery .mproject{flex:0 0 calc((100% - 20px)/2);min-width:0;scroll-snap-align:start;outline-offset:2px;transform:none;overflow:visible;padding:0 0 4px;background:transparent}
+ body[data-mt=index] #selected-projects .projectGallery .corpProjectImage{overflow:hidden;box-shadow:0 8px 20px #0b3b4c15;transition:box-shadow .18s,transform .18s}
+ body[data-mt=index] #selected-projects .projectGallery .corpProjectImage img{transition:transform .23s ease-out}
+ body[data-mt=index] #selected-projects .projectGallery .mproject:focus-visible .corpProjectImage{box-shadow:0 0 0 3px var(--roy)}
+ @media(hover:hover){
+  body[data-mt=index] #selected-projects .projectGallery .mproject:hover .corpProjectImage{border-color:var(--roy);box-shadow:0 9px 20px #12395436}
+  body[data-mt=index] #selected-projects .projectGallery .mproject:hover img{transform:scale(1.025)}
+ }
+ @media(max-width:720px){
+  body[data-mt=index] #selected-projects .projectGallery{gap:12px}
+  body[data-mt=index] #selected-projects .projectGallery .mproject{flex-basis:85%}
+  .galleryToolbar{font-size:13px}
+ }
+ @keyframes homeRevealSoft{from{opacity:.82;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+ @media(prefers-reduced-motion:no-preference){
+  body[data-mt=index] .homeRevealOnce{animation:homeRevealSoft .42s ease-out both}
+ }
+ @media(prefers-reduced-motion:reduce){
+  body[data-mt=index] .homeRevealOnce{animation:none!important}
+  body[data-mt=index] .projectGallery *{transition:none!important}
+ }
+ @media(forced-colors:active){
+  .galleryControls button,body[data-mt=index] .journeyNav .glassJourneyIcon svg{background:Canvas!important;color:CanvasText!important;border:1px solid ButtonText!important}
+ }
+}
