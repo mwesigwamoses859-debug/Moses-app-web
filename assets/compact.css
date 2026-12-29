@@ -85,3 +85,36 @@ body[data-mt=academy] #plans article{padding:14px;border-radius:9px}
  body[data-mt=academy] #plans article{padding:10px}
  body[data-mt=academy] #plans .enrol{padding:10px;font-size:13px}
 }
+
+/* Homepage sections — compact cards, stronger website and contact calls to action. */
+@media screen {
+ body[data-mt=index] .heroPrice{display:grid;gap:3px;border-left:3px solid #83f5e0;padding:10px 14px;margin:18px 0 0;background:#04142875;border-radius:0 10px 10px 0;max-width:38ch;color:#f5fbff;line-height:1.4}
+ body[data-mt=index] .heroPrice span{font-size:12px;font-weight:650;color:#b7e5ff;letter-spacing:.04em}
+ body[data-mt=index] .heroPrice strong{font-size:clamp(22px,3.2vw,34px);letter-spacing:-.04em;line-height:1.15}
+ body[data-mt=index] .heroPrice small{font-size:12px;color:#dce9f3}
+ body[data-mt=index] .heroQuick{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:8px}
+ body[data-mt=index] .heroQuick a{padding:9px 0;color:#b1f9e8;font-size:14px;text-decoration:underline;text-underline-offset:4px}
+ body[data-mt=index] .jobShortcut{font-size:14px;color:var(--mute);padding:12px 0;margin:0 auto}
+ body[data-mt=index] .jobShortcut a{color:var(--roy);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+ body[data-mt=index] .serviceIntro{max-width:72ch;color:var(--mute);margin:-9px 0 20px;font-size:15px;line-height:1.6}
+ body[data-mt=index] #services .msgrid{gap:12px;border:0}
+ body[data-mt=index] #services .mscard{border:1px solid var(--edge);border-radius:13px;background:var(--bg);padding:15px 16px;min-height:96px;box-shadow:0 1px 4px #14294b08;align-content:center}
+ body[data-mt=index] #services .mscard i{background:#e6f3ff;color:#204bb5}
+ body[data-mt=index] #services .mscard:hover{border-color:#2c61d5;background:var(--pale)}
+ html.mtDark body[data-mt=index] #services .mscard i{background:#19385c;color:#a5d7ff}
+ body[data-mt=index] .productRow{gap:15px;margin:28px auto}
+ body[data-mt=index] .productRow>div{border:1px solid var(--edge);border-top:3px solid var(--sea);border-radius:14px;background:var(--bg);padding:clamp(16px,2.2vw,24px)}
+ body[data-mt=index] .productRow .mlink{align-items:center;gap:11px 16px}
+ body[data-mt=index] .productRow .mc{background:#224ed4;color:#fff;padding:11px 14px;min-height:44px;font-size:14px}
+ body[data-mt=index] #selected-projects .mproject{border:1px solid var(--edge);background:var(--bg);box-shadow:0 2px 5px #081c3d0a}
+ body[data-mt=index] #selected-projects .mproject:hover{border-color:var(--roy)}
+ body[data-mt=index] #customer-feedback{border:1px solid var(--edge);background:var(--bg)}
+ body[data-mt=index] .tvSpot{margin-bottom:20px}
+ @media(max-width:960px){body[data-mt=index] .jobShortcut{width:89%}}
+ @media(max-width:640px){
+  body[data-mt=index] #services .mscard{padding:12px;min-height:0;gap:5px 10px}
+  body[data-mt=index] .productRow{margin-block:20px}
+  body[data-mt=index] .heroPrice{margin-top:13px}
+  body[data-mt=index] .heroQuick a{font-size:13px}
+ }
+}

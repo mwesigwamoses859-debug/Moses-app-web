@@ -106,3 +106,25 @@ document.addEventListener('click',e=>{const a=e.target.closest('a');if(a&&a.orig
  document.body.append(bar)
  }
 })()
+
+/* Keep every existing navigation destination; only organise the service menu. */
+;(()=>{
+ const panel=document.querySelector('#mtSub>div')
+ if(!panel||panel.querySelector('.mtMenuGroup'))return
+ const links=[...panel.querySelectorAll(':scope > a')]
+ if(!links.length)return
+ const groups=[
+  ['Start here',['/services','/instant-quote','/business-services','/portfolio','/#selected-projects']],
+  ['Business & school',['/website-development','/school-management-systems','/business-manager','/digital-shop','/ai-support']],
+  ['IT support & equipment',['/computer-repair','/#maintenance','/computer-training','/computer-supply-installation-uganda','/cctv-cameras-uganda','/dstv-tv-decoders-uganda']],
+  ['Other services',['/passport-help','/it-services','https://shop.mosestechfixsolution.com/']]
+ ]
+ const placed=new Set()
+ const add=(title,items)=>{
+  if(!items.length)return
+  const h=document.createElement('h3');h.className='mtMenuGroup';h.textContent=title;panel.append(h)
+  for(const a of items){panel.append(a);placed.add(a)}
+ }
+ for(const [title,paths] of groups)add(title,links.filter(a=>paths.includes(a.getAttribute('href'))))
+ add('More resources',links.filter(a=>!placed.has(a)))
+})()

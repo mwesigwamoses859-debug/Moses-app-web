@@ -64,6 +64,8 @@
       "Training course": "training",
       "IT procurement support": "it_procurement",
       "TIN or passport assistance": "application_assistance",
+      web: "website_development", school: "school_management", repair: "computer_support", course: "training",
+      sitecare: "website_maintenance", basic: "monthly_it_support", business: "monthly_it_support", pro: "monthly_it_support",
     };
     const chosenService = url.searchParams.get("service");
     if (Object.hasOwn(serviceNames, chosenService)) return serviceNames[chosenService];
@@ -141,6 +143,15 @@
       }
     }
   }, true);
+
+  // Only raised after an existing enquiry endpoint confirms the request.
+  // Count a website acknowledgement, not a booking, customer payment or completed sale.
+  document.addEventListener("mosestechfix:enquiry-received", (event) => {
+    const origin = event.detail?.source;
+    if (["appointments", "instant_quote"].includes(origin)) {
+      track("service_enquiry_received", { method: "Website", link_location: origin });
+    }
+  });
 
   document.addEventListener("mosestechfix:video-load", (event) => {
     if (["9vKnevCFTds", "VLVjy__5Cdg", "eleoykpHfgI", "Yomg_GRNAYc"].includes(event.detail?.videoId)) {
