@@ -15,13 +15,14 @@ html.mtDark body[data-mt=index]{
   --ink:#eff8ff;--mute:#bbcedd;--edge:#28445b;--bg:#091f31;
   --pale:#102b40;--sea:#68e3ce;color-scheme:dark
 }
+html body[data-mt=index]{background:var(--bg)!important}
 html body[data-mt=index] #main{background:var(--bg);color:var(--ink)}
 .accessMain{position:absolute;left:10px;top:-140px;z-index:900;background:#fff;color:#0c2040;padding:12px}
 .accessMain:focus{top:10px}
 .wrapStudio,body[data-mt=index] #mtEnd .mw{width:var(--page);margin-inline:auto}
 .sectionPad,body[data-mt=index] #software{padding-block:var(--size)}
 #main :where(h1,h2,h3,p,figure){margin:0}
-#main :where(p){color:var(--mute);line-height:1.65}
+:where(#main) p{color:var(--mute);line-height:1.65}
 #main h2{font-size:clamp(31px,3vw,44px);line-height:1.13;letter-spacing:-.047em;font-weight:700;text-wrap:balance}
 #main h3{font-size:clamp(19px,1.55vw,23px);line-height:1.25;letter-spacing:-.035em;font-weight:700}
 #main svg{flex:none;vertical-align:middle}
@@ -50,7 +51,7 @@ html body[data-mt=index] #main{background:var(--bg);color:var(--ink)}
   margin:23px 0 19px;color:#fff;text-wrap:balance
 }
 #home #hero-title em{display:block;font-style:normal;color:var(--mint)}
-.leadCopy p{max-width:43ch;color:#d1dfea;font-size:clamp(16px,1.38vw,19px);letter-spacing:-.008em;line-height:1.6}
+#home .leadCopy p{max-width:44ch;color:#d6e5ee;font-size:clamp(16px,1.38vw,19px);letter-spacing:-.008em;line-height:1.6}
 .heroActions{display:flex;flex-wrap:wrap;gap:12px;margin-top:27px}
 body[data-mt=index] #home .heroActions .mc{background:#ffffff06;color:white;border-color:#9bb0bd;gap:9px}
 body[data-mt=index] #home .heroActions .mc:hover{background:#173849;border-color:var(--mint)}
@@ -74,7 +75,7 @@ body[data-mt=index] #home .heroActions .mc:hover{background:#173849;border-color
 #corpFrame .largeScreen{
   left:14.65%;top:14.84%;width:60.05%;height:53.05%;transform:skewX(1.6deg);transform-origin:left top;
   clip-path:polygon(0 0,99% 1.2%,99.2% 38%,97.5% 41%,96.8% 96.1%,0 100%);
-  border-radius:1.3% 1.6% 0 .4%;object-view-box:inset(0 1.4% 0 0)
+  border-radius:1.3% 1.6% 0 .4%;object-view-box:inset(0 3.5% 0 0)
 }
 #corpFrame .smallScreen{left:74.53%;top:35.15%;width:12.12%;height:40.6%;border-radius:10.4% / 4.8%}
 .featureStage figcaption,.featureStage figcaption>div:not([hidden]),.featureSwitch button,#featureLink{display:flex;align-items:center}
@@ -87,11 +88,11 @@ body[data-mt=index] #home .heroActions .mc:hover{background:#173849;border-color
 #featureLink svg{color:var(--mint);width:14px}
 #featureLink:hover{color:var(--mint)}
 .featureStage figcaption .featureSwitch{gap:10px}
-.featureSwitch button{
+#home .featureSwitch button{
   width:44px;height:44px;justify-content:center;cursor:pointer;background:#0a243998;
   border:1px solid #a1bed586;color:#fff;border-radius:50%;backdrop-filter:blur(10px)
 }
-.featureSwitch button:hover{border-color:var(--mint);color:var(--mint);background:#174253}
+#home .featureSwitch button:hover{border-color:var(--mint);color:var(--mint);background:#174253}
 .featureSwitch[hidden]{display:none}
 
 /* In-page links are one row on larger screens. The mobile menu and dock provide
@@ -177,7 +178,8 @@ body[data-mt=index] #customer-feedback{padding:clamp(24px,3vw,40px);background:v
 #contact address svg{color:var(--mint)}
 #contact .inlineLinks a{--sea:var(--mint)}
 #contact address a:hover{color:var(--mint)}
-#mtEnquiry{font-weight:600;gap:16px}
+#mtEnquiry{font-weight:600;gap:16px;min-width:0;grid-template-columns:minmax(0,1fr)}
+#mtEnquiry label{min-width:0}
 #mtEnquiry small{font-weight:500;color:var(--mute)}
 #mtEnquiry textarea{resize:vertical}
 #mtEnquiry .mc:hover{background:#00564d}
@@ -197,7 +199,7 @@ body[data-mt=index] #mtDock a{box-shadow:none}
 @media(max-width:1160px){
   #main .heroActions .action,body[data-mt=index] #home .heroActions .mc{padding-inline:16px;font-size:14px}
   .introGrid{min-height:480px}
-  .featureStage figcaption{bottom:6%}
+  .featureStage figcaption{bottom:4%}
   .featureStage figcaption>div{gap:10px}
   .featuredLabel{padding-right:10px}
   .region{font-size:11px}
@@ -222,7 +224,7 @@ body[data-mt=index] #mtDock a{box-shadow:none}
   #main .heroActions .action,body[data-mt=index] #home .heroActions .mc{padding-inline:13px;min-height:48px;gap:8px}
   .decoder{gap:16px}
   #contact address{font-size:15px}
-  .leadCopy p{font-size:16px}
+  #home .leadCopy p{font-size:16px}
   .featureStage figcaption{bottom:10%}
 }
 @media(max-width:800px){
@@ -230,13 +232,13 @@ body[data-mt=index] #mtDock a{box-shadow:none}
   .introGrid{display:block;max-width:604px}
   #home #hero-title{font-size:clamp(39px,11.9vw,68px);margin:16px 0;letter-spacing:-.055em}
   .leadCopy{padding:36px 0 0;position:relative}
-  .leadCopy p{font-size:clamp(16px,3.8vw,18px);line-height:1.52;max-width:48ch}
+  #home .leadCopy p{font-size:clamp(16px,3.8vw,18px);line-height:1.52;max-width:48ch}
   .heroActions{margin-top:22px}
   .heroActions .mc span{display:inline;margin-left:-8px}
   .offerLine{font-size:14px;margin-top:19px;gap:8px}
   .offerLine small{font-size:13px}
   .featureStage{display:flex;flex-direction:column;align-items:center;padding-bottom:20px}
-  #corpFrame{position:relative;transform:none;left:auto;top:auto;width:119%;flex:none;margin-block:-1% -4%}
+  #corpFrame{position:relative;transform:none;left:auto;top:auto;width:119%;flex:none;margin-block:2% -4%}
   .featureStage figcaption{position:relative;inset:auto;width:100%}
   .featureStage figcaption>div:first-child{display:block}
   .featureStage figcaption .featuredLabel{display:block;line-height:1.1;border:0;padding:0;margin-bottom:3px}
@@ -276,6 +278,7 @@ body[data-mt=index] #mtDock a{box-shadow:none}
   #services .serviceLink h3{margin:0;font-size:18px}
   .serviceLink .pictogram{grid-row:1 / 3;align-self:start;width:44px;height:44px}
   .serviceLink p{display:none}
+  #services .serviceLink:first-child p,#services .serviceLink:nth-child(3) p{display:block;grid-column:2/-1;grid-row:3;font-size:13px;line-height:1.5;margin:1px 0 0}
   .serviceLink strong{grid-column:2/-1;font-size:14px}
   .decoder{display:block;padding:18px}
   .decoder img{float:right;margin:0 0 8px 12px;width:30%}
@@ -316,6 +319,10 @@ body[data-mt=index] #mtDock a{box-shadow:none}
   #main .action,.featureSwitch button{border:1px solid ButtonText}
 }
 @media print{
-  #home,.featureStage,.jumpStrip,.galleryToolbar,#mtEnquiry{display:none}
+  .featureStage,.jumpStrip,.galleryToolbar,#mtEnquiry,.heroActions{display:none}
+  #home{background:none;color:#111}
+  #home #hero-title,#home #hero-title em,#home .leadCopy p,.offerLine small{color:#111}
+  .introGrid{display:block;min-height:0}
+  .leadCopy{padding-block:16px}
   #main .sectionPad{padding:12px 0}
 }

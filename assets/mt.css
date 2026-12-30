@@ -136,7 +136,7 @@ body[data-mt=academy] .mtCatalog a:after{content:"PAID";position:absolute;top:27
 html.mtDark body[data-mt]{--bg:#0a1a31;--ink:#f2f6ff;--mute:#bacbe3;--edge:#304564;--pale:#102742;--roy:#97b9ff;--sea:#64e7c7;background:var(--bg);color:var(--ink)}
 .mtDark body[data-mt]:not([data-mt=index]) main :is(section,article,form,fieldset,details,.card,.panel,.note,output,.pick,aside,table,td,th,.section-alt):not(.intro,.page-hero,#award){background-color:#102742!important;background-image:none!important;color:#f2f6ff!important;border-color:#344d6a!important}
 .mtDark body[data-mt]:not([data-mt=index]) main :is(h1,h2,h3,h4,label,p,li,summary,legend,small,strong,td,th,dt,dd,blockquote):not(#award *,[style*="background"] *,#reader:before){color:#f0f6ff!important}
-.mtDark main a:not(.button,.btn,.mc){color:#87e4ff!important}
+.mtDark body:not([data-mt=index]) main a:not(.button,.btn,.mc){color:#87e4ff!important}
 .mtDark main :is(input,textarea,select){background:#fff!important;color:#10213b!important}
 .mtDark #award,.mtDark #award *{color:#123!important}
 .mtDark #mtNav,.mtDark #mtEnd{color:white}
@@ -501,7 +501,7 @@ body[data-mt=index] .tvSpot .mc{background:#89f7d6;color:#071d39}
  }
  body[data-mt] #mtNav #mtTheme{display:grid;place-items:center;flex:none;width:44px;font:500 22px/1 system-ui}
  body[data-mt] #mtNav #mtMenu{flex:none;min-width:76px;letter-spacing:-.02em}
- body[data-mt] #mtNav #mtMenu[aria-expanded=true]{background:#164c99!important;color:white!important}
+ body[data-mt] #mtNav #mtMenu[aria-expanded=true]{background:#006f65!important;color:white!important}
  body[data-mt] #mtNav a.mc,body[data-mt=index] #home .mbtns .corporateWhatsApp,body[data-mt=index] #mtEnquiry button.mc{
   color:white;background:var(--action-fill);border:1px solid #afeff05e;box-shadow:var(--action-shadow)
  }
