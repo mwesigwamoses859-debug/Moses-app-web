@@ -37,7 +37,7 @@
    }
  }
  if (!('IntersectionObserver' in window) || reduce && reduce.matches) return;
- const reveal = document.querySelectorAll('#services .mscard, .tvSpot, #courses, #software, #selected-projects .galleryToolbar, #maintenance, #customer-feedback');
+ const reveal = document.querySelectorAll('#services .serviceLink, .decoder, #courses, #software, #selected-projects .galleryToolbar, #maintenance, #customer-feedback');
  const observer = new IntersectionObserver(entries => {
    for (const e of entries) if (e.isIntersecting) {
      observer.unobserve(e.target);
@@ -48,4 +48,58 @@
    // Elements in the initial viewport never animate; nothing is hidden before scrolling.
    if (el.getBoundingClientRect().top > window.innerHeight+8) observer.observe(el);
  }
+})();
+// The existing portfolio is the single source of project names, URLs and images.
+// Keep the current project visible until both new screenshots are ready.
+(() => {
+  const panel = document.querySelector('.featureStage');
+  const projects = Array.from(document.querySelectorAll('#projectGallery .mproject[data-phone]'));
+  if (!panel || projects.length < 2) return;
+
+  const controls = panel.querySelector('.featureSwitch');
+  const frame = panel.querySelector('#corpFrame');
+  const link = panel.querySelector('#featureLink');
+  const screen = frame.querySelector('.largeScreen');
+  const phone = frame.querySelector('.smallScreen');
+  let index = 0;
+  let request = 0;
+  let showing = 0;
+
+  function ready(url) {
+    const image = new Image();
+    image.src = url;
+    return image.decode();
+  }
+
+  async function show(step) {
+    index = (index + step + projects.length) % projects.length;
+    const project = projects[index];
+    const current = ++request;
+    const name = project.querySelector('h3').textContent;
+    const desktopSrc = project.querySelector('img').src;
+    const mobileSrc = project.dataset.phone;
+    panel.setAttribute('aria-busy', 'true');
+    try {
+      if ('decode' in Image.prototype) await Promise.all([ready(desktopSrc),ready(mobileSrc)]);
+      if (current !== request) return;
+      showing = index;
+      screen.src = desktopSrc;
+      screen.alt = name + ' on a laptop';
+      phone.src = mobileSrc;
+      for (const a of [link,frame]) {
+        a.href = project.href;
+        if (project.dataset.project) a.dataset.project = project.dataset.project;
+        else delete a.dataset.project;
+      }
+      link.querySelector('span').textContent = name;
+      frame.setAttribute('aria-label', 'Visit ' + name + ' in a new tab');
+    } catch {
+      if (current === request) index = showing;
+    } finally {
+      if (current === request) panel.removeAttribute('aria-busy');
+    }
+  }
+  controls.firstElementChild.addEventListener('click', () => show(-1));
+  controls.lastElementChild.addEventListener('click', () => show(1));
+  controls.hidden = false;
 })();

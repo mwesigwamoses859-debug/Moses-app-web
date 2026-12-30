@@ -1,0 +1,330 @@
+/* Shared materials come from mt.css. Keep reports, receipts and certificates
+   on their own print styles and leave visibility to the app scripts. */
+@media screen {
+  body:is([data-mt=academy],[data-mt=jobs],[data-glass-app]) {
+    color:var(--liquid-ink);
+  }
+  html body[data-mt=academy] #mtNav~.mh,
+  html body[data-mt=jobs] #mtNav~header,
+  body[data-glass-app] main>:is(.hero,header) {
+    color:var(--title)!important;
+    background:var(--hero-wash)!important;
+    border-radius:30px;
+    border:1px solid var(--sheet-edge);
+    box-shadow:var(--sheet-shadow);
+  }
+  html body[data-mt=academy] #mtNav~.mh,html body[data-mt=jobs] #mtNav~header {
+    width:min(1100px,94%);margin:18px auto 24px;
+  }
+  body[data-mt=academy] .mh .mw.band,body[data-mt=jobs] header .intro {
+    display:block;position:relative;
+    margin:auto;width:91%;padding:clamp(26px,3vw,42px) 24% clamp(26px,3vw,42px) 0;
+  }
+  body[data-mt=academy] .mh .band h1,body[data-mt=jobs] header .intro h1,
+  body[data-glass-app] main .hero h1,body[data-glass-app] main header h1 {
+    font-size:clamp(38px,4.7vw,60px);font-weight:770;
+    letter-spacing:-.053em;line-height:1.065;text-wrap:balance;color:var(--title)!important;
+    margin:12px 0 16px;
+  }
+  body[data-mt=jobs] header .intro h1{margin-top:0}
+  body[data-mt=academy] .mh .band p,body[data-glass-app] main :is(.hero,header) p {
+    color:var(--liquid-mute)!important;line-height:1.55;max-width:53ch;font-size:clamp(16px,1.35vw,18px)
+  }
+  body[data-mt=academy] .mh .mk,body[data-glass-app] .kicker,body[data-glass-app=digital-shop] small {
+    color:var(--action-ink)!important;letter-spacing:.11em;font-size:12px;font-weight:780
+  }
+  body[data-mt=academy] .mh .mk:before{background:var(--accent)}
+  .hubEmblem{
+    --icon-dimension:clamp(105px,11vw,147px);
+    width:var(--icon-dimension);height:var(--icon-dimension);
+    display:grid;place-items:center;border-radius:29%;
+    position:absolute;right:5%;top:50%;transform:translateY(-50%) rotate(9deg);
+    color:white;border:1px solid #efffffed;
+    background:linear-gradient(155deg,#aff8ff9e,transparent 46%,#aadeff3b),
+               linear-gradient(130deg,#138cedc9,#1849b5d9 65%,#0088d0b0);
+    box-shadow:inset 1px 2px 3px #fff9,inset 0 -4px 7px #0019583d,0 14px 27px -6px #02347566;
+  }
+  .hubEmblem:before{
+    content:"";position:absolute;inset:5%;border-radius:26%;
+    border:1px solid #e2faff63;background:linear-gradient(164deg,#f4ffff36 40%,transparent 41%);
+  }
+  .hubEmblem svg{width:57%;height:57%;position:relative;filter:drop-shadow(0 3px 3px #06285440)}
+  body[data-mt=jobs] .hubEmblem {
+    --icon-dimension:clamp(88px,9.3vw,120px);
+    background:linear-gradient(155deg,#aaffffc2,transparent 46%,#97fbff30),linear-gradient(133deg,#00aaaac9,#00656cdd 65%,#05b8c6ba);
+  }
+  body[data-mt=academy] .mh .mbtns,body[data-mt=jobs] header .intro .row {
+    gap:10px;margin-top:22px;display:flex;flex-wrap:wrap;align-items:stretch;
+  }
+  html body[data-mt=academy] .mh .mbtns .mc,html body[data-mt=jobs] header .intro .row a,
+  body[data-glass-app] :is(button,.btn) {
+    background:var(--button-surface)!important;border:1px solid var(--sheet-edge);
+    color:var(--liquid-ink)!important;box-shadow:var(--sheet-shadow);
+    min-height:44px;padding:10px 18px;font-weight:680;font-size:14px;
+    border-radius:30px;text-align:center;text-decoration:none;line-height:1.4;
+  }
+  html body[data-mt=academy] .mh .mbtns .mc,html body[data-mt=jobs] header .intro .row a {
+    display:inline-flex;align-items:center;justify-content:center;
+  }
+  html body[data-mt=academy] .mh .mbtns .mc:not(.outline),
+  html body[data-mt=jobs] header .intro .row a.post,
+  html body[data-mt=jobs] #tabs a[aria-current=page],
+  body[data-mt=jobs] main :is(button:not(.alt),a.btn),
+  body:is([data-mt=academy],[data-mt=academy-office]) main :is(#install:not([hidden]),a.enrol),
+  body[data-mt=academy-office] #portal :is(#login button[value=login],.mtStudy button:first-of-type),
+  body[data-glass-app] :is(.primary,nav button.on,.order) {
+    background:var(--action-fill)!important;color:white!important;
+    border:1px solid #a7fcec61;border-radius:28px;
+    box-shadow:var(--action-shadow);min-height:44px;
+  }
+
+  /* Academy courses and classroom. */
+  body[data-mt=academy] main,body[data-mt=jobs] main {
+    width:min(1010px,92%);margin:0 auto;color:var(--liquid-ink);
+  }
+  body:is([data-mt=academy],[data-mt=academy-office]) main #install[hidden]{display:none}
+  body:is([data-mt=academy],[data-mt=academy-office]) main #install:not([hidden]){margin:0 0 12px;padding:10px 18px;font-size:14px}
+  body[data-mt=academy] main .tryTitle {font-size:clamp(24px,2.3vw,30px);margin:14px 0 8px}
+  body[data-mt=academy] main .tryTitle+p{margin:0 0 20px;max-width:82ch}
+  html body[data-mt=academy] main nav.paths.lessons,
+  body[data-mt=academy] #classes,body[data-mt=academy] main #plans>article,
+  body[data-mt=academy] main :is(.filters,#news:not(:empty)),
+  html body[data-mt=academy-office] #portal :is(#login,.mtJump,.mtStudy>p),
+  html body[data-mt=jobs] main :is(#tabs,#vacancies,#matches,#companies),
+  html body[data-mt=jobs] main>section[id],
+  body[data-glass-app] :is(.panel,article,aside) {
+    background:var(--sheen),var(--sheet)!important;color:var(--liquid-ink);
+    border:1px solid var(--sheet-edge)!important;border-radius:22px;
+    box-shadow:var(--sheet-shadow);min-width:0;
+  }
+  html body[data-mt=academy] main nav.paths.lessons {
+    width:100%;gap:5px;padding:6px;grid-template-columns:repeat(4,minmax(0,1fr));
+  }
+  html body[data-mt=academy] main .paths.lessons a {
+    padding:clamp(12px,1.6vw,19px);border:none;min-width:0;
+    color:var(--liquid-ink)!important;gap:7px;overflow-wrap:anywhere
+  }
+  body[data-mt=academy] .paths.lessons i {
+    display:flex;align-items:center;gap:10px;flex-wrap:wrap;line-height:1.3;
+    color:var(--action-ink);font-size:12px;letter-spacing:.04em;margin-bottom:4px
+  }
+  .paths.lessons i svg {
+    width:36px;height:36px;padding:7px;border-radius:11px;color:white;
+    box-shadow:inset 0 1px 2px #ffffffaf,0 3px 6px #04476726;
+    background:linear-gradient(150deg,#12bfa5,#056054);
+  }
+  .paths.lessons a:nth-child(2) i svg{background:linear-gradient(155deg,#53b3ff,#1845b1)}
+  .paths.lessons a:nth-child(3) i svg{background:linear-gradient(155deg,#a58cee,#653abb)}
+  .paths.lessons a:nth-child(4) i svg{background:linear-gradient(155deg,#fc9978,#ac3d38)}
+  body[data-mt=academy] .paths.lessons span{color:var(--liquid-mute)}
+  body[data-mt=academy] main .filters{padding:12px;gap:10px}
+  body[data-mt=academy] main #classes details.tile,
+  html body[data-mt=jobs] main :is(#matches,#companies) article {
+    background:transparent!important;border-color:var(--line-soft)!important;
+  }
+  html body[data-mt=academy-office] #portal .mtJump{padding:7px;gap:5px}
+  html body[data-mt=academy-office] #portal .mtJump a {
+    border-radius:22px;border:0;min-height:42px;color:var(--sheet-link)!important
+  }
+  body[data-mt=academy-office] #portal .mtJump a:hover{background:var(--button-surface)}
+  body[data-mt=academy-office] #portal .mtStudy small{border-radius:16px}
+  body[data-mt=academy-office] #portal #login button:not([value=login]) {
+    background:var(--button-surface);border:1px solid var(--liquid-edge);
+    color:var(--liquid-ink);border-radius:24px;box-shadow:var(--glint);min-height:44px;
+  }
+  body[data-mt=academy-office] #portal #login button[value=office]{box-shadow:none;background:transparent}
+  body[data-mt=academy-office] #main #portal #login{background:var(--sheen),var(--sheet)!important}
+  body[data-mt=academy-office] #main>h1{font-size:clamp(32px,4vw,50px)}
+
+  /* Job searches and keyboard-accessible tab links. */
+  html body[data-mt=jobs] main #tabs {
+    display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
+    padding:7px;gap:6px;border-radius:34px;
+  }
+  html body[data-mt=jobs] #tabs a {
+    display:flex;align-items:center;justify-content:center;gap:7px;
+    margin:0;border:1px solid transparent;border-radius:27px;
+    min-width:0;min-height:44px;padding:9px 2px;font-size:14px;
+    width:auto;line-height:1.25;text-align:center;color:var(--liquid-ink)!important;
+  }
+  body[data-mt=jobs] #tabs a:not([aria-current=page]):hover{background:var(--button-surface);box-shadow:var(--glint)}
+  body[data-mt=jobs] #vacancies {padding:17px 20px;gap:13px}
+  body[data-mt=jobs] #browse>.row {margin-block:14px 19px;gap:8px 20px}
+  body[data-mt=jobs] #browse>.row label{margin:0}
+  body[data-mt=jobs] #browse .note{border-radius:15px;border-left-color:#d58e10!important}
+  body[data-mt=jobs] #browse #matches details summary:after {color:var(--accent)}
+  body[data-mt=jobs] main :is(button,.btn){border-radius:27px}
+  body[data-mt=jobs] main :is(input,select,textarea):not([type=checkbox],[type=radio]),
+  body[data-mt=academy] main .filters :is(input,select),
+  body[data-glass-app] :is(input,select) {
+    background:white;color:#102746;border:1px solid #94acc3;
+    border-radius:13px;min-height:44px;font-size:16px;min-width:0;
+  }
+  body[data-mt=jobs] #browse a:not(.btn),body[data-mt=academy] .tryTitle+p a{color:var(--sheet-link)}
+
+  /* The ledger and shop use their own markup and a shared theme switch. */
+  body[data-glass-app] :is(.brand,.shopBrand) {
+    display:flex;align-items:center;gap:8px;color:var(--title)!important;
+    font-weight:800;letter-spacing:-.04em
+  }
+  body[data-glass-app] a{color:var(--sheet-link)}
+  body[data-glass-app] :is(.brand,.shopBrand) img{
+    object-fit:contain;padding:2px;border-radius:10px;background:#ffffffec;box-shadow:0 2px 6px #0e407522;
+  }
+  body[data-glass-app=business-manager] .hero .buttons button:only-child{
+    background:var(--action-fill)!important;color:white!important;
+    border-color:#a7fcec61;box-shadow:var(--action-shadow);
+  }
+  body[data-glass-app=business-manager]>header,body[data-glass-app=digital-shop]>nav {
+    margin:14px auto 0;width:min(1120px,94%);padding:10px 16px;
+    background:var(--sheen),var(--floating);border:1px solid var(--sheet-edge);
+    box-shadow:var(--elevated);border-radius:32px;
+  }
+  body[data-glass-app] .bar{width:100%;min-height:0;padding:0}
+  body[data-glass-app] #appMode {
+    width:44px;height:44px;font-size:22px;padding:0;line-height:1;cursor:pointer;
+  }
+  body[data-glass-app] main.wrap {padding-top:20px}
+  body[data-glass-app=business-manager] .hero {grid-template-columns:minmax(0,1.23fr) minmax(0,1fr)}
+  body[data-glass-app=business-manager] .hero :is(.sample,.panel),
+  body[data-glass-app=business-manager] .panel.accent {
+    background:linear-gradient(135deg,#124870f2,#051c3be8 72%,#064263f5)!important;
+    color:#f5fbff;border:1px solid #c9ffff91!important;
+    box-shadow:var(--elevated);border-radius:24px;
+  }
+  body[data-glass-app] :is(.sample .kicker,.panel.accent small){color:#91ffeb!important}
+  body[data-glass-app] .sample strong {font-size:clamp(28px,3vw,39px);letter-spacing:-.04em}
+  body[data-glass-app] :is(.meta,footer,small,th){color:var(--liquid-mute)}
+  body[data-glass-app] .stats .panel:not(.accent){background:var(--liquid-surface)!important}
+  body[data-glass-app] .callout {
+    border:1px solid var(--sheet-edge);box-shadow:var(--sheet-shadow);background:var(--sheet);
+    border-radius:18px;color:var(--liquid-ink)
+  }
+  body[data-glass-app] dialog{border-radius:24px;background:var(--liquid-surface);color:var(--liquid-ink);border-color:var(--liquid-edge)}
+  body[data-glass-app] dialog::backdrop{background:#031d3aa8}
+  body[data-glass-app] :is(th,td,.row){border-color:var(--line-soft)}
+  body[data-glass-app] th{background:var(--liquid-surface);white-space:nowrap}
+  body[data-glass-app] .scroll :is(th,td):first-child{min-width:4ch}
+  body[data-glass-app] .scroll td{word-break:normal;overflow-wrap:break-word}
+  body[data-glass-app] .scroll td:nth-child(2){min-width:13ch}
+  body[data-glass-app] .good {color:var(--action-ink)}
+  .mtDark body[data-glass-app] .bad{color:#ffa0b1}
+  body[data-glass-app=digital-shop] nav{max-width:1000px}
+  body[data-glass-app=digital-shop] header h1{max-width:19ch}
+  body[data-glass-app=digital-shop] header .row{margin-top:23px;justify-content:start;gap:12px 24px}
+  body[data-glass-app=digital-shop] #profit {
+    color:var(--action-ink);background:var(--sheet);padding:10px 20px;
+    border:1px solid var(--sheet-edge);box-shadow:var(--sheet-shadow);border-radius:24px;
+  }
+  body[data-glass-app=digital-shop] :focus-visible{outline:3px solid #d9890b;outline-offset:3px}
+  @supports ((backdrop-filter:blur(12px)) or (-webkit-backdrop-filter:blur(12px))) {
+    body[data-glass-app=business-manager]>header,body[data-glass-app=digital-shop]>nav,
+    .hubEmblem,body[data-mt=jobs] #tabs,body[data-mt=academy] nav.paths.lessons {
+      -webkit-backdrop-filter:saturate(145%) blur(18px);backdrop-filter:saturate(145%) blur(18px);
+    }
+  }
+}
+
+@media screen and (max-width:850px) {
+  body[data-mt=academy] .mh .mw.band,body[data-mt=jobs] header .intro{padding-right:0}
+  body[data-mt=academy] .mh .mw.band :is(h1,.mk,p),body[data-mt=jobs] header .intro h1{max-width:77%}
+  body[data-mt] .hubEmblem{right:3%;top:36%;--icon-dimension:90px}
+  body[data-mt=jobs] .hubEmblem{--icon-dimension:65px;top:27%}
+  html body[data-mt=academy] main nav.paths.lessons{grid-template-columns:repeat(2,minmax(0,1fr))}
+  body[data-glass-app=business-manager] .hero {padding:25px;gap:20px}
+  body[data-glass-app=business-manager] .hero .buttons {gap:9px}
+  html body[data-mt=jobs] #tabs a {font-size:13px;gap:4px}
+}
+@media screen and (max-width:720px) {
+  html body[data-mt=academy] #mtNav~.mh,html body[data-mt=jobs] #mtNav~header,
+  body[data-glass-app] main>:is(.hero,header) {border-radius:24px;margin-block:12px 16px}
+  body[data-mt=academy] .mh .mw.band,body[data-mt=jobs] header .intro {
+    width:90%;padding-block:22px;
+  }
+  body[data-mt=academy] .mh .band h1,body[data-mt=jobs] header .intro h1,
+  body[data-glass-app] main .hero h1,body[data-glass-app] main header h1{
+    line-height:1.09;font-size:clamp(31px,8.65vw,42px);margin-block:10px;
+  }
+  body[data-mt=academy] .mh .band p{font-size:15px;max-width:100%!important;margin-bottom:0}
+  body[data-mt=academy] .mh .mk{letter-spacing:.055em;font-size:11px}
+  body[data-mt=academy] .mh .mk:before{display:none}
+  body[data-mt=academy] .mh .hubEmblem,body[data-mt=jobs] header .hubEmblem {
+    --icon-dimension:clamp(45px,13.5vw,64px);top:26px;right:1%;transform:rotate(8deg)
+  }
+  body[data-mt=jobs] header .intro h1{margin-block:8px 25px}
+  body[data-mt=jobs] header .hubEmblem{top:22px}
+  html body[data-mt=jobs] main #tabs {grid-template-columns:repeat(6,minmax(0,1fr));border-radius:22px;gap:5px;margin-bottom:14px}
+  html body[data-mt=jobs] main #tabs a {grid-column:span 2;flex-direction:column;gap:3px;padding:6px 2px;font-size:12px;border-radius:16px}
+  html body[data-mt=jobs] main #tabs a:nth-child(-n+2){grid-column:span 3;flex-direction:row;gap:8px;font-size:14px}
+  body[data-mt=jobs] #vacancies{padding:16px;gap:10px;grid-template-columns:1fr}
+  body[data-mt=jobs] #browse>.row{font-size:14px;gap:10px}
+  body[data-glass-app=business-manager] .hero{grid-template-columns:minmax(0,1fr);padding:20px}
+  body[data-glass-app=business-manager]>header,body[data-glass-app=digital-shop]>nav{margin-top:10px;padding:7px 11px;border-radius:26px}
+  body[data-glass-app=digital-shop] nav .shopBrand{width:auto;font-size:16px;gap:4px}
+  body[data-glass-app=digital-shop] nav .shopBrand img{width:32px}
+  body[data-glass-app=digital-shop] nav{font-size:14px;gap:6px 12px}
+  body[data-glass-app=digital-shop] nav a:not(.shopBrand){flex:1;text-align:center;min-width:115px;padding-block:9px}
+  body[data-glass-app] main,body[data-glass-app] main.wrap{padding-top:0}
+  body[data-glass-app] main.wrap>.line:first-child{margin-top:22px}
+  body[data-glass-app=business-manager] :is(button,.btn){font-size:13px;padding:9px 10px}
+  body[data-glass-app=business-manager] nav{grid-template-columns:repeat(6,minmax(0,1fr))}
+  body[data-glass-app=business-manager] nav button{padding:9px 4px;overflow-wrap:anywhere;grid-column:span 2}
+  body[data-glass-app=business-manager] nav button:nth-child(n+4){grid-column:span 3}
+  body[data-glass-app] .bar .brand{gap:4px}
+  body[data-glass-app=business-manager] #account:not(:empty){margin-left:auto}
+  body[data-glass-app] .bar #appMode{min-width:44px;font-size:20px}
+  body[data-glass-app] main .sample{font-size:14px;border-radius:18px}
+  body[data-glass-app] .stats .panel {border-radius:16px}
+}
+@media screen and (max-width:600px) {
+  html body[data-mt=academy] .mh .mbtns,html body[data-mt=jobs] header .intro .row{
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:18px;
+  }
+  html body[data-mt=academy] .mh .mbtns .mc,html body[data-mt=jobs] header .intro .row a {
+    padding:9px 5px;font-size:clamp(12px,3.4vw,14px);margin:0;width:100%;white-space:normal
+  }
+  html body[data-mt=academy] .mh .mbtns .mc:first-child,html body[data-mt=jobs] header .intro .row a.post{
+    grid-column:1/-1;font-size:15px
+  }
+  body[data-mt=academy] .paths.lessons i{align-items:flex-start;flex-direction:column;font-size:11px;gap:8px}
+  body[data-mt=academy] .paths.lessons b {line-height:1.24}
+  html body[data-mt=academy] main .paths.lessons a{padding:10px;gap:4px}
+  html body[data-mt=academy-office] #portal .mtJump a{flex:auto;text-align:center}
+}
+/* Give translated sign-in and account labels room on narrow devices. */
+@media screen and (max-width:440px) {
+  body[data-glass-app=business-manager] .bar:has(#account:not(:empty)) {
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;
+  }
+  body[data-glass-app=business-manager] .bar #appMode{justify-self:end}
+  body[data-glass-app=business-manager] .bar #account:not(:empty),
+  body[data-glass-app=business-manager] .bar #account button {width:100%;margin:0}
+  body[data-glass-app=business-manager] .bar #account button {padding-inline:5px}
+}
+@media screen and (max-width:359px) {
+  body[data-glass-app=business-manager] .brand {font-size:14px}
+  body[data-glass-app=business-manager] .brand img {width:20px}
+  body[data-glass-app=business-manager] .bar {gap:4px}
+  body[data-glass-app=business-manager] .bar #lang {padding-inline:7px}
+  html body[data-mt=jobs] main #tabs a{font-size:11px}
+  body[data-mt=academy] .mh .mk{font-size:10px}
+}
+@media screen and (hover:hover) {
+  :is([data-glass-app] :is(button,.btn,.order),.mh .mbtns .mc,body[data-mt=jobs] .intro .row a):hover {filter:brightness(.93)}
+}
+@media screen and (prefers-reduced-motion:no-preference) {
+  body[data-glass-app] :is(button,.btn,.order),body[data-mt=jobs] #tabs a{transition:transform .16s ease,filter .16s ease}
+  body[data-glass-app] :is(button,.btn,.order):active,body[data-mt=jobs] #tabs a:active{transform:scale(.97)}
+}
+@media screen and (prefers-reduced-transparency:reduce),screen and (prefers-contrast:more),screen and (forced-colors:active){
+  body[data-glass-app=business-manager]>header,body[data-glass-app=digital-shop]>nav,
+  .hubEmblem,body[data-mt=jobs] #tabs,body[data-mt=academy] nav.paths.lessons{
+    -webkit-backdrop-filter:none;backdrop-filter:none;
+  }
+  .hubEmblem{background:#005b80!important}
+  body[data-glass-app=business-manager] .hero .sample,body[data-glass-app=business-manager] .panel.accent{background:#082549!important}
+}
+@media screen and (forced-colors:active){
+  body[data-mt=jobs] main #tabs a[aria-current=page]{outline:2px solid Highlight;outline-offset:-2px}
+  body[data-glass-app] :is(.btn,button,.order){border:1px solid ButtonText}
+}
