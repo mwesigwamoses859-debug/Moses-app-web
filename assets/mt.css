@@ -338,82 +338,13 @@ body[data-mt=index] .tvSpot .mc{background:#89f7d6;color:#071d39}
 
 /* Corporate review variant: restrained public chrome; original account/form controls unchanged. */
 @media screen {
- body[data-mt=index] #home .mhgrid{grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);gap:5%;padding-block:clamp(56px,6vw,92px)}
- body[data-mt=index] #home h1{font-size:clamp(43px,5.1vw,76px);font-weight:760;line-height:1.025;max-width:14ch;letter-spacing:-.068em;margin:20px 0}
- body[data-mt=index] #home h1 em{display:block}
- body[data-mt=index] #home .heroPrice{background:transparent;border-left:3px solid #11897a;border-radius:0;max-width:43ch;padding:4px 15px;margin:22px 0 0}
- html:not(.mtDark) body[data-mt=index] #home .heroPrice{color:#142f49}
- html:not(.mtDark) body[data-mt=index] #home .heroPrice span,html:not(.mtDark) body[data-mt=index] #home .heroPrice small{color:#42596e}
- body[data-mt=index] #home .heroPrice strong{font-size:clamp(24px,2.65vw,34px)}
- body[data-mt=index] #home .mbtns .corporateWhatsApp{background:#087866;border:1px solid #087866;color:white;min-height:50px}
- body[data-mt=index] #home .mbtns .corporateWhatsApp:hover{background:#075c4e}
- html:not(.mtDark) body[data-mt=index] #home .mbtns .outline{background:white;border:1px solid #aabac8;color:#153e68;min-height:50px}
- html:not(.mtDark) body[data-mt=index] #home .mbtns .outline:hover{background:#e9f3fb}
- html:not(.mtDark) body[data-mt=index] #home .heroQuick a{color:#31577a}
- body[data-mt=index] #home .corpFeature,body[data-mt=index] #home .corporateFeature{transform:none;max-width:none;width:100%;margin:0;padding:12px 0 0}
- body[data-mt=index] #home .corporateFeature:before,body[data-mt=index] #home .corporateFeature:after{display:none}
- .corpFrame{overflow:hidden;border:1px solid #bfcbd7;border-radius:12px;background:#f1f5f9;box-shadow:0 20px 44px #12263c18}
- .corpBrowser{display:flex;align-items:center;justify-content:space-between;padding:11px 14px;border-bottom:1px solid #d7dfe7;color:#456177;font:600 12px/1.2 Inter,system-ui}
- .corpDots{display:flex;gap:5px;align-items:center}
- .corpDots i{display:block;width:7px;height:7px;border-radius:50%;background:#8ba2b2}
- .corpFrame img{display:block;width:100%;height:auto;aspect-ratio:1.52;object-fit:cover;object-position:top}
- .corporateFeature figcaption{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-top:20px;padding:0 3px}
- .corporateFeature figcaption div{display:grid;gap:5px}
- .corporateFeature figcaption span{font-size:10px;letter-spacing:.1em;color:var(--sea);font-weight:750}
- .corporateFeature figcaption strong{color:var(--ink);font-size:17px}
- .corporateFeature figcaption a{color:var(--roy);font-size:13px;font-weight:700;white-space:nowrap}
- body[data-mt=index] nav.journeyNav{margin-top:0;background:transparent;border:0;border-block:1px solid var(--edge);border-radius:0;box-shadow:none}
- body[data-mt=index] nav.journeyNav a{padding:16px 16px 16px 0}
- body[data-mt=index] nav.journeyNav a+a{padding-left:16px;border-left:1px solid var(--edge)}
- body[data-mt=index] nav.journeyNav i{color:var(--sea);font-size:11px}
- body[data-mt=index] #services .msgrid{gap:0 34px;border-top:1px solid var(--edge)}
- body[data-mt=index] #services .mscard{background:transparent;border:0;border-bottom:1px solid var(--edge);border-radius:0;padding:20px 5px;box-shadow:none}
- body[data-mt=index] #services .mscard:hover{background:var(--pale)}
- body[data-mt=index] #services .mscard i{background:transparent;color:var(--sea)}
- body[data-mt=index] #services .mscard h3{font-size:18px}
- body[data-mt=index] #services .mscard b{color:var(--ink)!important}
- html:not(.mtDark) body[data-mt=index] .tvSpot{background:#f3f6fa;color:#132b43;border-radius:3px;padding:24px 30px;border:1px solid #e1e8ef}
- html:not(.mtDark) body[data-mt=index] .tvSpot h2{color:#122e47}
- html:not(.mtDark) body[data-mt=index] .tvSpot p{color:#456177}
- html:not(.mtDark) body[data-mt=index] .tvSpot .mk{color:#087766}
- html:not(.mtDark) body[data-mt=index] .tvSpot .mc{background:#0b203b;color:#fff}
- body[data-mt=index] .tvSpot img{border-radius:5px}
- body[data-mt=index] #software{gap:28px;border-top:1px solid var(--edge);padding-top:26px}
- body[data-mt=index] #software>div{padding:5px 0 15px;background:transparent;border:0;border-radius:0}
- body[data-mt=index] #software>div+div{padding-left:22px;border-left:1px solid var(--edge)}
- body[data-mt=index] #selected-projects{background:var(--pale)}
- body[data-mt=index] #selected-projects .mwork{gap:22px;grid-template-columns:repeat(2,minmax(0,1fr))}
  body[data-mt=index] #selected-projects .mproject{background:transparent;border:0;border-radius:0;box-shadow:none;transform:none}
  body[data-mt=index] #selected-projects .mproject .corpProjectImage{width:100%;padding:0;background:#dce7ec;border:1px solid var(--edge);border-radius:6px;overflow:hidden;aspect-ratio:1.65}
  .corpProjectImage img{display:block;width:100%;height:100%;object-fit:cover;object-position:top}
  body[data-mt=index] #selected-projects .mproject h3{margin:14px 0 2px}
  body[data-mt=index] #selected-projects .mproject b{margin:0 0 12px;align-self:flex-start}
  body[data-mt=index] #selected-projects .mproject:hover b{text-decoration:underline}
- body[data-mt=index] .corpAbout{background:var(--bg)}
- body[data-mt=index] #customer-feedback{box-shadow:none;background:var(--pale);border:0;border-left:3px solid var(--sea);border-radius:0;padding:24px}
- body[data-mt=index] #maintenance .plans a{background:transparent;border-radius:0;box-shadow:none}
- body[data-mt=index] #contact{background:#0b203b!important;background-image:none!important}
- body[data-mt=index] #mtEnquiry{border-radius:5px}
  body[data-mt] #mtEnd{background:#0b203b!important;background-image:none!important}
- @media(max-width:800px){
-  body[data-mt=index] #home .mhgrid{grid-template-columns:minmax(0,1fr);gap:28px;padding-block:32px}
-  body[data-mt=index] #home h1{font-size:clamp(40px,10vw,64px);max-width:15ch}
-  body[data-mt=index] .corporateFeature{max-width:560px!important;margin-inline:auto!important}
-  body[data-mt=index] #home .heroPrice{margin-top:16px}
-  body[data-mt=index] #home .mbtns{margin-top:22px}
-  body[data-mt=index] nav.journeyNav a,body[data-mt=index] nav.journeyNav a+a{padding:10px 8px;border-left:0}
-  body[data-mt=index] #software>div+div{padding-left:0;border-left:0;border-top:1px solid var(--edge);padding-top:20px}
-  body[data-mt=index] #selected-projects .mwork{gap:18px}
- }
- @media(max-width:480px){
-  body[data-mt=index] #home .mbtns{display:grid;grid-template-columns:1fr}
-  body[data-mt=index] #home .mbtns .mc{width:100%;white-space:normal}
-  .corporateFeature figcaption strong{font-size:15px}
-  .corporateFeature figcaption a{white-space:normal;text-align:right}
-  body[data-mt=index] #selected-projects .mwork{grid-template-columns:1fr}
-  body[data-mt=index] #services .mscard{padding:14px 0}
-  body[data-mt=index] .tvSpot{padding:20px}
- }
 }
 
 /* Keep product CTA text white against a contrast-safe blue in both themes. */
@@ -452,13 +383,6 @@ body[data-mt=index] .tvSpot .mc{background:#89f7d6;color:#071d39}
 
 /* Homepage interaction layer: glass pictograms and user-controlled project rail. */
 @media screen{
- body[data-mt=index] .journeyNav .glassJourneyIcon{display:flex;align-items:center;gap:8px;justify-content:flex-start;width:auto;height:32px;margin:0 0 8px;font-style:normal}
- body[data-mt=index] .journeyNav .glassJourneyIcon svg{width:33px;height:33px;padding:6px;border-radius:12px;border:1px solid #a6d3df;background:linear-gradient(145deg,#f9ffff,#d8efef);color:#087366;box-shadow:inset 0 1px 0 #fff,0 3px 7px #173e5812}
- body[data-mt=index] .journeyNav .glassJourneyIcon small{font:700 10px/1 Inter,system-ui;color:var(--sea);letter-spacing:.07em}
- html.mtDark body[data-mt=index] .journeyNav .glassJourneyIcon svg{background:linear-gradient(145deg,#315b6a,#1a3d4f);border-color:#7499ab;color:#a0efe0;box-shadow:inset 0 1px 0 #d5fcff36}
- html:not(.mtDark) body[data-mt=index] #services .mscard i{background:linear-gradient(145deg,#faffff,#dcedf7);border-color:#bad5e4;color:#0a726f;box-shadow:inset 0 1px 0 #fff,0 4px 10px #1a586815}
- html.mtDark body[data-mt=index] #services .mscard i{background:linear-gradient(145deg,#30586b,#19374a);color:#a5eee6;border-color:#7498aa}
- body[data-mt=index] #services .mscard:hover i{border-color:var(--sea)}
  .galleryToolbar{display:flex;justify-content:space-between;align-items:center;gap:8px 15px;flex-wrap:wrap;margin:8px 0 10px;color:var(--mute);font-size:14px}
  .galleryControls:not([hidden]){display:flex;align-items:center;gap:8px}
  .galleryControls[hidden]{display:none!important}
@@ -501,14 +425,14 @@ body[data-mt=index] .tvSpot .mc{background:#89f7d6;color:#071d39}
    when supported. Keep text fields, payment panels and printed pages opaque. */
 @media screen {
  body:is([data-mt],[data-glass-app]){
-  --liquid-surface:#f3f9ff;--liquid-edge:#abc7df;--liquid-ink:#102e50;--liquid-mute:#304e69;
+  --header:#fffffff5;--liquid-surface:#f3f9ff;--liquid-edge:#abc7df;--liquid-ink:#102e50;--liquid-mute:#304e69;
   --sheen:linear-gradient(140deg,#fff9,transparent 37%,#c9f4ff0a 62%,#edffff4d);
   --glint:inset 0 1px 1px #fffe,inset 1px 0 1px #fffb,inset 0 -1px 2px #437cad40;
   --elevated:var(--glint),0 2px 4px #0736650c,0 14px 34px -9px #143f6b3b;
   --edge-lit:#ffffffcf;--pane:var(--liquid-surface);--floating:var(--liquid-surface);
   --button-surface:linear-gradient(155deg,#ffffffe6,#eaf7ff99);
-  --action-fill:linear-gradient(165deg,#127e75,#046c64 56%,#055756);
-  --action-shadow:inset 0 1px 2px #c7fffcc4,inset 0 -2px 2px #04234333,0 6px 15px -4px #03465f61;
+  --action-fill:#006f65;
+  --action-shadow:0 2px 4px #02373312;
   --wave:url("/assets/liquid-blue.webp");
   --sky:linear-gradient(105deg,#f8fcff73 8%,#e0f4ff30 47%,transparent 65%);
   --floor:linear-gradient(0deg,#f3f9ff,transparent 15%);
@@ -519,7 +443,7 @@ body[data-mt=index] .tvSpot .mc{background:#89f7d6;color:#071d39}
   background:#f4f9ff radial-gradient(ellipse at 85% 0,#ceeaff,transparent 48rem) no-repeat!important;
  }
  html.mtDark body:is([data-mt],[data-glass-app]){
-  --liquid-surface:#142d49;--liquid-edge:#617d9b;--liquid-ink:#f3fbff;--liquid-mute:#d6e6fb;
+  --header:#071c2df7;--liquid-surface:#142d49;--liquid-edge:#617d9b;--liquid-ink:#f3fbff;--liquid-mute:#d6e6fb;
   --sheen:linear-gradient(140deg,#d9faff25,transparent 40%,#66eaff04 66%,#9fcfff15);
   --glint:inset 0 1px 1px #fff5,inset 1px 0 1px #defaff24,inset 0 -1px 2px #88c2ff3b;
   --elevated:var(--glint),0 2px 6px #00163929,0 14px 32px -8px #020f2a75;
@@ -540,31 +464,48 @@ body[data-mt=index] .tvSpot .mc{background:#89f7d6;color:#071d39}
 
  /* The header glass sits behind the menu to let each layer blur independently. */
  body[data-mt] #mtNav{
-  position:relative;isolation:isolate;top:auto;width:min(1220px,94%);margin:14px auto;
-  border:0;border-radius:100px;background:transparent;color:var(--liquid-ink);overflow:visible
+  position:relative;isolation:isolate;top:auto;width:100%;margin:0;
+  border:0;border-radius:0;background:transparent;color:var(--liquid-ink);overflow:visible
  }
- body[data-mt] #mtNav:before,body[data-mt] #mtDock,body[data-mt] #mtNav #mtSub>div,
+ body[data-mt] #mtDock,body[data-mt] #mtNav #mtSub>div,
  body[data-mt] #mtNav #mtList.shown{
-  background:var(--sheen),var(--floating);box-shadow:var(--elevated);border:1px solid var(--edge-lit)
+  background:var(--header);box-shadow:var(--elevated);border:1px solid var(--edge-lit)
  }
- body[data-mt] #mtNav:before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;z-index:-1}
- body[data-mt] #mtNav .mw{width:calc(100% - 30px);min-height:68px}
- body[data-mt] #mtNav .mtLogo img{border:0;border-radius:15px;box-shadow:0 2px 6px #12324619}
+ body[data-mt] #mtNav:before{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background:var(--header);box-shadow:0 1px 0 var(--edge)}
+ body[data-mt] #mtNav .mw{width:min(1200px,90%);min-height:78px;margin:auto;gap:clamp(12px,1.6vw,26px)}
+ body[data-mt] #mtNav #mtList{gap:clamp(14px,1.9vw,28px)}
+ body[data-mt] #mtNav #mtList .mobileBook{display:none}
+ body[data-mt] #mtNav #mtList>a,body[data-mt] #mtNav #mtSub>summary{padding:12px 0;letter-spacing:-.012em;font-weight:600;border-radius:6px}
+ body[data-mt] #mtNav #mtSub>summary span{display:inline-block;line-height:1;vertical-align:2px}
+ body[data-mt] #mtNav #mtSub[open]>summary span{transform:rotate(180deg)}
+ body[data-mt] #mtNav .mtLogo{letter-spacing:-.045em;gap:8px}
+ body[data-mt] #mtNav .mtLogo small{letter-spacing:.34em}
+ body[data-mt] #mtNav #mtMenu{font-size:14px}
+ body[data-mt] #mtNav .mc svg{width:18px;height:18px}
+ body[data-mt] #mtNav a.mc{min-height:45px;font-size:14px;padding:11px 18px;gap:13px;border-radius:10px}
+ @media(min-width:1051px) and (max-width:1160px){
+   body[data-mt] #mtNav .mw{width:94%;gap:12px}
+   body[data-mt] #mtNav #mtList{gap:15px}
+   body[data-mt] #mtNav .mtLogo{font-size:19px}
+   body[data-mt] #mtNav a.mc{padding:10px 14px}
+ }
+ body[data-mt] #mtNav .mtLogo img{border:0;border-radius:8px;box-shadow:none;width:56px;height:43px}
  body[data-mt] #mtNav .mtLogo,body[data-mt] #mtNav #mtList>a,body[data-mt] #mtNav #mtSub>summary{color:var(--liquid-ink)!important}
  body[data-mt] #mtNav .mtLogo small,body[data-mt] #mtNav .mtMenuGroup{color:var(--accent)!important}
- body[data-mt] #mtNav #mtList>a[aria-current]{background:var(--button-surface);box-shadow:var(--glint),0 2px 7px #13396b17;border-radius:999px;padding:11px 16px}
- body[data-mt] #mtNav :is(.mc,#mtTheme,#mtMenu),body[data-mt] main :is(.mc,.button.primary,.qbtn,.cta){border-radius:999px}
+ body[data-mt] #mtNav #mtList>a[aria-current]{color:var(--accent)!important;background:none;box-shadow:inset 0 -2px var(--accent);border-radius:0;padding:12px 0}
+ body[data-mt] #mtNav #mtTheme{border-radius:50%}
+ body[data-mt] #mtNav #mtMenu,body[data-mt] main :is(.mc,.button.primary,.qbtn,.cta){border-radius:10px}
  body[data-mt] #mtNav :is(#mtTheme,#mtMenu){
-  color:var(--liquid-ink)!important;background:var(--button-surface)!important;border:1px solid var(--edge-lit);
-  box-shadow:var(--glint),0 2px 6px #10274312;min-height:44px;min-width:44px
+  color:var(--liquid-ink)!important;background:transparent;border:1px solid var(--edge);
+  box-shadow:none;min-height:44px;min-width:44px
  }
- body[data-mt] #mtNav #mtTheme{display:grid;place-items:center;flex:none;width:44px;font:600 24px/1 system-ui}
+ body[data-mt] #mtNav #mtTheme{display:grid;place-items:center;flex:none;width:44px;font:500 22px/1 system-ui}
  body[data-mt] #mtNav #mtMenu{flex:none;min-width:76px;letter-spacing:-.02em}
  body[data-mt] #mtNav #mtMenu[aria-expanded=true]{background:#164c99!important;color:white!important}
  body[data-mt] #mtNav a.mc,body[data-mt=index] #home .mbtns .corporateWhatsApp,body[data-mt=index] #mtEnquiry button.mc{
   color:white;background:var(--action-fill);border:1px solid #afeff05e;box-shadow:var(--action-shadow)
  }
- body[data-mt] #mtNav #mtSub>div{border-radius:24px;color:var(--liquid-ink);top:calc(100% + 14px)}
+ body[data-mt] #mtNav #mtSub>div{border-radius:16px;color:var(--liquid-ink);top:calc(100% + 14px);overscroll-behavior:contain}
  body[data-mt] #mtNav #mtSub>div a{color:var(--liquid-ink)}
  @media(min-width:801px) and (max-width:1050px){body[data-mt] #mtNav #mtMenu{padding:8px}}
  @media(min-width:1051px){
@@ -572,28 +513,28 @@ body[data-mt=index] .tvSpot .mc{background:#89f7d6;color:#071d39}
   body[data-mt] #mtNav #mtSub>div{max-height:min(640px,calc(100dvh - 106px))}
  }
  @media(max-width:1050px){
-  body[data-mt] #mtNav #mtList{border-radius:26px;top:calc(100% + 9px);padding:12px;max-height:70vh;max-height:calc(100dvh - 170px - env(safe-area-inset-bottom) - env(safe-area-inset-top));overscroll-behavior:contain}
+  body[data-mt] #mtNav #mtList{border-radius:16px;top:calc(100% + 5px);left:auto;right:4%;width:min(480px,92%);padding:12px;max-height:70vh;max-height:calc(100dvh - 170px - env(safe-area-inset-bottom) - env(safe-area-inset-top));overscroll-behavior:contain}
   body[data-mt] #mtNav #mtList.shown{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 8px}
   body[data-mt] #mtNav #mtList>a,body[data-mt] #mtNav #mtSub>summary{padding:13px 15px;min-height:46px;white-space:normal;font-size:15px;border:0}
-  body[data-mt] #mtNav #mtList .mobileBook{display:block}
+  body[data-mt] #mtNav #mtList .mobileBook{display:block;color:var(--accent)!important}
   body[data-mt] #mtNav #mtSub{grid-column:1/-1;order:2}
-  body[data-mt] #mtNav #mtSub>summary{background:var(--button-surface);box-shadow:var(--glint)}
+  body[data-mt] #mtNav #mtSub>summary,body[data-mt] #mtNav #mtList>a[aria-current]{background:var(--pale);box-shadow:none;border-radius:10px;padding:13px 15px}
   body[data-mt] #mtNav #mtSub>summary span{float:right}
   body[data-mt] #mtNav #mtSub>div{background:transparent;box-shadow:none;border:0;max-height:none;overflow:visible;-webkit-backdrop-filter:none;backdrop-filter:none;padding:6px}
  }
  @media(max-width:800px){
   html{scroll-padding-top:calc(86px + env(safe-area-inset-top));scroll-padding-bottom:calc(94px + env(safe-area-inset-bottom))}
   body[data-mt] #mtNav{
-   position:sticky;top:calc(8px + env(safe-area-inset-top));width:calc(100% - 20px);margin:calc(8px + env(safe-area-inset-top)) auto 10px
+   position:sticky;top:0;width:100%;padding-top:env(safe-area-inset-top);margin:0
   }
   body[data-mt]:has(input:focus,textarea:focus,select:focus,#clock) #mtNav{position:relative;top:auto}
-  body[data-mt] #mtNav .mw{width:calc(100% - 18px);min-height:60px;gap:7px}
+  body[data-mt] #mtNav .mw{width:90%;min-height:66px;gap:8px}
   body[data-mt] #mtNav .mtLogo{gap:6px;font-size:clamp(15px,4.4vw,18px)}
   body[data-mt] #mtNav .mtLogo img{border-radius:12px;width:44px;height:36px}
  }
  @media(max-width:640px){body[data-mt] #mtNav a.mc{display:none}}
  @media(max-width:365px){
-  body[data-mt] #mtNav .mw{gap:4px}
+  body[data-mt] #mtNav .mw{width:94%;gap:4px}
   body[data-mt] #mtNav .mtLogo{font-size:14px;gap:4px}
   body[data-mt] #mtNav .mtLogo img{width:36px;height:33px}
   body[data-mt] #mtNav #mtMenu{min-width:64px}
@@ -632,231 +573,30 @@ body[data-mt=index] .tvSpot .mc{background:#89f7d6;color:#071d39}
  }
 }
 
-/* Home. The blue ribbon is one compressed background shared by both themes. */
-@media screen {
- body[data-mt=index] #mtNav{margin-bottom:0}
- @media(orientation:landscape) and (max-width:1000px){
-  body[data-mt=index] #mtNav,body[data-mt=index] main .mw{
-   max-width:calc(100% - 20px - env(safe-area-inset-left) - env(safe-area-inset-right))
-  }
-  @media(min-width:801px){body[data-mt=index] #mtDock{right:max(5px,env(safe-area-inset-right))}}
- }
- html body[data-mt=index] #home{
-  margin-top:-82px;padding-top:82px;background-color:var(--tint)!important;
-  background-image:var(--floor),var(--sky),var(--wave)!important;
-  background-position:center!important;background-size:100% 100%!important;
- }
- html.mtDark body[data-mt=index] #home{
-  background-image:var(--floor),var(--sky),linear-gradient(125deg,#103d84 8%,#3168c6 50%,#b2ecff 100%),var(--wave)!important;
-  background-blend-mode:normal,normal,multiply,normal;
- }
- body[data-mt=index] #home .mhgrid{padding-block:clamp(42px,4.4vw,74px) clamp(82px,7vw,120px);gap:4%}
- body[data-mt=index] #home .mk{color:var(--accent);gap:7px;font-weight:750}
- body[data-mt=index] #home .mk:before{display:none}
- body[data-mt=index] #home #hero-title{
-  color:var(--title);margin:17px 0;font-size:clamp(41px,5.05vw,72px);letter-spacing:-.061em;line-height:1.04;font-weight:760
- }
- body[data-mt=index] #home #hero-title em{color:var(--accent)}
- html body[data-mt=index] #home .mhgrid p{color:var(--liquid-mute);max-width:48ch;line-height:1.55;margin:0;text-wrap:pretty}
- html body[data-mt=index] #home .heroPrice{
-  display:grid;grid-template-columns:50px minmax(0,1fr);align-items:center;gap:2px 14px;
-  background:var(--sheen),var(--pane);border:1px solid var(--edge-lit);box-shadow:var(--elevated);
-  padding:16px 19px;border-radius:26px;max-width:455px;color:var(--title);margin-top:20px;
- }
- body[data-mt=index] #home .heroPrice i{
-  grid-row:1/3;display:grid;place-items:center;height:50px;color:white;border-radius:16px;
-  border:1px solid #edffffbf;background:linear-gradient(155deg,#34d0f9,#1061c9 56%,#0c3da8);
-  box-shadow:inset 0 2px 3px #dbffffa8,inset 0 -3px 5px #09235c69,0 5px 12px #0c68b82b
- }
- body[data-mt=index] #home .heroPrice span{letter-spacing:.01em;font-size:13px}
- html body[data-mt=index] #home .mhgrid .heroPrice :is(span,small){color:var(--liquid-mute)}
- body[data-mt=index] #home .heroPrice strong{font-size:clamp(22px,2.25vw,31px);letter-spacing:-.047em;line-height:1.14}
- body[data-mt=index] #home .heroPrice small{grid-column:1/-1;margin-top:6px;font-size:13px;line-height:1.46}
- body[data-mt=index] #home .mbtns{margin-top:19px;gap:10px}
- body[data-mt=index] #home .mbtns .mc{min-height:49px;padding:12px 18px;gap:8px;border-radius:99px}
- body[data-mt=index] #home .shortLabel{display:none}
- html body[data-mt=index] #home .mbtns a.outline{
-  color:var(--liquid-ink);background:var(--button-surface);border:1px solid var(--edge-lit);box-shadow:var(--glint),0 4px 12px #19477821
- }
- body[data-mt=index] #home .heroQuick{margin-top:8px;gap:2px 20px}
- html body[data-mt=index] #home .mhgrid .heroQuick a{
-  min-height:44px;display:inline-block;font-size:14px;line-height:24px;letter-spacing:-.02em;font-weight:600;
-  color:var(--liquid-ink)!important;text-decoration:none
- }
- body[data-mt=index] #home .heroQuick a:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:4px}
- /* A real desktop and mobile project pair, linked directly to the portfolio client. */
- body[data-mt=index] #home .corporateFeature{
-  display:block;width:95%;position:relative;isolation:isolate;margin:0 auto 0 0;
-  background:var(--sheen),var(--pane);padding:11px;border-radius:32px;border:1px solid var(--edge-lit);
-  box-shadow:var(--glint),0 25px 50px -12px #042d6970;
- }
- body[data-mt=index] #home .corporateFeature a.corpFrame{
-  display:block;padding:0;margin:0;overflow:hidden;border-radius:22px;border:1px solid var(--edge-lit);box-shadow:0 3px 11px #0a2d5324;
-  background:var(--button-surface);color:var(--liquid-ink)
- }
- body[data-mt=index] #home .corpBrowser{background:transparent;color:inherit;padding:11px 15px;border:0}
- body[data-mt=index] #home .corpDots i{background:#1a79ed}
- body[data-mt=index] #home .corpDots i:nth-child(2){background:#15bfa3}
- body[data-mt=index] #home .corpDots i:nth-child(3){background:#99bdea}
- body[data-mt=index] #home .corpFrame img{aspect-ratio:1.62}
- @media(min-width:801px) and (max-width:1199px){
-  body[data-mt=index] #home .corporateFeature{width:92%}
-  body[data-mt=index] #home .corpFrame:after{right:-3%}
-  body[data-mt=index] #mtDock{right:max(5px,env(safe-area-inset-right));padding:4px}
-  body[data-mt=index] #mtDock a{width:44px;height:44px}
- }
- body[data-mt=index] #home .corpFrame:after{
-  content:"";position:absolute;right:-4.5%;bottom:84px;width:24%;aspect-ratio:.49;pointer-events:none;
-  border:clamp(4px,.42vw,6px) solid #0c172c;border-radius:20% / 10%;
-  background:#103e2f url("/assets/projects/phone0.jpg") left top / 104% auto no-repeat;
-  box-shadow:0 0 0 1px #e8f4ff,0 0 0 3px #667891,0 17px 27px #01193673;
- }
- body[data-mt=index] #home .corporateFeature figcaption{align-items:center;margin:13px 7px 3px;gap:8px}
- body[data-mt=index] #home .corporateFeature figcaption div{gap:1px}
- body[data-mt=index] #home .corporateFeature figcaption span{color:var(--accent)}
- body[data-mt=index] #home .corporateFeature figcaption strong{color:var(--title);font-size:16px}
- body[data-mt=index] #home .corporateFeature figcaption a{
-  border-radius:40px;padding:11px 16px;min-height:44px;background:var(--button-surface);box-shadow:var(--glint);
-  display:flex;align-items:center;color:var(--liquid-ink)!important;position:relative
- }
- @media(min-width:801px) and (max-width:1050px){
-  body[data-mt=index] #home .mhgrid{width:90%;gap:3%}
-  body[data-mt=index] #home #hero-title{font-size:4.95vw}
-  body[data-mt=index] #home .mbtns .mc{font-size:14px;padding:10px 13px}
-  body[data-mt=index] #home .corporateFeature figcaption strong{font-size:14px}
-  body[data-mt=index] #home .corporateFeature figcaption a{padding-inline:10px}
- }
- @media(min-width:801px) and (max-height:680px){
-  body[data-mt=index] #home .mhgrid{padding-block:18px 64px}
-  body[data-mt=index] #home #hero-title{font-size:clamp(38px,4.05vw,55px);margin-block:9px}
-  body[data-mt=index] #home .mhgrid p{font-size:15px;max-width:56ch;line-height:1.5}
-  body[data-mt=index] #home .heroPrice{margin-top:12px;padding-block:10px;max-width:490px}
-  body[data-mt=index] #home .heroPrice strong{font-size:24px}
-  body[data-mt=index] #home .heroPrice small{margin-top:3px}
-  body[data-mt=index] #home .mbtns{margin-top:12px}
- }
- @media(max-width:800px){
-  html body[data-mt=index] #home{
-   --under-nav:calc(68px + env(safe-area-inset-top));padding-top:var(--under-nav);margin-top:calc(-1 * var(--under-nav));
-   --sky:linear-gradient(165deg,#f9fcff80 6%,#e7f6ffb8 36%,#c3e8ff26 52%,transparent 74%);
-   background-size:100% 100%,100% 100%,max(1100px,200%) 100%!important;background-position:50% 50%,center,68% center!important
-  }
-  html.mtDark body[data-mt=index] #home{
-   --sky:linear-gradient(162deg,#061b36c7 3%,#092547cf 33%,#09295475 54%,transparent 72%);
-   background-size:100% 100%,100% 100%,100% 100%,max(1100px,200%) 100%!important;background-position:center,center,center,68% center!important
-  }
-  body[data-mt=index] #home .mhgrid{
-   width:min(90%,556px);padding-block:clamp(25px,6.5vw,44px) 70px;gap:22px
-  }
-  body[data-mt=index] #home #hero-title{font-size:clamp(32px,10.75vw,62px);margin:14px 0;line-height:1.05}
-  body[data-mt=index] #home .mhgrid p{font-size:16px;line-height:1.52}
-  html body[data-mt=index] #home .heroPrice{margin-top:16px;max-width:none;padding:13px 16px;grid-template-columns:44px minmax(0,1fr);gap:2px 11px;border-radius:23px}
-  body[data-mt=index] #home .heroPrice i{height:44px;border-radius:14px}
-  body[data-mt=index] #home .heroPrice span{font-size:12px}
-  body[data-mt=index] #home .heroPrice strong{font-size:clamp(20px,6.1vw,30px)}
-  body[data-mt=index] #home .mbtns{display:grid;grid-template-columns:1.12fr 1fr;margin-top:16px}
-  body[data-mt=index] #home .mbtns .mc{padding:12px 8px;font-size:15px}
-  body[data-mt=index] #home .heroQuick{justify-content:space-between;margin:6px 0 0;gap:0 4px}
-  html body[data-mt=index] #home .mhgrid .heroQuick a{padding-inline:7px;font-size:13px;text-shadow:0 0 5px var(--liquid-surface)}
-  body[data-mt=index] #home .heroQuick{border-radius:24px;background:var(--pane);padding-inline:3px}
-  @media(max-width:345px){html body[data-mt=index] #home .mhgrid .heroQuick a{font-size:12px;padding-inline:5px}}
-  body[data-mt=index] #home .corporateFeature{width:95%;margin-right:auto!important;margin-left:0!important;padding:8px;border-radius:26px}
-  body[data-mt=index] #home .corporateFeature a.corpFrame{border-radius:18px}
-  body[data-mt=index] #home .corpBrowser{padding:8px 12px;font-size:10px}
-  body[data-mt=index] #home .corporateFeature figcaption{margin:10px 4px 3px}
-  body[data-mt=index] #home .corporateFeature figcaption span{font-size:9px}
-  body[data-mt=index] #home .corporateFeature figcaption strong{font-size:14px;line-height:1.2}
-  body[data-mt=index] #home .corporateFeature figcaption a{padding:8px 11px;font-size:12px;white-space:nowrap}
-  body[data-mt=index] #home .corpFrame:after{bottom:72px;right:-5.5%}
- }
- @media(max-width:540px),(min-width:801px) and (max-width:975px){
-  body[data-mt=index] #home :is(.wideLabel,.repairPlace){display:none}
-  body[data-mt=index] #home .mbtns .shortLabel{display:inline}
-  body[data-mt=index] #home .mbtns{display:grid;grid-template-columns:1.1fr 1fr}
-  body[data-mt=index] #home .heroQuick a{font-size:13px}
- }
- @media(max-width:365px){
-  html body[data-mt=index] #home .heroPrice{padding:12px;gap:3px 9px}
-  body[data-mt=index] #home .heroPrice small{font-size:12px}
-  body[data-mt=index] #home .mbtns .mc{font-size:14px;gap:6px}
-  body[data-mt=index] #home .corporateFeature figcaption span{display:none}
-  body[data-mt=index] #home .corporateFeature figcaption strong{font-size:13px}
-  body[data-mt=index] #home .corpFrame:after{bottom:66px}
- }
-}
-
 /* Align the service and training pages with the homepage without changing inputs. */
 @media screen {
- body[data-mt=index] nav.journeyNav{
-  position:relative;z-index:3;margin-top:-44px;border-radius:28px;padding:7px;gap:4px;background:var(--sheen),var(--floating);
-  box-shadow:var(--elevated);border:1px solid var(--edge-lit)
- }
- body[data-mt=index] nav.journeyNav a,body[data-mt=index] nav.journeyNav a+a{
-  padding:14px 15px;gap:4px;border:0;border-radius:21px;color:var(--liquid-ink)!important
- }
- body[data-mt=index] .journeyNav a:is(:hover,:focus-visible){box-shadow:var(--glint);background:var(--button-surface)}
- body[data-mt=index] .journeyNav a:focus-visible{outline-offset:-3px}
- body[data-mt=index] .journeyNav .glassJourneyIcon small{display:none}
- body[data-mt=index] nav.journeyNav .glassJourneyIcon{margin-bottom:4px;height:38px}
- html body[data-mt=index] nav.journeyNav .glassJourneyIcon svg{
-  width:38px;height:38px;padding:8px;border-radius:13px;color:white;background:linear-gradient(150deg,#46baff,#1053c9 76%);
-  box-shadow:inset 0 2px 2px #d9faffab,inset 0 -3px 4px #0b345640,0 3px 7px #0d4d8a29;border:1px solid #fff8
- }
- body[data-mt=index] nav.journeyNav a:nth-child(even) .glassJourneyIcon svg{background:linear-gradient(150deg,#32d5bc,#007567 78%)}
- body[data-mt=index] nav.journeyNav a:nth-child(3) .glassJourneyIcon svg{background:linear-gradient(150deg,#9f9eff,#5342c1 78%)}
- body[data-mt=index] #services .msgrid{gap:14px;border:0}
- body[data-mt=index] #services .msgrid .mscard,body[data-mt=index] #maintenance .plans a,
- body[data-mt=index] #software>div,body[data-mt=index] #software>div+div,
- body[data-mt=index] #customer-feedback,body[data-mt=academy] nav.paths.lessons{
-  padding:clamp(15px,1.55vw,23px);border:1px solid var(--edge-lit);border-radius:22px;
-  background:var(--sheen),var(--pane);box-shadow:var(--glint),0 4px 16px #092d570e,0 0 0 1px #6093c71f
- }
- body[data-mt=index] #software{border:0;padding-block:12px;gap:16px}
- body[data-mt=index] #selected-projects,body[data-mt=index] .corpAbout{background:var(--lower-glow)}
- body[data-mt=index] #selected-projects .mproject .corpProjectImage,body[data-mt=index] #mtEnquiry{border-radius:22px}
- body[data-mt=index] #mtEnquiry,body[data-mt=academy] #classes{box-shadow:var(--elevated)}
- body[data-mt=index] #services .msgrid .mscard:hover,body[data-mt=index] #maintenance .plans a:hover{border-color:var(--sea);background:var(--bg)}
- body[data-mt=index] .tvSpot,html:not(.mtDark) body[data-mt=index] .tvSpot{border:1px solid var(--edge-lit);box-shadow:var(--elevated);border-radius:26px}
- html:not(.mtDark) body[data-mt=index] .tvSpot{background:var(--lower-glow)}
- body[data-mt=index] .tvSpot img{border-radius:15px}
  body[data-mt=academy] nav.paths.lessons{gap:6px;padding:7px}
  body[data-mt=academy] .paths.lessons a{border:0;border-radius:16px;color:var(--ink)!important}
  body[data-mt=academy] .paths.lessons a:is(:hover,:focus-visible){background:var(--button-surface);box-shadow:var(--glint)}
  html body[data-mt] :is(.page-hero,#service>header),html body[data-mt] main>section.intro:not(:has(form)),
  html body[data-mt=academy] .mh,html body[data-mt=jobs]>header,
- html body[data-mt=index] :is(#contact,#courses){
+ html body[data-mt=index] #courses{
   background:#08264c linear-gradient(110deg,#071a39 0%,#0a325ae8 50%,#0529626b 100%)!important;
   background-image:linear-gradient(105deg,#061a38f7,#03274bde 52%,#07265254),var(--wave)!important;
   background-size:cover,cover!important;background-position:center,center 63%!important
  }
- body[data-mt=index] #courses{border-radius:26px;border:1px solid #94dfff75;box-shadow:var(--elevated)}
- body[data-mt=index] #courses .choice a{border:1px solid #ffffffbf;box-shadow:var(--glint);background:#eefaffee;border-radius:99px;min-height:48px;align-items:center}
- body[data-mt=index] #courses .choice a:hover{background:#c0fff4}
  body[data-mt] main .page-hero .hero-actions a.button,body[data-mt] #service header a,
  body[data-mt=academy] .mh .mbtns .mc,body[data-mt=jobs] header .row a{
   border-radius:99px;border:1px solid #e4f9ff70;box-shadow:inset 0 1px 1px #ffffff5c,0 4px 8px #0618381c
  }
  body[data-mt] main .page-hero .hero-actions a.button.ghost,body[data-mt] #service header a.phone,
  body[data-mt=academy] .mh .mbtns .outline{background:#0a355ea8;color:#fff!important;text-decoration:none}
- @media(max-width:940px){
-  body[data-mt=index] nav.journeyNav a,body[data-mt=index] nav.journeyNav a+a{padding:12px;gap:4px}
-  body[data-mt=index] nav.journeyNav a:last-child{justify-content:flex-start}
- }
  @media(max-width:800px){
-  body[data-mt=index] nav.journeyNav{margin-top:-32px}
-  body[data-mt=index] nav.journeyNav a b{line-height:1.25}
-  body[data-mt=index] nav.journeyNav a:last-child span{display:none}
-  body[data-mt=index] .jobShortcut{padding-top:18px}
   html body[data-mt] :is(.page-hero,#service>header),html body[data-mt] main>section.intro:not(:has(form)),
-  html body[data-mt=academy] .mh,html body[data-mt=jobs]>header,html body[data-mt=index] :is(#contact,#courses){
+  html body[data-mt=academy] .mh,html body[data-mt=jobs]>header,html body[data-mt=index] #courses{
    background-image:linear-gradient(104deg,#061a38f5,#052550cf 65%,#052958a6),var(--wave)!important;
    background-position:center,68% center!important
   }
- }
- @media(max-width:640px){
-  body[data-mt=index] #services .msgrid .mscard{padding:14px}
-  body[data-mt=index] #services .mscard h3{font-size:17px}
-  body[data-mt=index] .tvSpot,html:not(.mtDark) body[data-mt=index] .tvSpot{padding:20px}
  }
  /* Contact controls respond to touch without a continuous animation or scroll handler. */
  body[data-mt] :is(#mtNav button,#mtDock a,.mc,.journeyNav a,.choice a,.corporateFeature a){
@@ -884,7 +624,7 @@ body[data-mt=index] .tvSpot .mc{background:#89f7d6;color:#071d39}
   html body[data-mt] #mtNav #mtSub>div,html body[data-mt=index] #home :is(.heroPrice,.corporateFeature),html body[data-mt=index] nav.journeyNav{
    background:var(--liquid-surface)!important
   }
-  html body[data-mt=index] #home{background:var(--tint)!important}
+
  }
  @media(forced-colors:active){
   html body[data-mt] :is(#mtNav,#mtDock,#mtSub>div,.mc,.heroPrice,.corporateFeature,.journeyNav,#mtNav button,#mtDock a){
@@ -900,11 +640,11 @@ body[data-mt=index] .tvSpot .mc{background:#89f7d6;color:#071d39}
    let the colour show through the floating navigation and the right edge. */
 @media screen {
   html body:is([data-mt]:not([data-mt=index]),[data-glass-app]) {
-    --wash-top: linear-gradient(105deg,#f9fdffb8 2%,#e7f6ff88 46%,#ebf7ff22 72%);
-    --canvas: #f2f8fe;
+    --wash-top: linear-gradient(112deg,#f9fcffff 2%,#f2f8fcee 46%,#e9f6ffb8 85%);
+    --canvas: #f5f9fc;
     --sheet: #fafdff;
     --sheet-edge: #ffffffea;
-    --sheet-shadow: var(--glint), 0 6px 20px #154a8112, 0 0 0 1px #3e7ba51a;
+    --sheet-shadow: 0 3px 12px #154a8108, 0 0 0 1px #3e7ba51a;
     --hero-wash: linear-gradient(100deg,#f2faffdf 6%,#eaf7ffbd 57%,#d9f3ff1a 95%);
     --line-soft: #31619526;
     --action-ink: #005c58;
@@ -919,7 +659,7 @@ body[data-mt=index] .tvSpot .mc{background:#89f7d6;color:#071d39}
   }
   html.mtDark body:is([data-mt]:not([data-mt=index]),[data-glass-app]) {
     --canvas: #0b2038;
-    --wash-top: linear-gradient(109deg,#04162dfc 2%,#0a274cee 49%,#123c758f 73%,#05255d70);
+    --wash-top: linear-gradient(109deg,#04162dfc 2%,#0a274cee 49%,#123c75cb 73%,#05255d9a);
     --sheet: #122b47;
     --sheet-edge: #a0dcff48;
     --sheet-shadow: var(--glint),0 6px 20px #010e2544;
@@ -1052,12 +792,12 @@ body[data-mt=index] .tvSpot .mc{background:#89f7d6;color:#071d39}
   /* Buttons and fields. No print rules or changes to hidden controls. */
   html body[data-mt]:not([data-mt=index]) :is(#main a.cta,#main .hero-actions a.button:not(.ghost),#main a.btn,#main a.button.primary,#service header .qbtn,#service #send) {
     background:var(--action-fill)!important;color:#fff!important;border:1px solid #a7fcec61;
-    border-radius:99px;box-shadow:var(--action-shadow);
+    border-radius:10px;box-shadow:var(--action-shadow);
     min-height:44px;text-align:center;white-space:normal;text-decoration:none
   }
   html body[data-mt]:not([data-mt=index]) :is(#main .hero-actions a.button.ghost,#service header a.phone) {
     background:var(--button-surface)!important;color:var(--liquid-ink)!important;
-    border:1px solid var(--sheet-edge);border-radius:99px;
+    border:1px solid var(--sheet-edge);border-radius:10px;
     box-shadow:var(--sheet-shadow);padding-inline:17px;
   }
   body[data-mt]:not([data-mt=index]) #main :is(input,select,textarea):not([type=checkbox],[type=radio],[type=range],[type=hidden]),
