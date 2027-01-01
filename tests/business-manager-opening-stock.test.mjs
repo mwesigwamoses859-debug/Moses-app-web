@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {entry,state,totals} from '../assets/books.mjs'
+import {entry,state,totals,entryKind} from '../assets/books.mjs'
 
 const branches=['Nansana','Kampala']
 const append=(rows,b,plan='trial')=>{
@@ -12,6 +12,7 @@ const sale={type:'sale',item:'Notebooks',qty:1,tracked:true,amount:15000,paid:15
 const balance=(rows,b=branches[0])=>state(rows.filter(r=>r.branch===b))
 let rows=[]
 const first=append(rows,{...opening,paid:100000,method:'MTN',ref:'DONTCOUNT',person:'No debt'})
+assert.equal(first.type,'stock');assert.equal(first.opening,true);assert.equal(entryKind(first),'opening')
 assert.deepEqual([first.qty,first.amount,first.paid,first.method,first.ref,first.person],[10,100000,0,'','',''])
 assert.deepEqual(balance(rows).stock.get('notebooks'),{item:'Notebooks',qty:10,value:100000})
 assert.equal(balance(rows).debts.size,0)
@@ -55,3 +56,22 @@ for(const invalid of [{qty:0},{qty:1000001},{unitCost:-1},{unitCost:1.5},{unitCo
 }
 assert.equal(append([],{...opening,unitCost:0}).amount,0)
 console.log('Opening stock tests passed: valuation, cost/profit, cash flow, duplicate protection, branch isolation, reversals, old purchase records, weighted average and invalid inputs.')
+
+// Both earlier explicit opening rows and the backward-compatible tagged-stock format are supported.
+const tagged=entry([], {...opening,branch:'Nansana'},branches,'trial',1)
+const explicit={...tagged,type:'opening'};delete explicit.opening
+for(const row of [tagged,explicit]){
+ const fixture=[row];append(fixture,sale)
+ assert.deepEqual([balance(fixture).stock.get('notebooks').qty,balance(fixture).stock.get('notebooks').value,totals(fixture).profit,totals(fixture).outflow,totals(fixture).net],[9,90000,5000,0,15000])
+ assert.equal(entryKind(row),'opening')
+}
+const mixedRecords=[tagged];append(mixedRecords,{...purchase,item:'Pens'});append(mixedRecords,sale)
+assert.deepEqual([totals(mixedRecords).opening,totals(mixedRecords).stock,totals(mixedRecords).outflow,totals(mixedRecords).profit],[100000,100000,100000,5000])
+// Emulate the released pre-feature reader's stock-value and cash rules.
+const saleRow=entry([tagged],{...sale,branch:'Nansana'},branches,'trial',2)
+assert.equal(tagged.type,'stock')
+const oldQty=[tagged,saleRow].reduce((n,r)=>n+(r.type==='stock'?r.qty:-r.qty),0)
+const oldValue=[tagged,saleRow].reduce((n,r)=>n+(r.type==='stock'?r.amount:-r.cost),0)
+const oldOut=[tagged,saleRow].filter(r=>['stock','expense'].includes(r.type)).reduce((n,r)=>n+r.paid,0)
+assert.deepEqual([oldQty,oldValue,oldOut],[9,90000,0])
+console.log('Both opening formats and backward-compatible legacy read verified.')
