@@ -3,6 +3,8 @@ const send=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control
 export async function onRequest({request,env}){
  try{
   const db=env.ACADEMY
+  // Fail closed until the compatible release and isolated persistence test are reviewed.
+  const openingStockWrites=env.BM_OPENING_STOCK_WRITES==='enabled'
   if(request.method!=='POST'||request.headers.get('origin')!==new URL(request.url).origin||request.headers.get('content-type')!=='application/json')return send({error:'invalid'},403)
   const token=request.headers.get('cookie')?.match(/(?:^|; *)__Host-academy=([0-9a-f]{64})(?:;|$)/)?.[1]
   if(!token)return send({error:'signin'},401)
@@ -52,6 +54,7 @@ export async function onRequest({request,env}){
      change=q('UPDATE bm_accounts SET branches=?,version=version+1 WHERE uid=? AND version=?',JSON.stringify(branches),uid,a.version)
     }else{
      check(b.action==='entry')
+     check(b.type!=='opening'||openingStockWrites,'openingDisabled')
      const rows=await load()
      const row=entry(rows,b,branches,a.plan,a.version+1)
      // Both writes share one D1 transaction. A stale client cannot append or overwrite.
@@ -64,9 +67,9 @@ export async function onRequest({request,env}){
    if(change)check((await change.run()).meta.changes,'stale')
    a=await get()
   }
-  return send({...a,branches:JSON.parse(a.branches),expired:a.expires<=now,rows:await load()})
+  return send({...a,branches:JSON.parse(a.branches),expired:a.expires<=now,openingStockWrites,rows:await load()})
  }catch(e){
-  if(['low','over','reference','duplicate','stale','invalid','expired','branches','opening'].includes(e.message))return send({error:e.message},400)
+  if(['low','over','reference','duplicate','stale','invalid','expired','branches','opening','openingDisabled'].includes(e.message))return send({error:e.message},400)
   return send({error:'unavailable'},503)
  }
 }
