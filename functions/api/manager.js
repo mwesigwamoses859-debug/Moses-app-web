@@ -66,7 +66,7 @@ export async function onRequest({request,env}){
   }
   return send({...a,branches:JSON.parse(a.branches),expired:a.expires<=now,rows:await load()})
  }catch(e){
-  if(['low','over','reference','duplicate','stale','invalid','expired','branches'].includes(e.message))return send({error:e.message},400)
+  if(['low','over','reference','duplicate','stale','invalid','expired','branches','opening'].includes(e.message))return send({error:e.message},400)
   return send({error:'unavailable'},503)
  }
 }
