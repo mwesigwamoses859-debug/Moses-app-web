@@ -1,4 +1,4 @@
-import {fees,entry,state,totals,today,clean,key,check} from './books.mjs'
+import {fees,entry,state,totals,today,clean,key,check,entryKind} from './books.mjs'
 const preview=location.hostname.endsWith('.pages.dev')
 const $=s=>document.querySelector(s),main=$('#main'),box=$('#box')
 let lug=localStorage.getItem('mt-lang')==='lg',data=null,branch='',page='overview',from=today(),to=from,busy=false,notice='',lastId=null
@@ -15,7 +15,7 @@ const select=(n,title,opts)=>`<label>${title}<select name="${n}">${options(opts)
 const table=(titles,rows)=>`<div class="scroll"><table><thead><tr>${titles.map(h=>'<th>'+h+'</th>').join('')}</tr></thead><tbody>${rows.map(row=>'<tr>'+row.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')}</tbody></table></div>`
 const noRows=()=>`<p class="meta">${t('No records yet.','Tewannaba biwandiiko.')}</p>`
 const errorText=k=>({
- auth:t('Sign-in failed. Check your ID and password. For registration, try a different ID.','Okuyingira kugaanye. Kebera ID n’ekigambo eky’ekyama.'),invalid:t('Check the required fields and amounts.','Kebera ebibulamu n’emiwendo.'),low:t('Not enough units in stock.','Ebyamaguzi tebimala.'),over:t('Amount exceeds the total or debt.','Omuwendo gususse.'),reference:t('Use 3–40 letters, numbers, hyphens or underscores for the reference.','Ennamba erina okuba n’ennukuta oba ennamba 3–40.'),duplicate:t('This reference or branch already exists.','Ennamba eno oba ettabi lino biriwo.'),opening:t('This product already has stock records in this branch. Do not enter it again as opening stock.','Ekintu kino kirina dda ebiwandiiko by’ebyamaguzi mu ttabi lino. Tokiwandiika nate ng’ekyaliwo ku ntandikwa.'),stale:t('Records changed. Refresh before trying again.','Ebiwandiiko bikyuse. Ddamu otikke omuko.'),expired:t('Renew to make changes.','Zza obuggya okusobola okukyusa.'),branches:t('Check your branch and plan.','Kebera ettabi n’enteekateeka.'),signin:t('Sign in again.','Ddamu oyingire.'),unavailable:t('Cannot confirm changes. Refresh and check before retrying.','Ddamu otikke omuko, okakase nga tonnaddamu.')
+ auth:t('Sign-in failed. Check your ID and password. For registration, try a different ID.','Okuyingira kugaanye. Kebera ID n’ekigambo eky’ekyama.'),invalid:t('Check the required fields and amounts.','Kebera ebibulamu n’emiwendo.'),low:t('Not enough units in stock.','Ebyamaguzi tebimala.'),over:t('Amount exceeds the total or debt.','Omuwendo gususse.'),reference:t('Use 3–40 letters, numbers, hyphens or underscores for the reference.','Ennamba erina okuba n’ennukuta oba ennamba 3–40.'),duplicate:t('This reference or branch already exists.','Ennamba eno oba ettabi lino biriwo.'),openingDisabled:t('Opening stock is temporarily unavailable. Existing inventory remains available. Refresh for the latest settings.','Ebyamaguzi ebyaliwo tebinnakkirizibwa kati. Ebiwandiiko ebyaliwo bikyaliwo. Ddamu otikke omuko.'),opening:t('This product already has stock records in this branch. Do not enter it again as opening stock.','Ekintu kino kirina dda ebiwandiiko by’ebyamaguzi mu ttabi lino. Tokiwandiika nate ng’ekyaliwo ku ntandikwa.'),stale:t('Records changed. Refresh before trying again.','Ebiwandiiko bikyuse. Ddamu otikke omuko.'),expired:t('Renew to make changes.','Zza obuggya okusobola okukyusa.'),branches:t('Check your branch and plan.','Kebera ettabi n’enteekateeka.'),signin:t('Sign in again.','Ddamu oyingire.'),unavailable:t('Cannot confirm changes. Refresh and check before retrying.','Ddamu otikke omuko, okakase nga tonnaddamu.')
 })[k]||t('Check your details and try again.','Kebera ebikwata ku ggwe oddemu.')
 function warn(e){
  const s=errorText(e.message)
@@ -47,8 +47,9 @@ function landing(){
 }
 const terms=()=>t('No automatic charges. Payments are recorded manually. This app does not transfer money or verify wallet balances. Never enter a PIN.','Tewali kusalako ssente mu ngeri ya otomatiki. Owandiika bw’osasudde. Tetusindika ssente era tetukebera ssente eziri ku ssimu. Towandiika PIN.')
 const local=()=>state(data.rows.filter(r=>r.branch===branch))
+const canOpen=()=>!data.expired&&(data.demo===true||data.openingStockWrites===true)
 const stats=(result,fields)=>`<div class="grid stats">${fields.map((k,i)=>`<div class="panel ${i===0?'accent':''}"><small>${k==='profit'?t('Profit','Amagoba'):label(k)} · UGX</small><br><strong>${cash(result[k])}</strong></div>`).join('')}</div>`
-const rowsTable=rows=>rows.length?table(['#',label('day'),label('type'),label('item'),label('amount'),label('paid'),label('method'),'PDF'],rows.slice().reverse().map(r=>[r.id,r.day,label(r.type),esc(r.item||r.person),cash(r.amount),cash(r.paid),esc(label(r.method)||'—'),button('receipt:'+r.id,'PDF')])):noRows()
+const rowsTable=rows=>rows.length?table(['#',label('day'),label('type'),label('item'),label('amount'),label('paid'),label('method'),'PDF'],rows.slice().reverse().map(r=>[r.id,r.day,label(entryKind(r)),esc(r.item||r.person),cash(r.amount),cash(r.paid),esc(label(r.method)||'—'),button('receipt:'+r.id,'PDF')])):noRows()
 function render(){
  document.documentElement.lang=lug?'lg':'en';$('#lang').textContent=lug?'English':'Luganda'
  $('#account').innerHTML=data?button('exit',data.demo?t('Exit demo','Va mu kugezesa'):t('Sign out','Fuluma')):button('login',label('login'))
@@ -74,10 +75,10 @@ function render(){
  ${notice?'<div role="status" class="callout">'+esc(notice)+'</div>':''}`
  notice=''
  if(page==='overview'){
-  html+=`<div class="buttons">${can?['sale','expense','stock','opening','repay'].map(k=>button('add:'+k,'+ '+label(k==='stock'?'purchases':k),k==='sale'?'primary':'')).join(''):button('page:plans',label('plans'))}</div>${stats({...amounts(dayRows),debts:due.reduce((a,x)=>a+x.balance,0)},['profit','sales','expense','debts'])}
+  html+=`<div class="buttons">${can?['sale','expense','stock','opening','repay'].filter(k=>k!=='opening'||canOpen()).map(k=>button('add:'+k,'+ '+label(k==='stock'?'purchases':k),k==='sale'?'primary':'')).join(''):button('page:plans',label('plans'))}</div>${stats({...amounts(dayRows),debts:due.reduce((a,x)=>a+x.balance,0)},['profit','sales','expense','debts'])}
   <div class="panel"><div class="line"><h2>${t('Latest entries','Ebyasembyeyo')}</h2>${last&&can?button('void',t('Reverse last','Sazaamu ekisembayo')):''}</div>${rowsTable(active.slice(-8))}</div><p class="meta">${t('Sales, profit and expenses are for today. Debts include all unpaid balances.','Okutunda, amagoba n’ensaasaanya bya leero. Amabanja gonna galagibwa.')}</p>`
  }
- if(page==='stock')html+=`<div class="panel"><div class="line"><h2>${label('stock')} · ${money([...stock.values()].reduce((v,p)=>v+p.value,0))}</h2>${can?`<div class="buttons">${button('add:stock','+ '+label('purchases'),'primary')}${button('add:opening','+ '+label('opening'))}</div>`:''}</div><p class="meta">${t('Opening stock records items already on hand and their historical cost. New purchases record money spent today.','Ebyamaguzi ebyaliwo ku ntandikwa biwandiikibwa ku bbeeyi eyasooka. Ebiguziddwa leero biraga ssente ezifulumye leero.')}</p>${stock.size?table([label('item'),label('qty'),'UGX'],[...stock.values()].map(p=>[esc(p.item),p.qty,cash(p.value)])):noRows()}</div>`
+ if(page==='stock')html+=`<div class="panel"><div class="line"><h2>${label('stock')} · ${money([...stock.values()].reduce((v,p)=>v+p.value,0))}</h2>${can?`<div class="buttons">${button('add:stock','+ '+label('purchases'),'primary')}${canOpen()?button('add:opening','+ '+label('opening')):''}</div>`:''}</div><p class="meta">${t('Opening stock records items already on hand and their historical cost. New purchases record money spent today.','Ebyamaguzi ebyaliwo ku ntandikwa biwandiikibwa ku bbeeyi eyasooka. Ebiguziddwa leero biraga ssente ezifulumye leero.')}</p>${can&&!canOpen()?`<p class="meta">${t('New opening-stock entries are temporarily unavailable. Existing stock and reports still work.','Okuwandiika ebyamaguzi ebyaliwo ku ntandikwa tekunnakkirizibwa kati. Ebiwandiiko ebyaliwo n’alipoota bikyakola.')}</p>`:''}${stock.size?table([label('item'),label('qty'),'UGX'],[...stock.values()].map(p=>[esc(p.item),p.qty,cash(p.value)])):noRows()}</div>`
  if(page==='debts')html+=`<div class="panel"><h2>${label('debts')}</h2>${due.map((p,i)=>`<div class="line row"><b>${esc(p.name)}</b>${money(p.balance)} ${can?button('repay:'+i,label('repay')):''}</div>`).join('')||noRows()}</div>`
  if(page==='reports')html+=report()
  if(page==='plans')html+=`<p>${terms()}</p><p class="meta">${t("Records are stored online under your account. Use customer aliases, avoid sensitive information and sign out on shared devices. You can request help with your data from Moses.","Ebiwandiiko biterekebwa ku akawunti yo. Kozesa amannya ag’ekyama era ofulume ng’omaze.")}</p>${data.requested?`<div class="callout">${t('Pending manual approval. Confirm the payment instructions with Moses first.','Lindirira okukkirizibwa. Sooka okakase ne Moses.') } ${label(data.requested)} · ${money(fees[data.requested])} <a class="btn" href="https://wa.me/256708262179?text=${encodeURIComponent('Business Manager · '+data.uid+' · '+data.requested+' · UGX '+fees[data.requested])}">WhatsApp Moses</a></div>`:''}${planGrid()}${can&&['trial','multi'].includes(data.plan)?button('branch','+ '+label('branch')):''}<p class="meta">${t('Adding a second branch requires the multiple-branch plan after trial. Each payment extends access by 30 days. Upgrades change the plan on approval.','Bw’oyongera ettabi olyetaaga enteekateeka y’amatabi amangi oluvannyuma lw’okugezesa. Okusasula kwongera ennaku 30.')}</p>`
@@ -106,7 +107,7 @@ async function mutate(b){
  render()
 }
 function openEntry(type,idx){
- if(type==='opening')return openOpening()
+ if(type==='opening'){check(canOpen(),'openingDisabled');return openOpening()}
  const {stock,debts}=local(),sale=type==='sale',repay=type==='repay',purchase=type==='stock'
  const customers=[...debts.values()].filter(x=>x.balance>0)
  const products=[...stock.values()].filter(x=>x.qty>0)
@@ -163,16 +164,16 @@ function download(blob,name){
 }
 function csv(){
  const keys=['id','branch','day','type','item','qty','amount','cost','paid','person','method','ref']
- const values=[keys,...period().map(r=>keys.map(k=>r[k]))]
+ const values=[keys,...period().map(r=>keys.map(k=>k==='type'?entryKind(r):r[k]))]
  const content=values.map(row=>row.map(v=>'"'+(/^\s*[=+@-]/.test(v)?"'":'')+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n')
  download(new Blob(['\ufeff'+content],{type:'text/csv'}),'MTF-'+from+'-'+to+'.csv')
 }
 // Use a single-page canvas to retain local names and fonts in a portable PDF.
 function pdf(id){
  const r=local().active.find(x=>x.id===id),rows=period(),a=amounts(rows)
- const title=r?(r.type==='sale'||r.type==='repay'?t('Receipt','Lisiiti'):label(r.type))+' #'+r.id:label('reports')
- const lines=r?['day','type','item','qty','person','amount','paid','method','ref'].filter(k=>r[k]||(r.type==='opening'&&['amount','paid'].includes(k))).map(k=>[label(k),['amount','paid'].includes(k)?money(r[k]):['type','method'].includes(k)?label(r[k]):r[k]]):metrics.map(k=>[label(k),money(a[k])])
- if(r?.type==='opening')lines.push([t('Payment','Okusasula'),t('No new money out','Tewali ssente mpya ezifulumye')])
+ const title=r?(r.type==='sale'||r.type==='repay'?t('Receipt','Lisiiti'):label(entryKind(r)))+' #'+r.id:label('reports')
+ const lines=r?['day','type','item','qty','person','amount','paid','method','ref'].filter(k=>r[k]||(entryKind(r)==='opening'&&['amount','paid'].includes(k))).map(k=>[label(k),['amount','paid'].includes(k)?money(r[k]):k==='type'?label(entryKind(r)):k==='method'?label(r[k]):r[k]]):metrics.map(k=>[label(k),money(a[k])])
+ if(r&&entryKind(r)==='opening')lines.push([t('Payment','Okusasula'),t('No new money out','Tewali ssente mpya ezifulumye')])
  if(r?.type==='sale')lines.push([label('balance'),money(r.amount-r.paid)])
  if(!r&&data.plan!=='small')for(const [method,i,o] of breakdown(rows))lines.push([method+' · '+label('inflow')+' / '+label('outflow'),i+' / '+o])
  const canvas=document.createElement('canvas');canvas.width=1240;canvas.height=1754
@@ -183,7 +184,7 @@ function pdf(id){
  text(data.name,80,100,50,'white');text(branch,80,168,32,'#95f1da');text(title,80,267,50,'white')
  text(r?r.day:from+' — '+to,80,388,29);text('UGX',1150,388,28,'#195aca',true)
  lines.forEach(([l,v],i)=>{const y=470+76*i;rect('#dde5ef',80,y+19,1080,2);text(l,80,y,26,'#395375',false,452);text(String(v),1150,y,28,'#10294b',true,598)})
- text(data.demo?'DEMO • '+t('Sample only','Kyakulabirako'):r?.type==='opening'?t('Historical stock value • No payment recorded.','Omuwendo gw’ebyamaguzi ebyaliwo • Tewali kusasula.'):t('Manual record • Confirm payment with the provider.','Kakasa okusasula n’abaweereza.'),80,1580,26)
+ text(data.demo?'DEMO • '+t('Sample only','Kyakulabirako'):r&&entryKind(r)==='opening'?t('Historical stock value • No payment recorded.','Omuwendo gw’ebyamaguzi ebyaliwo • Tewali kusasula.'):t('Manual record • Confirm payment with the provider.','Kakasa okusasula n’abaweereza.'),80,1580,26)
  text('MosesTechFix Business Manager   /   mosestechfixsolution.com',80,1668,25,'#1753cd')
  const img=atob(canvas.toDataURL('image/jpeg',.91).split(',')[1])
  const paint='q 595 0 0 842 0 0 cm /I Do Q\n'
