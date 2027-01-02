@@ -33,6 +33,16 @@
   <script defer src="/assets/mt.js?v=glass20261229"></script>
   <script defer src="/campus-public.js"></script>
   <script defer src="/assets/home-interactions.js?v=studio1"></script>
+<style>
+  /* Compact campaign routes stay visible under the existing website offer, even on phones. */
+  body[data-mt=index] #home .computerQuickLinks{margin-top:16px}
+  body[data-mt=index] #home .computerQuickLinks>strong{display:block;font-size:13px;line-height:1.4;color:#d6e5ee;margin-bottom:6px}
+  body[data-mt=index] #home .computerQuickLinks>div{display:flex;flex-wrap:wrap;gap:7px}
+  body[data-mt=index] #home .computerQuickLinks a{display:inline-flex;align-items:center;min-height:44px;padding:7px 11px;border:1px solid #7292a5;border-radius:10px;background:#173849;color:#fff;font-size:13px;line-height:1.3;font-weight:650;text-decoration:none}
+  body[data-mt=index] #home .computerQuickLinks a:hover{background:#0d6a63;border-color:#5de5ce;text-decoration:underline;text-underline-offset:3px}
+  body[data-mt=index] #home .computerQuickLinks a:focus-visible{outline:3px solid #5de5ce;outline-offset:3px}
+  @media print{body[data-mt=index] #home .computerQuickLinks>strong,body[data-mt=index] #home .computerQuickLinks a{color:#111;background:none;border-color:#777}}
+</style>
 <script data-layout="navigation">
 document.addEventListener('DOMContentLoaded',()=>{
 if(!document.getElementById('mtMenu').onclick){
@@ -97,6 +107,14 @@ paint(dark);theme.onclick=()=>{paint(dark=!dark);try{localStorage.setItem('mtMod
         <a class="offerLine" href="/website-development">
           <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM7.5 12l3 3 6-6"/></svg><span>Business websites <strong>from UGX 400,000</strong><small>Domain and hosting included for the first year.</small></span>
         </a>
+        <nav class="computerQuickLinks" aria-label="Computer help and school ICT">
+          <strong>Computer help for homes and schools</strong>
+          <div>
+            <a href="/computer-repair" data-track-location="home_quick_computer_repair">Repair a computer</a>
+            <a href="/equipment-recommendation#equipment-form" data-track-location="home_quick_computer_purchase">Buy computers</a>
+            <a href="https://wa.me/256708262179?text=Hello%20Moses%2C%20I'd%20like%20to%20enquire%20about%20ICT%20support%20for%20our%20school.%0ASchool%20and%20location%3A%0AComputer%20count%20(working%2Fnot%20working)%3A%0AHelp%20needed%20(lab%20check%2C%20repairs%2C%20buying%2C%20or%20practical%20lessons)%3A%0AClass%20level%20or%20staff%20group%20(if%20training)%3A%0APreferred%20time%3A" data-track-location="home_quick_school_ict">School ICT on WhatsApp</a>
+          </div>
+        </nav>
       </div>
       <figure class="featureStage" aria-label="Featured website projects">
         <a id="corpFrame" href="https://augurtravel.com/" target="_blank" rel="noopener" data-project="augur_travel" aria-label="Visit Augur Tours &amp; Travel in a new tab">
