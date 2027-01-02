@@ -269,7 +269,7 @@ paint(dark);theme.onclick=()=>{paint(dark=!dark);try{localStorage.setItem('mtMod
                 </div>
                 <div class="field">
                   <label for="budget">Budget range</label>
-                  <input id="budget" name="Budget range" type="text" placeholder="Example: UGX 800,000 - 1,500,000" required>
+                  <input id="budget" name="Budget range" type="text" placeholder="Example: UGX 800,000 per device or 8,000,000 total" required>
                 </div>
                 <div class="field">
                   <label for="device">Preferred device type</label>
@@ -294,6 +294,10 @@ paint(dark);theme.onclick=()=>{paint(dark=!dark);try{localStorage.setItem('mtMod
                     <option>Business operations</option>
                     <option>General home use</option>
                   </select>
+                </div>
+                <div class="field">
+                  <label for="quantity">Number of devices (optional)</label>
+                  <input id="quantity" name="Number of devices" type="number" min="1" step="1" inputmode="numeric" placeholder="Example: 10">
                 </div>
                 <div class="field">
                   <label for="condition">Preferred condition</label>
